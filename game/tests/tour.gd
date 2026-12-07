@@ -1,0 +1,78 @@
+extends Node
+## Homebrew Shelf v0.1.0 - developer tool: drives the app with controller presses
+## and saves screenshots. Not shipped in builds.
+## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --es=<url>
+
+var out_dir := ""
+var main: Node
+
+
+func _ready() -> void:
+	_run()
+
+
+func _run() -> void:
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	await _wait(4.0)                            # counts load from Homebrew Hub
+	await _shot("01_shelf")
+	_press(JOY_BUTTON_DPAD_DOWN)                # Game Boy Color
+	await _wait(0.4)
+	_press(JOY_BUTTON_A)
+	await _wait(4.0)
+	_press(JOY_BUTTON_DPAD_DOWN)
+	await _wait(3.0)                            # preview screenshot
+	await _shot("02_list_gbc")
+	_press(JOY_BUTTON_Y)                        # sort A to Z
+	await _wait(4.0)
+	await _shot("03_list_a_to_z")
+	_press(JOY_BUTTON_RIGHT_SHOULDER)           # next page
+	await _wait(4.0)
+	await _shot("04_list_page2")
+	_press(JOY_BUTTON_A)                        # details
+	await _wait(3.5)
+	await _shot("05_details")
+	_press(JOY_BUTTON_A)                        # install
+	await _wait(0.8)
+	await _shot("06_installing")
+	await _wait(6.0)
+	await _shot("07_installed")
+	_press(JOY_BUTTON_B)                        # back to the list
+	await _wait(3.0)
+	_press(JOY_BUTTON_B)                        # shelf
+	await _wait(1.0)
+	await _shot("08_shelf_after")
+	for i in 4:                                 # down to "Installed games"
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.25)
+	_press(JOY_BUTTON_A)
+	await _wait(1.0)
+	await _shot("09_installed_games")
+	_press(JOY_BUTTON_A)                        # arm removal
+	await _wait(0.6)
+	await _shot("10_remove_confirm")
+	_press(JOY_BUTTON_A)                        # remove
+	await _wait(2.0)
+	await _shot("11_removed")
+	print("TOUR DONE")
+	get_tree().quit()
+
+
+func _press(button: JoyButton) -> void:
+	var down := InputEventJoypadButton.new()
+	down.button_index = button
+	down.pressed = true
+	Input.parse_input_event(down)
+	var up := InputEventJoypadButton.new()
+	up.button_index = button
+	up.pressed = false
+	Input.parse_input_event.call_deferred(up)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join(name + ".png"))
+	print("saved ", name)

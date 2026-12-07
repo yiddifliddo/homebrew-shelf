@@ -1,0 +1,69 @@
+extends SceneTree
+## Homebrew Shelf v0.1.0 - end-to-end check against the real Homebrew Hub.
+## Downloads one small NES game into a temporary ROM folder, registers it with a
+## stand-in EmulationStation service, then removes it again.
+## Run:  godot --headless --path game --script res://tests/live_check.gd -- --roms=<tmp> --es=<url>
+
+const Catalog = preload("res://scripts/catalog.gd")
+const Settings = preload("res://scripts/settings.gd")
+const HubClient = preload("res://scripts/hub_client.gd")
+const Installer = preload("res://scripts/installer.gd")
+
+var failures := 0
+
+
+func check(cond: bool, what: String) -> void:
+	print("  %s  %s" % ["ok  " if cond else "FAIL", what])
+	if not cond:
+		failures += 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("Homebrew Shelf live check (roms: %s, es: %s)" % [Settings.roms_root(), Settings.es_url()])
+	var hub: Node = HubClient.new()
+	root.add_child(hub)
+	hub.clear_cache()
+	var inst: Node = Installer.new()
+	inst.hub = hub
+	root.add_child(inst)
+	var counts: Dictionary = await hub.counts()
+	check(counts.get("GB", 0) > 100 and counts.get("NES", 0) > 10, "catalogue sizes: %s" % str(counts))
+	var r: Dictionary = await hub.search("NES", 1, true)
+	check(r.ok and r.entries.size() > 0, "NES page 1, A to Z: %d entries of %d" % [r.entries.size(), r.get("results", 0)])
+	var t0 := Time.get_ticks_msec()
+	var again: Dictionary = await hub.search("NES", 1, true)
+	check(again.ok and Time.get_ticks_msec() - t0 < 100, "the same page comes from the cache")
+	var pick: Dictionary = {}
+	for e in r.entries:
+		var f := Catalog.pick_rom(e)
+		if not f.is_empty() and not Catalog.target_for(e, f).is_empty():
+			pick = e
+			break
+	check(not pick.is_empty(), "found an installable game: %s" % pick.get("title", "-"))
+	if pick.is_empty():
+		_done()
+		return
+	var res: Dictionary = await inst.install(pick)
+	check(res.ok, "installed %s -> %s (%s)" % [pick.title, res.get("rom", ""), res.get("error", "")])
+	var rom := str(res.get("rom", ""))
+	var size := 0
+	var fa := FileAccess.open(rom, FileAccess.READ)
+	if fa:
+		size = fa.get_length()
+		var magic := fa.get_buffer(4)
+		check(magic == PackedByteArray([0x4E, 0x45, 0x53, 0x1A]), "the file is an NES ROM (iNES header)")
+	check(size > 1024 and rom.begins_with(Settings.roms_root().path_join("nes")), "ROM saved in roms/nes (%d bytes)" % size)
+	check(res.get("registered", false), "EmulationStation's service accepted the game")
+	check(inst.is_installed(str(pick.slug)), "recorded as installed")
+	var un: Dictionary = await inst.uninstall(str(pick.slug))
+	check(un.ok and not FileAccess.file_exists(rom) and not inst.is_installed(str(pick.slug)), "uninstalled: file and record removed")
+	_done()
+
+
+func _done() -> void:
+	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
+	quit(1 if failures > 0 else 0)

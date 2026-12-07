@@ -1,0 +1,174 @@
+extends RefCounted
+## Homebrew Shelf v0.1.0 - catalogue rules, kept free of networking so they can be tested.
+##
+## Turns a Homebrew Hub entry (https://hh3.gbdev.io/api) into what Batocera needs:
+## which file to download, which ROM folder it goes in, what to call it, and the
+## gamelist entry EmulationStation shows.
+
+const API_BASE := "https://hh3.gbdev.io/api"
+const STATIC_BASE := "https://hh3.gbdev.io/static"
+const PAGE_SIZE := 10            ## the API's maximum page size
+
+## Homebrew Hub platforms, in the order the shelf shows them.
+const PLATFORMS := ["GB", "GBC", "GBA", "NES"]
+const NAMES := {"GB": "Game Boy", "GBC": "Game Boy Color", "GBA": "Game Boy Advance", "NES": "NES"}
+
+## Batocera ROM folders and the extensions their emulators accept (from Batocera's
+## *.core.yml / *.emulator.yml definitions).
+const ACCEPTED := {
+	"gb": ["gb", "zip", "7z"],
+	"gbc": ["gbc", "zip", "7z"],
+	"gba": ["gba", "zip", "7z"],
+	"nes": ["nes", "unf", "unif", "zip", "7z"],
+}
+const PLATFORM_SYSTEM := {"GB": "gb", "GBC": "gbc", "GBA": "gba", "NES": "nes"}
+## ROM extensions and the folder they belong in (.cgb is a Game Boy Color ROM that
+## Batocera doesn't list, so it is saved as .gbc).
+const EXT_SYSTEM := {"gb": "gb", "gbc": "gbc", "cgb": "gbc", "gba": "gba", "nes": "nes", "unf": "nes", "unif": "nes"}
+const EXT_RENAME := {"cgb": "gbc"}
+
+
+static func search_url(platform: String, page: int, by_title: bool) -> String:
+	var url := "%s/search?platform=%s&page=%d&page_elements=%d" % [API_BASE, platform, maxi(1, page), PAGE_SIZE]
+	if by_title:
+		url += "&sort=title&order=asc"   # the live API uses sort/order (its API.md says order_by/sort)
+	return url
+
+
+static func entry_url(slug: String) -> String:
+	return "%s/entry/%s.json" % [API_BASE, slug.uri_encode()]
+
+
+## Files are served statically: /static/<database>/entries/<slug>/<file path>.
+static func file_url(entry: Dictionary, filename: String) -> String:
+	var parts := PackedStringArray()
+	for seg in filename.split("/", false):
+		parts.append(seg.uri_encode())
+	return "%s/%s/entries/%s/%s" % [STATIC_BASE, str(entry.get("basepath", "")).uri_encode(),
+		str(entry.get("slug", "")).uri_encode(), "/".join(parts)]
+
+
+static func ext_of(filename: String) -> String:
+	return filename.get_extension().to_lower()
+
+
+## The file to download: a ROM marked default, then one marked playable, then any
+## ROM (never a source archive), and only then a default or playable zip.
+static func pick_rom(entry: Dictionary) -> Dictionary:
+	var files: Array = entry.get("files", [])
+	var roms := files.filter(func(f): return EXT_SYSTEM.has(ext_of(str(f.get("filename", "")))))
+	for want in ["default", "playable"]:
+		for f in roms:
+			if f.get(want, false):
+				return f
+	for f in roms:
+		if str(f.get("filename", "")).to_lower().find("src") < 0:
+			return f
+	for want in ["default", "playable"]:
+		for f in files:
+			if f.get(want, false) and ext_of(str(f.get("filename", ""))) == "zip":
+				return f
+	return {}
+
+
+## Which Batocera folder a file goes in, and the extension to save it with.
+## {} if Batocera can't run it.
+static func target_for(entry: Dictionary, file: Dictionary) -> Dictionary:
+	var ext := ext_of(str(file.get("filename", "")))
+	var system := ""
+	if EXT_SYSTEM.has(ext):
+		system = EXT_SYSTEM[ext]
+	elif ext == "zip":
+		system = PLATFORM_SYSTEM.get(str(entry.get("platform", "")), "")
+	if system == "" or not ACCEPTED.has(system):
+		return {}
+	var save_ext: String = EXT_RENAME.get(ext, ext)
+	if not (ACCEPTED[system] as Array).has(save_ext):
+		return {}
+	return {"system": system, "ext": save_ext}
+
+
+## A file name that is safe on any file system and readable in Batocera's list.
+static func safe_name(title: String, fallback: String) -> String:
+	var s := title
+	for ch in ["/", "\\", ":", "*", "?", "\"", "<", ">", "|", "\n", "\r", "\t"]:
+		s = s.replace(ch, " ")
+	while s.find("  ") >= 0:
+		s = s.replace("  ", " ")
+	s = s.strip_edges().trim_suffix(".")
+	if s.length() > 80:
+		s = s.substr(0, 80).strip_edges()
+	return s if s != "" else fallback
+
+
+## The author(s): Homebrew Hub stores a name, an object or a list of people.
+static func developer_text(entry: Dictionary) -> String:
+	var d = entry.get("developer", "")
+	var names := PackedStringArray()
+	var items: Array = d if d is Array else [d]
+	for it in items:
+		if it is Dictionary:
+			if str(it.get("name", "")) != "":
+				names.append(str(it.name))
+		elif str(it) != "":
+			names.append(str(it))
+	return ", ".join(names) if not names.is_empty() else "Unknown author"
+
+
+static func licence_text(entry: Dictionary) -> String:
+	var l := str(entry.get("license", "")).strip_edges()
+	return l if l != "" and l != "<null>" else "Not stated"
+
+
+static func tags_text(entry: Dictionary) -> String:
+	var tags := PackedStringArray()
+	for t in entry.get("tags", []):
+		tags.append(str(t).capitalize())
+	return ", ".join(tags)
+
+
+## EmulationStation's release date format, from "2025-12-25" or just "2026".
+static func es_date(date: String) -> String:
+	var parts := date.strip_edges().split("-")
+	if parts.is_empty() or parts[0].length() != 4 or not parts[0].is_valid_int():
+		return ""
+	var m := parts[1] if parts.size() > 1 and parts[1].is_valid_int() else "01"
+	var d := parts[2].substr(0, 2) if parts.size() > 2 and parts[2].substr(0, 2).is_valid_int() else "01"
+	return "%s%s%sT000000" % [parts[0], m.pad_zeros(2), d.pad_zeros(2)]
+
+
+static func xml_escape(s: String) -> String:
+	return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&apos;")
+
+
+## The entry EmulationStation's local service adds to the system's game list.
+static func gamelist_xml(entry: Dictionary, rom_path: String, image_path: String) -> String:
+	var desc := str(entry.get("description", "")).strip_edges()
+	var credit := "By %s. Licence: %s. From Homebrew Hub (hh.gbdev.io)." % [developer_text(entry), licence_text(entry)]
+	desc = (desc + "\n\n" + credit) if desc != "" else credit
+	var x := "<?xml version=\"1.0\"?><gameList><game>"
+	x += "<path>%s</path>" % xml_escape(rom_path)
+	x += "<name>%s</name>" % xml_escape(str(entry.get("title", "")))
+	x += "<desc>%s</desc>" % xml_escape(desc)
+	x += "<developer>%s</developer>" % xml_escape(developer_text(entry))
+	var date := es_date(str(entry.get("date", "")))
+	if date != "":
+		x += "<releasedate>%s</releasedate>" % date
+	if tags_text(entry) != "":
+		x += "<genre>%s</genre>" % xml_escape(tags_text(entry))
+	if image_path != "":
+		x += "<image>%s</image>" % xml_escape(image_path)
+	x += "</game></gameList>"
+	return x
+
+
+static func remove_xml(rom_path: String) -> String:
+	return "<?xml version=\"1.0\"?><gameList><game><path>%s</path></game></gameList>" % xml_escape(rom_path)
+
+
+## The first screenshot that Godot can show (png, jpg or webp).
+static func screenshot_name(entry: Dictionary) -> String:
+	for s in entry.get("screenshots", []):
+		if ["png", "jpg", "jpeg", "webp"].has(ext_of(str(s))):
+			return str(s)
+	return ""

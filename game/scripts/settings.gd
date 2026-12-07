@@ -1,0 +1,64 @@
+extends RefCounted
+## Homebrew Shelf v0.1.0 - where things live.
+##
+##   --roms=<dir>   ROM root (default /userdata/roms on Batocera, else a folder in the app's data)
+##   --es=<url>     EmulationStation's local service (default http://127.0.0.1:1234)
+## Network: HTTPS_PROXY is honoured, and HBS_CA_FILE adds trusted certificates
+## (only needed on machines that inspect TLS; Batocera needs neither).
+
+const VERSION := "0.1.0"
+const USER_AGENT := "HomebrewShelf/" + VERSION
+
+
+static func _arg(name: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name):
+			return a.substr(name.length() + 3)
+	return ""
+
+
+static func roms_root() -> String:
+	var r := _arg("roms")
+	if r != "":
+		return r
+	if DirAccess.dir_exists_absolute("/userdata/roms"):
+		return "/userdata/roms"
+	return OS.get_user_data_dir().path_join("roms")
+
+
+static func es_url() -> String:
+	var e := _arg("es")
+	return e if e != "" else "http://127.0.0.1:1234"
+
+
+static func on_batocera() -> bool:
+	return DirAccess.dir_exists_absolute("/userdata/roms") or OS.get_cmdline_user_args().has("--batocera")
+
+
+static func data_dir() -> String:
+	return OS.get_user_data_dir()
+
+
+static func cache_dir() -> String:
+	return data_dir().path_join("cache")
+
+
+## Apply the proxy and extra certificates (if any) to an HTTPRequest that talks to
+## the internet. Never used for EmulationStation's local service.
+static func configure_internet(req: HTTPRequest) -> void:
+	var proxy := OS.get_environment("HTTPS_PROXY")
+	if proxy == "":
+		proxy = OS.get_environment("https_proxy")
+	if proxy != "":
+		var hp := proxy.trim_prefix("http://").trim_prefix("https://").trim_suffix("/")
+		if hp.find("@") >= 0:
+			hp = hp.substr(hp.rfind("@") + 1)
+		var host := hp.get_slice(":", 0)
+		var port := int(hp.get_slice(":", 1)) if hp.find(":") >= 0 else 80
+		req.set_https_proxy(host, port)
+		req.set_http_proxy(host, port)
+	var ca := OS.get_environment("HBS_CA_FILE")
+	if ca != "" and FileAccess.file_exists(ca):
+		var cert := X509Certificate.new()
+		if cert.load(ca) == OK:
+			req.set_tls_options(TLSOptions.client(cert))
