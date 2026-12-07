@@ -1,10 +1,16 @@
 extends Node
-## Homebrew Shelf v0.5.1 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.6.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch
-##          [--broken-url=<url>]
+##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
 ## --broken-url: where the Port's download is fetched from instead, for the broken
 ## download screenshots; give an address that answers "not found".
+## --release-dir/--release-url: a folder served by tools/test_server.py at that address,
+## where the tour puts a made-up newer release for the Updates screenshots (give
+## --update-url=<release-url>/latest.json, and --app-dir a made-up
+## <tmp>/ports/.data/HomebrewShelf to update; set HBS_CAN_RESTART=1 to show Restart).
+
+const Settings = preload("res://scripts/settings.gd")
 
 var out_dir := ""
 var main: Node
@@ -100,6 +106,18 @@ func _run() -> void:
 	_press(JOY_BUTTON_A)                        # install: the download is broken
 	await _wait(5.0)
 	await _shot("08i_broken_download")          # a QR code for reporting it
+	_press(JOY_BUTTON_B)                        # back to the list, and in again
+	await _wait(1.5)
+	_press(JOY_BUTTON_A)
+	await _wait(3.0)
+	var hand := Settings.roms_root().path_join("ports").path_join(str(main.entry.port.launcher))
+	var hf := FileAccess.open(hand, FileAccess.WRITE)   # a copy put in Ports by hand
+	hf.store_string("#!/bin/bash\n")
+	hf.close()
+	_press(JOY_BUTTON_A)                        # install: it says why not, before downloading
+	await _wait(1.0)
+	await _shot("08j_already_there")
+	DirAccess.remove_absolute(hand)
 	_press(JOY_BUTTON_B)
 	await _wait(1.0)
 	_press(JOY_BUTTON_B)                        # shelf
@@ -154,8 +172,69 @@ func _run() -> void:
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
 	await _shot("18_shelf_patch_made")
+	if _arg("release-dir") != "":
+		await _updates()
 	print("TOUR DONE")
 	get_tree().quit()
+
+
+## Updates: up to date at first (no release yet), then a made-up newer release
+## appears on the test server, is found, and is installed into a made-up Ports folder.
+func _updates() -> void:
+	_press(JOY_BUTTON_Y)                        # Updates
+	await _wait(1.0)
+	await _shot("19_updates_latest")
+	var next := "0.6.1"
+	_release(next)
+	_press(JOY_BUTTON_A)                        # Check again
+	await _wait(2.0)
+	await _shot("20_updates_ready")             # the new version and what's new
+	_press(JOY_BUTTON_B)                        # the shelf says an update is ready
+	await _wait(1.0)
+	await _shot("21_shelf_update_ready")
+	_press(JOY_BUTTON_Y)
+	await _wait(0.8)
+	_press(JOY_BUTTON_A)                        # Update now: the loading screen on the TV
+	await _wait(2.5)
+	await _shot("22_updates_downloading")
+	await _wait(9.0)
+	await _shot("23_updates_done")              # Restart
+
+
+func _release(version: String) -> void:
+	var dir := _arg("release-dir")
+	var name := "HomebrewShelf-v%s-batocera.zip" % version
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6
+	var program := PackedByteArray()
+	program.resize(2 * 1024 * 1024)                   # big enough to watch it download
+	for i in program.size():
+		program[i] = rng.randi() % 256
+	var zp := ZIPPacker.new()
+	zp.open(dir.path_join(name))
+	for f in [["HomebrewShelf.sh", "#!/bin/bash\n".to_utf8_buffer()], [".data/HomebrewShelf/HomebrewShelf.x86_64", program]]:
+		zp.start_file(f[0])
+		zp.write_file(f[1])
+		zp.close_file()
+	zp.close()
+	var data := FileAccess.get_file_as_bytes(dir.path_join(name))
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_SHA256)
+	h.update(data)
+	var sf := FileAccess.open(dir.path_join(name + ".sha256"), FileAccess.WRITE)
+	sf.store_string("%s  %s\n" % [h.finish().hex_encode(), name])
+	sf.close()
+	var url := _arg("release-url")
+	var answer := {"tag_name": "v" + version, "published_at": "2027-01-02T10:00:00Z",
+		"body": ("- **Faster game lists:** each console's games appear sooner, and pages you have\n  already seen open straight away.\n"
+			+ "- **New games on the GitHub list** for Super Nintendo and Mega Drive, each checked\n  against its fingerprint.\n"
+			+ "- **Installed games** shows when each game was installed.\n"
+			+ "- Screenshots retaken.\n\n---\n\n**New install:** download the zip below."),
+		"assets": [{"name": name, "size": data.size(), "browser_download_url": "%s/slow/%s?rate=262144" % [url, name]},
+			{"name": name + ".sha256", "size": 100, "browser_download_url": "%s/%s.sha256" % [url, name]}]}
+	var jf := FileAccess.open(dir.path_join("latest.json"), FileAccess.WRITE)
+	jf.store_string(JSON.stringify(answer))
+	jf.close()
 
 
 func _arg(name: String) -> String:

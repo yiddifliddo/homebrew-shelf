@@ -1,5 +1,5 @@
 #!/bin/bash
-# Homebrew Shelf v0.5.1 - Batocera "Ports" launcher.
+# Homebrew Shelf v0.6.0 - Batocera "Ports" launcher.
 #
 # Install (see README.md):
 #   /userdata/roms/ports/HomebrewShelf.sh                          <- this file
@@ -19,4 +19,13 @@ chmod +x ./HomebrewShelf.x86_64 2>/dev/null
 export XDG_DATA_HOME="${GAMEDIR}/userdata"
 mkdir -p "${XDG_DATA_HOME}"
 
-exec ./HomebrewShelf.x86_64 --fullscreen -- --batocera
+# After Homebrew Shelf updates itself it quits with code 42 ("Restart"), and is
+# started again here so the new version opens straight away. Any other exit
+# (including Hotkey + Start) goes back to Batocera.
+export HBS_CAN_RESTART=1
+while true; do
+  chmod +x ./HomebrewShelf.x86_64 2>/dev/null
+  ./HomebrewShelf.x86_64 --fullscreen -- --batocera
+  status=$?
+  [ "${status}" -eq 42 ] || exit "${status}"
+done

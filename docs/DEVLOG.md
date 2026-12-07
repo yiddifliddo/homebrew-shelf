@@ -1,5 +1,134 @@
 # Homebrew Shelf - development log
 
+## v0.6.0
+
+**Requested by Yiddifliddi:**
+- Rush of Power gave `?LOAD ERROR` on their Batocera, with no message they could see.
+- Homebrew Shelf should update itself from GitHub.
+- GitHub should have a package to download that is updated every time.
+
+**What was wrong with Rush of Power:**
+- **Their case:** a copy installed by hand (`RushOfPower.sh`, from before Homebrew Shelf
+  could install Ports) was still in the Ports folder, so the install was refused at once.
+  The TV still ran `SEARCHING`, `FOUND`, `?LOAD ERROR`. The reason was shown, but in
+  small red text low on the right, under the long description, with the Install button
+  half behind the footer, so it was easy to miss.
+- **A separate, real problem:** Godot's `HTTPRequest.timeout` limits the whole request,
+  and it was 120 seconds. Rush of Power's 30 MB package, at 200 KB a second, was cut
+  off at 120 s with a timeout, so on any connection below about 2 Mbit/s a big Port
+  could never install.
+
+**Agreed before building:**
+- **Downloads:** no overall limit; give up only after 30 seconds with no data.
+- **Checks first:** run the install checks before the loading screen starts, and explain
+  how to let Homebrew Shelf take over a hand-installed Port.
+- **Layout:** move the messages and the download bar under the TV, in bigger letters.
+- **Self-update:**
+  - all in one release, 0.6.0;
+  - it looks at start, at most once a day;
+  - it asks first, then offers Restart.
+- **Releases:** published automatically for every version. The empty Packages box is
+  hidden, since GitHub Packages is for programming packages and has no download button
+  for a zip.
+
+**Built**
+
+- **`scripts/hub_client.gd`:** `download()` has no overall timeout (`timeout = 0`).
+  - **Stall check:** its progress watcher remembers when the byte count last grew. After
+    `stall_seconds` (30) with nothing new, it cancels the request and finishes it as a
+    timeout. `cancel_request()` doesn't emit `request_completed` by itself, so the
+    watcher emits it.
+  - **The message:** "The download from GitHub stopped (no data for 30 seconds) ...",
+    with `report` false, because it isn't a broken link.
+  - **Finished downloads** report 100% before returning.
+- **`scripts/installer.gd`:** `precheck(entry)` holds the checks that were at the top
+  of `install()` and `_install_port()`: a game file, an emulator, the folder, free
+  space, and a Port launcher already there that Homebrew Shelf didn't install.
+  `install()` calls it first.
+- **`scripts/main.gd`:**
+  - **Install:** `_install_or_remove()` calls `precheck()` before starting the loading
+    screen or the drive sound, so a refusal leaves the game's picture on the TV.
+  - **`_tv_page()`:** builds the TV, with the bar and messages under it (28 px), and the
+    information column. The game page and the new Updates page both use it.
+  - **Shorter TV:** the game page's TV is 860 x 620 (was 660) to make room.
+  - **Messages fit:** `_process()` refits the message when it changes, stepping down to
+    26, 24, 22 or 20 px only if it would otherwise run under the footer.
+- **`scripts/updater.gd` (new):**
+  - **`check(force)`:** asks `api.github.com/repos/yiddifliddo/homebrew-shelf/releases/latest`
+    at most once a day, remembering the answer in `cache/update.json` and the time in
+    `settings.cfg` (`[update] checked`). A 404 (no releases yet) counts as up to date.
+  - **`parse_release()`:** needs both `HomebrewShelf-v<version>-batocera.zip` and its
+    `.sha256`.
+  - **`clean_notes()`:** turns the release notes into plain text. Wrapped lines are
+    joined, links become text, it stops at `---`, and it keeps whole points up to 360
+    letters, then adds "(more on the Releases page)".
+  - **`apply()`:** downloads the `.sha256` (at most 4 KB) and the zip (exactly its
+    listed size), and checks the fingerprint.
+  - **`install_zip()`:** accepts only `HomebrewShelf.sh` and `.data/HomebrewShelf/`
+    files outside `userdata/`, with no unsafe names. It writes every file as `<name>.new`,
+    and only when all are written renames each over the old one. Renaming replaces even
+    the running program safely on Linux.
+  - **`app_dir()`:** the running program's folder when it is
+    `.../.data/HomebrewShelf`. In the editor it is empty, so the editor never updates
+    itself.
+- **Updates page:** **Y** on the shelf opens it, showing your version, the new one,
+  what's new, and Update now / Check now / Check again / Restart. When an update is
+  ready, the shelf's top line turns orange and the hint says **Update ready!**.
+- **`batocera/HomebrewShelf.sh`:** runs the app in a loop with `HBS_CAN_RESTART=1`.
+  Exit code 42 (Restart) starts it again; anything else returns to Batocera.
+- **`settings.gd`:**
+  - **New:** `arg()`, `update_url()` (`--update-url=`), `update_checked()` and
+    `set_update_checked()`.
+  - **`configure_internet(req, url)`:** never proxies `127.0.0.1` or `localhost`, which
+    only the tests use.
+- **`.github/workflows/release.yml` (new):**
+  - **When:** on a push to `main` that changes `VERSION`, or by hand.
+  - **Build:** fetches Godot (`tools/fetch_godot.py`) and runs `tools/build_linux.sh`,
+    which runs the unit checks.
+  - **Package check:** the `.sha256` matches; the launcher and program are there, with no
+    `userdata/` and no `res://tests/` in the program.
+  - **Publish:** `v<version>`, with notes from `tools/release_notes.py`. A version that
+    already has a release is skipped.
+- **`tools/release_notes.py` (new):** prints the README's Changes for a version, then how
+  to update or install.
+- **`tools/test_server.py` (new):** a local web server with `/slow/` and `/stall/`
+  addresses, for the new checks and the tour.
+
+**Checked**
+
+- **`unit_checks.gd`:** 162 checks pass, including the new ones:
+  - version numbers, GitHub's answer, the notes, and the `.sha256` file;
+  - which packages are refused;
+  - swapping in a new version while the old program (a copy of `/bin/sleep`) is
+    running;
+  - settings and other games left alone, and nothing changed by a bad package.
+- **`download_check.gd`:**
+  - A 400 KB download at 64 KB/s finishes.
+  - A download that stops after 8 KB gives up after the (shortened) 3 s, says so, offers
+    no report and leaves nothing behind.
+  - With `--long`, a download taking 150 s, past the old 120-s limit, finishes.
+- **`update_check.gd`:** 12 checks pass against made-up releases:
+  - no release yet, the same version, and once a day;
+  - a newer one found, a wrong fingerprint refused;
+  - the update put in place, with settings kept and progress shown;
+  - the real launcher starting the app again after code 42, and returning after a
+    normal quit.
+- **`port_check.gd`:** with a local copy of Rush of Power's package, the new check
+  passes: a hand-installed launcher is refused before anything downloads, with the new
+  message.
+- **`live_check.gd`:** passes against the real Homebrew Hub and GitHub, after one test
+  fix. Its "installed file is the checked copy" check took the first game on the list
+  from `raw.githubusercontent.com`, which is now Rush of Power. A Port installs a
+  launcher and a folder, not one file, so it now picks ROM games only. Ports have
+  `port_check.gd`.
+- **`intro_check.gd`** and **`patch_check.gd`:** pass.
+- **Layout:**
+  - **Hand-installed Rush of Power at 1920 x 1080:** the message ends above the footer
+    at 28 px, and Install and Back are fully on screen.
+  - **Longest notes on the Updates page:** they still leave the buttons clear.
+- **Tour:** 38 screenshots retaken with 0.6.0. New: the hand-installed Port message,
+  Updates (up to date, ready, downloading, done) and the shelf's update note.
+
 ## v0.5.1
 
 **Requested by Yiddifliddi:** after the Rush of Power repository was renamed to

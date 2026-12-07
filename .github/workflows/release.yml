@@ -1,0 +1,84 @@
+# Homebrew Shelf v0.6.0 - publishes a GitHub Release for every new version.
+# When the VERSION file changes on main (or when started by hand from the Actions
+# tab), GitHub builds the Batocera package with tools/build_linux.sh, which runs the
+# checks first, and publishes it as Release v<version> with its .sha256 and the notes
+# from the README's Changes (tools/release_notes.py). Homebrew Shelf's Updates screen
+# looks there for new versions. A version that already has a Release is left alone.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:               # or by hand, from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Which version
+        id: v
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          if gh api "repos/${GITHUB_REPOSITORY}/releases/tags/v${version}" > /dev/null 2>&1; then
+            echo "Release v${version} already exists, so there is nothing to do."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+          python3 tools/release_notes.py "${version}" > notes.md
+
+      - name: Get Godot
+        if: steps.v.outputs.exists == 'false'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/fetch_godot.py | tee godot.txt
+
+      - name: Build the Batocera package (the checks run first)
+        if: steps.v.outputs.exists == 'false'
+        shell: bash
+        run: |
+          export GODOT="$(sed -n 's/^GODOT=//p' godot.txt)"
+          tools/build_linux.sh
+
+      - name: Check the package
+        if: steps.v.outputs.exists == 'false'
+        shell: bash
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          cd build
+          zip="HomebrewShelf-v${VERSION}-batocera.zip"
+          sha256sum -c "${zip}.sha256"
+          unzip -Z1 "${zip}" | tee files.txt
+          grep -qx "HomebrewShelf.sh" files.txt
+          grep -qx ".data/HomebrewShelf/HomebrewShelf.x86_64" files.txt
+          if grep -q "/userdata/" files.txt; then echo "The package must not contain settings."; exit 1; fi
+          if strings HomebrewShelf/.data/HomebrewShelf/HomebrewShelf.x86_64 | grep -q "res://tests/"; then
+            echo "The developer tests got into the build."; exit 1
+          fi
+
+      - name: Publish the Release
+        if: steps.v.outputs.exists == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          zip="build/HomebrewShelf-v${VERSION}-batocera.zip"
+          gh release create "v${VERSION}" "${zip}" "${zip}.sha256" \
+            --target "${GITHUB_SHA}" --title "Homebrew Shelf v${VERSION}" --notes-file notes.md

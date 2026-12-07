@@ -7,7 +7,7 @@
 > or the developer's own GitHub project. Homebrew Shelf never provides BIOS files or
 > commercial games.
 
-Version 0.5.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.6.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -18,7 +18,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.5.1:**
+- **Consoles in 0.6.0:**
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -41,6 +41,11 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 - **Where every install went:** Installed games shows each game's files, where they
   are and how big, and marks a game whose file has gone as **MISSING**, so removing it
   is one press of A, twice.
+- **Updates itself from GitHub:** once a day Homebrew Shelf looks on its
+  [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases) for a newer
+  version. When there is one, the shelf says so; press **Y**, see what's new, and choose
+  **Update now**. Your settings and games are kept. See
+  [Updating Homebrew Shelf](#updating-homebrew-shelf).
 - **Report a broken download:** when a download is broken, the TV shows a QR code.
   Scan it with your phone to open a report that's already filled in. Every download on
   the GitHub list is also checked once a week. See
@@ -62,12 +67,14 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![A broken download, with a QR code to report it](docs/screenshots/report.png) | ![Mega Drive games from GitHub](docs/screenshots/github.png) |
 | ![Installed games: where a game's files are](docs/screenshots/installed.png) | ![Installed games: a game whose file has gone](docs/screenshots/missing.png) |
 | ![Fan patches: a patch ready to make](docs/screenshots/patches-ready.png) | ![Fan patches: a patched copy made](docs/screenshots/patches.png) |
-| ![The start-up screen](docs/screenshots/startup.png) | |
+| ![Updates: a newer version is ready](docs/screenshots/update.png) | ![Updates: the new version downloading on the TV](docs/screenshots/updating.png) |
+| ![A Port already put in Ports another way](docs/screenshots/already-there.png) | ![The start-up screen](docs/screenshots/startup.png) |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.5.1-batocera.zip` and unzip it. It contains
-   `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
+1. **Download** `HomebrewShelf-v0.6.0-batocera.zip` from the
+   [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
+   unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
    network, or `/userdata/roms/ports/` on the machine. This is the layout Batocera's wiki
    recommends for Ports.
@@ -75,6 +82,31 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
    **HomebrewShelf** from **Ports**.
 
 Batocera needs an internet connection for browsing and downloading.
+
+You only do this once: from 0.6.0 on, Homebrew Shelf updates itself (below).
+
+## Updating Homebrew Shelf
+
+Every new version is published on the
+[Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases), and Homebrew
+Shelf can install it for you:
+
+- **It looks once a day:** when it starts (at most once a day) it asks GitHub for the
+  newest version number. If there's a newer one, the line at the top of the shelf turns
+  orange and says so, and the hint at the bottom shows **Y Update ready!**.
+- **Press Y on the shelf** to open **Updates**: your version, the new one, and what's
+  new. **Check now** / **Check again** looks straight away.
+- **Update now** (nothing happens until you choose it): the new version downloads with
+  the loading screen on the TV, and is only used if it matches its SHA-256 fingerprint
+  (the `.sha256` file on the Releases page).
+- **Only Homebrew Shelf's own files are replaced:** `HomebrewShelf.sh` and the files in
+  `.data/HomebrewShelf/`. Your settings, the list of installed games (in
+  `.data/HomebrewShelf/userdata/`) and every game are kept. Each new file is written
+  beside the old one and only swapped in once all of them are ready, so a failed update
+  changes nothing.
+- **Restart** opens the new version straight away, without going back to Batocera.
+- **By hand, if you prefer:** download the zip from the Releases page and copy it over
+  the old one, as when installing. Your settings are kept that way too.
 
 ## Using it
 
@@ -84,7 +116,8 @@ Batocera needs an internet connection for browsing and downloading.
 - **The shelf:** each console is a cartridge, on two shelves. The **D-pad** picks one
   and **A** opens it. Each cartridge shows how many games it has and how many you have
   installed. **X** turns the floppy drive sound off or on (the hint at the bottom
-  shows which); it is on at first, and remembered.
+  shows which); it is on at first, and remembered. **Y** opens
+  [Updates](#updating-homebrew-shelf).
 - **A console's games:** 10 to a page. The game you're on shows on the TV, with its
   author, type and licence underneath. The heading shows how many games there are and
   the console's BIOS status.
@@ -98,7 +131,11 @@ Batocera needs an internet connection for browsing and downloading.
 - **A game:**
   - **Install:** downloads it into `/userdata/roms/<console>/`, saves a screenshot to
     `images/`, and adds it to Batocera's game list straight away. While it downloads,
-    the TV shows the loading screen (below).
+    the TV shows the loading screen (below), and the progress bar and messages sit
+    under the TV.
+  - **When it can't be installed** (not enough space, or a Port already put in Ports
+    another way), it says why under the TV before anything downloads, and the game's
+    picture stays on the TV.
   - **Uninstall:** removes the game again. For a Port, its own saves and settings are
     kept.
 - **Fan patches:** the plum cartridge at the end of the top shelf. See
@@ -130,6 +167,8 @@ the disk, and a clunk as it stops.
 
 - **It follows the real download.** It never shows more than has really arrived, and
   waits at 90% when the site doesn't say how big the file is.
+- **Slow connections are fine.** A download can take as long as it needs; it only gives
+  up when nothing at all has arrived for 30 seconds.
 - **At least 1.5 seconds,** so even a tiny game gets its moment. A big game takes as
   long as it takes.
 - **The sound and the letters were made for Homebrew Shelf:** the sound is made in code
@@ -161,7 +200,9 @@ A Port is a whole game, not a ROM, so it is installed differently:
   and every file in it must stay inside those folders. Anything else and nothing is
   unpacked.
 - **Your copy is safe:** if a Port with the same launcher is already there and
-  Homebrew Shelf didn't install it, it is left alone.
+  Homebrew Shelf didn't install it, it is left alone, and the message under the TV says
+  how to let Homebrew Shelf take it over (see
+  [Troubleshooting](#troubleshooting)).
 - **Artwork:** the Port's own image, marquee, thumbnail and manual go into Batocera's
   game list.
 - **Uninstalling** removes exactly the files that were unpacked. Saves and settings the
@@ -329,11 +370,18 @@ Requests go through the forms on
   sent. If you scan it, your phone opens the form on GitHub, and nothing is reported
   unless you submit it.
 - **Sound:** made by the app itself; nothing is downloaded for it.
+- **Updates** (`api.github.com`, then `github.com` for the download): once a day, when
+  it starts, Homebrew Shelf asks GitHub for its newest release's version number (or
+  straight away when you choose Check now). Nothing about you or your games is sent;
+  it is the same request a web browser makes to open the Releases page. The new version
+  is only downloaded when you choose Update now.
 - **Nothing else:** no accounts, no tracking, no analytics.
 
 ## Troubleshooting
 
 - **"No internet connection":** check Batocera's network settings, then try again (A).
+- **"The download from … stopped (no data for 30 seconds)":** the connection dropped
+  part-way. Nothing was installed; press Install again when the connection is back.
 - **"The download didn't match the checked copy":** the file on GitHub has changed
   since the list was made, so it was not installed. A newer Homebrew Shelf will have an
   updated list.
@@ -346,9 +394,16 @@ Requests go through the forms on
 - **The QR code won't scan:** move your phone closer to the TV so the code fills most
   of the camera, or go to `github.com/yiddifliddo/homebrew-shelf/issues` and choose
   **Broken download**.
-- **"… is already in your Ports folder":** a Port with that name was installed some
-  other way. Homebrew Shelf leaves it alone; remove it yourself first if you want
-  Homebrew Shelf to manage it.
+- **"… is already in your Ports folder, put there another way":** you installed that
+  Port yourself (for example Rush of Power, copied into Ports by hand), so Homebrew
+  Shelf leaves it alone. To let Homebrew Shelf install and update it, delete just its
+  launcher from the Ports folder (such as `\\BATOCERA\share\roms\ports\RushOfPower.sh`),
+  then press Install again. Its saves and settings, in its own folder under `.data`,
+  are kept.
+- **Updates says it can only update itself from the Ports folder:** Homebrew Shelf was
+  started from somewhere else. Download the new version from the Releases page instead.
+- **"Couldn't reach GitHub to look for updates":** check the internet connection, then
+  choose Check again. Everything else works without it.
 - **No BIOS status shown:** Batocera's check is still running, or this isn't Batocera.
 - **A patch says NO GAME:** patches are made for one exact version of a game. Check
   the patch's notes for which version (region, revision) it needs, and compare the size
@@ -371,7 +426,11 @@ godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/r
 godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
 godot --headless --path game --script res://tests/intro_check.gd -- --roms=/tmp/roms --es=http://127.0.0.1:9  # the start-up screen
 godot --headless --path game --script res://tests/patch_check.gd -- --roms=/tmp/roms --patches=/tmp/patches --es=<mock url>  # fan patches, end to end
-godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch --broken-url=<url>  # screenshot tour
+godot --headless --path game --script res://tests/download_check.gd -- --server=<test server> --dir=<its folder> [--long]  # slow and stopped downloads
+godot --headless --path game --script res://tests/update_check.gd -- --server=<test server> --dir=<its folder> --app-dir=/tmp/ports/.data/HomebrewShelf --update-url=<test server>/latest.json  # updating itself, end to end
+python3 tools/test_server.py <port> <folder>                                                        # local server for those two (and the tour)
+python3 tools/release_notes.py <version>                                                            # a release's notes, from Changes below
+godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch --broken-url=<url> --release-dir=<folder> --release-url=<test server> --update-url=<test server>/latest.json --app-dir=/tmp/ports/.data/HomebrewShelf  # screenshot tour
 python3 tools/make_patch_fixtures.py [path/to/bps-diff]                                             # remake the fan patch test files
 python3 tools/make_qr_fixtures.py                                                                   # remake the QR code test file
 ```
@@ -383,7 +442,18 @@ the list's fingerprint. `port_check.gd` skips its "no internet" check when
 `HTTPS_PROXY` is set, because a proxy answers for an unreachable address itself. `--first-launch` shows the start-up screen as on the very first
 launch. `--patches=` uses another fan patches folder. `--mute` turns the sound off
 for that run. `--broken-url=` (tour only) fetches the Port from an address that answers
-"not found", to show the broken download screen.
+"not found", to show the broken download screen. `--update-url=` asks another address
+for the newest release instead of GitHub's API, and `--app-dir=` says where Homebrew
+Shelf is installed, so updating can be tried on a made-up Ports folder; `HBS_CAN_RESTART=1`
+(set by the launcher) shows Restart. Addresses on the machine itself (`127.0.0.1`,
+`localhost`) never go through a proxy.
+
+**Releases are published by GitHub itself.** Change `VERSION` (and add the version's
+section under [Changes](#changes)) and push to `main`: `.github/workflows/release.yml`
+fetches Godot, builds the package with `tools/build_linux.sh` (which runs the unit
+checks first), checks the zip, and publishes Release `v<version>` with the zip, its
+`.sha256` and the notes from Changes. That's where Updates finds it. A version that
+already has a Release is skipped; the workflow can also be run by hand from **Actions**.
 
 The fan patch test files in `game/tests/fixtures/patches/` are made-up "Example" bytes,
 not real games. For the tour, copy its `roms/` into the ROM folder and its `patches/`
@@ -425,6 +495,43 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.6.0
+
+- **Homebrew Shelf updates itself from GitHub.** Once a day it asks its Releases page
+  for the newest version; when there's a newer one, the shelf says so and **Y** opens
+  **Updates** with what's new. **Update now** downloads it with the loading screen on
+  the TV, checks it against its SHA-256 fingerprint, swaps in only Homebrew Shelf's own
+  files (settings and games are kept), and **Restart** opens the new version straight
+  away. The launcher now starts Homebrew Shelf again after a Restart.
+- **Every version is published on the Releases page,** with the Batocera zip and its
+  `.sha256`, built and published by GitHub itself (`.github/workflows/release.yml`).
+  0.6.0 is the first.
+- **Slow connections are fine.** A download used to give up after 2 minutes in all, so a
+  big Port on a slow connection failed with "took too long". Now there's no overall
+  limit; it only stops when nothing has arrived for 30 seconds, and says so.
+- **A Port you put in Ports yourself** (such as a hand-installed Rush of Power) is
+  spotted before anything downloads: the TV keeps the game's picture instead of
+  `?LOAD ERROR`, and the message says to delete its launcher (such as `RushOfPower.sh`)
+  to let Homebrew Shelf install and update it, keeping its saves.
+- **Messages sit under the TV,** in bigger letters, with the download bar, so the
+  Install and Back buttons always fit on the screen. A very long message gets smaller
+  letters rather than running off the screen. (The TV on a game's page is a little
+  shorter to make room.) The same checks before downloading (space, folder, no game
+  file) now all happen before the loading screen starts.
+- **A download's progress always ends at 100%,** even for a file quick enough to finish
+  between updates.
+- **Tests:** `download_check.gd` (a slow download finishes, a stopped one gives up),
+  `update_check.gd` (updating itself, end to end, including the launcher's Restart), and
+  new unit checks (version numbers, GitHub's answer, swapping in files while the
+  program runs, refusing a package with anything outside Homebrew Shelf's own folder).
+  `tools/test_server.py` serves them locally. `live_check.gd` now picks ROM games
+  only for its "installed file is the checked copy" check: Rush of Power, a Port, had
+  become the first game on the list from `raw.githubusercontent.com`, and a Port installs
+  a launcher and a folder rather than one file (Ports have their own check,
+  `port_check.gd`).
+- Screenshots retaken with 0.6.0, with new ones of Updates and of a Port put in Ports
+  another way.
 
 ### 0.5.1
 

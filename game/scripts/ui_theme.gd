@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.5.1 - shared look and feel: a 1970s wood-grain games console.
+## Homebrew Shelf v0.6.0 - shared look and feel: a 1970s wood-grain games console.
 ##
 ## Walnut wood-grain panels, the sunset stripes (mustard, orange, rust and brown),
 ## cream lettering, chunky switch-like buttons and a soft TV glow. Everything is

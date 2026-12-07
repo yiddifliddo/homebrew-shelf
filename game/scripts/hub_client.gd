@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.5.1 - finds games and downloads files.
+## Homebrew Shelf v0.6.0 - finds games and downloads files.
 ##
 ## Game Boy, Game Boy Color, Game Boy Advance and NES pages come from Homebrew Hub
 ## (https://hh3.gbdev.io): one request at a time, pages of 10 (the API's limit), and
@@ -15,6 +15,9 @@ const CACHE_HOURS := 24.0
 signal download_progress(done: int, total: int)
 
 var _curated = null              ## the GitHub list, loaded on first use
+## A download gives up when no new data arrives for this long (there is no overall
+## limit, so a big file on a slow connection still finishes).
+var stall_seconds := 30.0
 
 
 ## A page of entries: {ok, entries, results, page_total, page_current, error}.
@@ -59,20 +62,35 @@ static func _page(data: Dictionary) -> Dictionary:
 ## Download a URL to a file (written as <path>.part, then renamed). {ok, error, bytes,
 ## report}. report is true when the download itself looks broken (the site said the
 ## file isn't there, or sent nothing or too much), not when the internet is down.
-## max_bytes > 0 stops a download that grows past that size.
+## max_bytes > 0 stops a download that grows past that size. It stops if no data
+## arrives for stall_seconds, however long the whole download takes.
 func download(url: String, path: String, max_bytes: int = 0) -> Dictionary:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var part := path + ".part"
 	var req := HTTPRequest.new()
 	add_child(req)
-	Settings.configure_internet(req)
+	Settings.configure_internet(req, url)
 	req.download_file = part
-	req.timeout = 120.0
+	req.timeout = 0.0                # no overall limit: big files on slow links are fine
 	if max_bytes > 0:
 		req.body_size_limit = max_bytes
+	var stalled := [false]
 	var watcher := func():
+		var last := -1
+		var since := Time.get_ticks_msec()
 		while is_instance_valid(req) and req.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
-			download_progress.emit(req.get_downloaded_bytes(), req.get_body_size())
+			var got := req.get_downloaded_bytes()
+			download_progress.emit(got, req.get_body_size())
+			if got != last:
+				last = got
+				since = Time.get_ticks_msec()
+			elif Time.get_ticks_msec() - since > int(stall_seconds * 1000.0):
+				# Nothing new for too long: stop. cancel_request() doesn't finish the
+				# request on its own, so finish it here as a timeout.
+				stalled[0] = true
+				req.cancel_request()
+				req.request_completed.emit(HTTPRequest.RESULT_TIMEOUT, 0, PackedStringArray(), PackedByteArray())
+				return
 			await get_tree().create_timer(0.1).timeout
 	var err := req.request(url, ["User-Agent: " + Settings.USER_AGENT])
 	if err != OK:
@@ -83,6 +101,9 @@ func download(url: String, path: String, max_bytes: int = 0) -> Dictionary:
 	req.queue_free()
 	var result: int = res[0]
 	var code: int = res[1]
+	if stalled[0]:
+		DirAccess.remove_absolute(part)
+		return {"ok": false, "report": false, "error": "The download from %s stopped (no data for %d seconds). Check the internet connection and try again." % [_site(url), int(stall_seconds)]}
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		DirAccess.remove_absolute(part)
 		var broken := (result == HTTPRequest.RESULT_SUCCESS and code >= 400) or result == HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED
@@ -95,6 +116,7 @@ func download(url: String, path: String, max_bytes: int = 0) -> Dictionary:
 	if size == 0:
 		DirAccess.remove_absolute(part)
 		return {"ok": false, "error": "The download was empty.", "report": true}
+	download_progress.emit(size, size)      # all of it (a quick download can end between updates)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
 	DirAccess.rename_absolute(part, path)
@@ -116,7 +138,7 @@ func screenshot(entry: Dictionary) -> String:
 func _fetch(url: String) -> Dictionary:
 	var req := HTTPRequest.new()
 	add_child(req)
-	Settings.configure_internet(req)
+	Settings.configure_internet(req, url)
 	req.timeout = 30.0
 	var err := req.request(url, ["User-Agent: " + Settings.USER_AGENT, "Accept: application/json"])
 	if err != OK:

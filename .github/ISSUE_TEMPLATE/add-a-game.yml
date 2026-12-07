@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.5.1 - request form: add a game to the GitHub list.
+# Homebrew Shelf v0.6.0 - request form: add a game to the GitHub list.
 name: Add a game
 description: Ask for a homebrew game to be added to Homebrew Shelf. Every request is checked before anything is added.
 title: "Add a game: "

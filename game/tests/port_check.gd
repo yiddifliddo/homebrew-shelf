@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.5.1 - end-to-end check of installing a Port from the GitHub list.
+## Homebrew Shelf v0.6.0 - end-to-end check of installing a Port from the GitHub list.
 ## The Port's package is fetched from --port-url instead of its listed address (for a
 ## repository that isn't public yet, or to test offline), and must still match the
 ## list's size and SHA-256 fingerprint.
@@ -73,8 +73,14 @@ func _run() -> void:
 
 	# a launcher that Homebrew Shelf didn't put there is left alone
 	FileAccess.open(launcher, FileAccess.WRITE).store_string("#!/bin/bash\n# installed by hand\n")
+	var why: String = inst.precheck(entry)
+	check(why.contains("put there another way") and why.contains("delete %s from Ports" % port.launcher) and why.contains("saves are kept"),
+		"before anything downloads, it says a copy is already there and how to let Homebrew Shelf take it over")
+	var t := Time.get_ticks_msec()
 	var clash: Dictionary = await inst.install(entry)
-	check(not clash.ok and FileAccess.get_file_as_string(launcher).contains("by hand"), "refused to overwrite a copy installed by hand (%s)" % clash.get("error", ""))
+	check(not clash.ok and clash.error == why and FileAccess.get_file_as_string(launcher).contains("by hand")
+		and Time.get_ticks_msec() - t < 1000 and DirAccess.get_files_at(Settings.cache_dir().path_join("download")).is_empty(),
+		"refused to overwrite a copy installed by hand, without downloading anything")
 	DirAccess.remove_absolute(launcher)
 
 	# a package that doesn't match its fingerprint never reaches the Ports folder

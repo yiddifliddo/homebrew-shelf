@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.5.1 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.6.0 - the app, dressed as a 1970s wood-grain games console:
 ## two shelves of console cartridges, a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, your fan patches, and the games you have installed with
@@ -10,6 +10,11 @@ extends Control
 ## (scripts/loading_screen.gd) and a floppy drive whirs (scripts/floppy_sound.gd; X on
 ## the shelf turns the sound off or on). A broken download shows a QR code
 ## (scripts/qr.gd) that opens a filled-in report form on the phone that scans it.
+## Messages about a download sit under the TV, so the buttons always stay in view,
+## and a game that can't be installed (no space, a copy put in Ports another way)
+## says why before anything downloads.
+## Y on the shelf opens Updates: Homebrew Shelf looks on its GitHub Releases page
+## once a day and, when you say so, updates itself (scripts/updater.gd).
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Catalog = preload("res://scripts/catalog.gd")
@@ -22,6 +27,7 @@ const Patcher = preload("res://scripts/patcher.gd")
 const LoadingScreen = preload("res://scripts/loading_screen.gd")
 const FloppySound = preload("res://scripts/floppy_sound.gd")
 const Qr = preload("res://scripts/qr.gd")
+const Updater = preload("res://scripts/updater.gd")
 
 const GOOD := UiTheme.AVOCADO
 const BAD := Color("ef6a4a")
@@ -30,11 +36,15 @@ const HEADER_H := 118
 const STRIPE_H := 28
 const FOOTER_H := 78
 const CART_SIZE := Vector2(300, 272)
+const DET_TV := Vector2(860, 620)          ## the TV on a game's page; messages go under it
+const DET_GAP := 14
+const HOME_TAG := "Free homebrew games, downloaded straight from their makers."
 const CART_LIFT := 18.0
 const LIST_HINTS := [["D-pad", "Choose"], ["A", "Details"], ["LB RB", "Page"], ["Y", "Sort"], ["X", "Filter"], ["B", "Back"]]
 
 var hub: Node
 var installer: Node
+var updater: Node
 var _screens := {}
 var _screen := ""
 
@@ -71,6 +81,18 @@ var _det_install: Button
 var _det_back: Button
 var _det_bar: ProgressBar
 var _det_status: Label
+var _fit_key := ""          # the message last fitted under the TV
+var _home_tag: Label
+# updates: Homebrew Shelf keeps itself up to date from GitHub (scripts/updater.gd)
+var _upd_tv: Dictionary
+var _upd_info: VBoxContainer
+var _upd_bar: ProgressBar
+var _upd_status: Label
+var _upd_go: Button
+var _upd_back: Button
+var _upd_state := ""        # "" (not asked yet), "error", "latest", "ready", "done"
+var _upd_error := ""
+var _upd_busy := false
 var _busy := false
 # installed
 var _inst_box: VBoxContainer
@@ -117,6 +139,11 @@ func _ready() -> void:
 	add_child(installer)
 	installer.progress.connect(_on_progress)
 	installer.transfer.connect(_on_transfer)
+	updater = Updater.new()
+	updater.hub = hub
+	add_child(updater)
+	updater.progress.connect(_on_update_progress)
+	updater.transfer.connect(func(done: int, total: int): _upd_tv.load.set_bytes(done, total))
 	_sound_on = Settings.sound_on()
 	_sfx_drive = AudioStreamPlayer.new()
 	_sfx_drive.volume_db = -3.0
@@ -131,6 +158,7 @@ func _ready() -> void:
 	_build_detail()
 	_build_installed()
 	_build_patches()
+	_build_update()
 	_build_case()
 	show_home()
 	var intro: Control = Intro.new()
@@ -138,6 +166,7 @@ func _ready() -> void:
 	add_child(intro)
 	_load_counts()
 	_start_bios_check()
+	_check_updates(false)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tour="):
 			var tour: Script = load("res://tests/tour.gd")
@@ -326,7 +355,8 @@ func _tv_show(tv: Dictionary, tex: Texture2D, msg: String) -> void:
 # --- home: the shelf of cartridges ------------------------------------------------------
 func _build_home() -> void:
 	var v := _screen_root("home")
-	v.add_child(UiTheme.label("Free homebrew games, downloaded straight from their makers.", 32, UiTheme.TAN))
+	_home_tag = UiTheme.label(HOME_TAG, 32, UiTheme.TAN)       # says when an update is ready
+	v.add_child(_home_tag)
 	# top shelf: Homebrew Hub's consoles; bottom shelf: the GitHub list's, and your games
 	var top_row := _shelf(v)
 	for p in Catalog.HUB_PLATFORMS:
@@ -478,9 +508,14 @@ func _refresh_home() -> void:
 	_carts["patches"].mine.text = ("%d made" % made) if made > 0 else " "
 
 
+func _home_hints() -> Array:
+	return [["D-pad", "Choose"], ["A", "Open"], ["X", "Sound: on" if _sound_on else "Sound: off"],
+		["Y", "Update ready!" if updater.available() and _upd_state != "done" else "Updates"], ["Select + Start", "Quit"]]
+
+
 func show_home() -> void:
 	_show("home")
-	_case("THE SHELF", [["D-pad", "Choose"], ["A", "Open"], ["X", "Sound: on" if _sound_on else "Sound: off"], ["Select + Start", "Quit"]])
+	_case("THE SHELF", _home_hints())
 	_refresh_home()
 	(_carts.get(_home_key, _carts["GB"]).button as Button).grab_focus.call_deferred()
 
@@ -674,31 +709,49 @@ func _preview(i: int) -> void:
 
 
 # --- detail: one game -----------------------------------------------------------------
-func _build_detail() -> void:
-	var v := _screen_root("detail")
+## A page with the TV on the left (the download bar and messages under it) and
+## information on the right. {tv, bar, status, info, right}
+func _tv_page(v: VBoxContainer) -> Dictionary:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 48)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(row)
-	_det_tv = _make_tv(Vector2(860, 660))
-	_det_tv.root.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(_det_tv.root)
+	# left: the TV, with the download bar and messages under it
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", DET_GAP)
+	row.add_child(left)
+	var tv := _make_tv(DET_TV)
+	tv.root.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	left.add_child(tv.root)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(0, 30)
+	bar.max_value = 1.0
+	bar.show_percentage = false
+	bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bar.visible = false
+	left.add_child(bar)
+	var status := _wrap("", 28, UiTheme.TAN)
+	left.add_child(status)
+	# right: about it, then the buttons
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 12)
 	row.add_child(right)
-	_det_info = VBoxContainer.new()
-	_det_info.add_theme_constant_override("separation", 8)
-	_det_info.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(_det_info)
-	_det_bar = ProgressBar.new()
-	_det_bar.custom_minimum_size = Vector2(0, 30)
-	_det_bar.max_value = 1.0
-	_det_bar.show_percentage = false
-	_det_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	right.add_child(_det_bar)
-	_det_status = _wrap("", 24, UiTheme.TAN)
-	right.add_child(_det_status)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 8)
+	info.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(info)
+	return {"tv": tv, "bar": bar, "status": status, "info": info, "right": right}
+
+
+func _build_detail() -> void:
+	var v := _screen_root("detail")
+	var page := _tv_page(v)
+	_det_tv = page.tv
+	_det_bar = page.bar
+	_det_status = page.status
+	_det_info = page.info
+	var right: VBoxContainer = page.right
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 20)
 	right.add_child(buttons)
@@ -794,6 +847,11 @@ func _install_or_remove() -> void:
 		_det_status.text = "Removing ..."
 		r = await installer.uninstall(slug)
 		_det_status.text = "Removed." if r.ok else r.error
+	elif installer.precheck(entry) != "":
+		# Can't be installed (no space, or a copy already put there another way, ...):
+		# say why, and leave the game's picture on the TV.
+		r = {"ok": false, "error": installer.precheck(entry)}
+		_det_status.text = r.error
 	else:
 		_det_bar.visible = true
 		_det_bar.value = 0.0
@@ -832,7 +890,29 @@ func _show_report(error: String) -> void:
 	if not code.ok:
 		return
 	_det_tv.load.show_report(code, "BROKEN DOWNLOAD?\nSCAN TO REPORT IT")
-	_det_status.text = "%s\nThis download looks broken. Scan the code on the TV with your phone to report it, or go to github.com/yiddifliddo/homebrew-shelf/issues." % error
+	_det_status.text = "%s\nScan the code on the TV to report it, or visit github.com/yiddifliddo/homebrew-shelf/issues." % error
+
+
+## The message under a game's TV is 28 px, and only gets smaller when a long one
+## wouldn't otherwise fit above the footer (so the buttons always stay in view).
+func _process(_delta: float) -> void:
+	var status: Label = _det_status if _screen == "detail" else (_upd_status if _screen == "update" else null)
+	if status:
+		var bar: ProgressBar = _det_bar if _screen == "detail" else _upd_bar
+		var key := "%s|%s|%s|%d" % [_screen, status.text, bar.visible, int(get_viewport_rect().size.y)]
+		if key != _fit_key:
+			_fit_key = key
+			_fit_status(status, bar)
+
+
+func _fit_status(status: Label, bar: ProgressBar) -> void:
+	var room := get_viewport_rect().size.y - (HEADER_H + STRIPE_H + 26) - (FOOTER_H + 22) - DET_TV.y - DET_GAP
+	if bar.visible:
+		room -= bar.custom_minimum_size.y + DET_GAP
+	for fs in [28, 26, 24, 22, 20]:
+		status.add_theme_font_size_override("font_size", fs)
+		if status.get_minimum_size().y <= room:
+			return
 
 
 func _on_transfer(done: int, total: int) -> void:
@@ -875,6 +955,168 @@ func _on_progress(text: String, fraction: float) -> void:
 	label.text = text
 	label.add_theme_color_override("font_color", UiTheme.TAN)
 	bar.value = fraction
+
+
+# --- updates: Homebrew Shelf keeps itself up to date from its GitHub Releases -----------
+func _build_update() -> void:
+	var v := _screen_root("update")
+	var page := _tv_page(v)
+	_upd_tv = page.tv
+	_upd_bar = page.bar
+	_upd_status = page.status
+	_upd_info = page.info
+	var right: VBoxContainer = page.right
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 20)
+	right.add_child(buttons)
+	_upd_go = Button.new()
+	_upd_go.custom_minimum_size = Vector2(380, 80)
+	_upd_go.add_theme_font_size_override("font_size", 36)
+	_upd_go.pressed.connect(_update_pressed)
+	buttons.add_child(_upd_go)
+	_upd_back = Button.new()
+	_upd_back.text = "Back"
+	_upd_back.custom_minimum_size = Vector2(220, 80)
+	_upd_back.add_theme_font_size_override("font_size", 36)
+	_upd_back.pressed.connect(_back)
+	buttons.add_child(_upd_back)
+
+
+func show_update() -> void:
+	_show("update")
+	_case("UPDATES", [["D-pad", "Choose"], ["A", "OK"], ["B", "Back"]])
+	_upd_tv.load.stop()
+	_upd_bar.visible = false
+	if not _upd_busy:
+		_upd_status.text = _upd_error
+		_upd_status.add_theme_color_override("font_color", BAD)
+	_refresh_update()
+	_upd_go.grab_focus.call_deferred()
+
+
+func _refresh_update() -> void:
+	_clear(_upd_info)
+	var latest: Dictionary = updater.latest
+	var ver := str(latest.get("version", ""))
+	_upd_info.add_child(UiTheme.heading("Homebrew Shelf", 56, UiTheme.CREAM))
+	_upd_info.add_child(UiTheme.label("You have v%s." % Settings.VERSION, 30, UiTheme.TAN))
+	var tv_text := "V%s" % Settings.VERSION
+	match _upd_state:
+		"ready":
+			_upd_info.add_child(_wrap("v%s is on GitHub%s." % [ver, (" (%s)" % latest.date) if str(latest.get("date", "")) != "" else ""], 30, UiTheme.ORANGE))
+			if str(latest.get("notes", "")) != "":
+				_upd_info.add_child(UiTheme.label("What's new", 28, UiTheme.CREAM))
+				_upd_info.add_child(_wrap(str(latest.notes), 24, UiTheme.TEXT))
+			_upd_go.text = "Update now"
+			tv_text = "NEW: V%s" % ver
+		"done":
+			_upd_info.add_child(_wrap("v%s is installed. %s" % [ver,
+				"Restart Homebrew Shelf to use it." if Updater.can_restart() else "Quit, then open Homebrew Shelf again from Ports to use it."], 30, GOOD))
+			_upd_go.text = "Restart" if Updater.can_restart() else "Quit"
+			tv_text = "V%s\nREADY" % ver
+		"latest":
+			_upd_info.add_child(_wrap("This is the newest version.", 30, GOOD))
+			_upd_go.text = "Check again"
+			tv_text = "V%s\nUP TO DATE" % Settings.VERSION
+		_:
+			_upd_info.add_child(_wrap("Homebrew Shelf looks on GitHub for a newer version of itself once a day.", 26, UiTheme.TAN))
+			_upd_go.text = "Check now"
+	if _upd_busy and _upd_state != "ready":
+		_upd_go.text = "Checking ..."
+	_upd_info.add_child(_wrap("Updates come from %s and are only used if their SHA-256 fingerprint matches. Only Homebrew Shelf's own files are replaced: your settings, games and saves are kept." % Updater.RELEASES_PAGE, 22, UiTheme.DIM))
+	_upd_info.add_child(_wrap("Looking for updates asks GitHub for the newest version number. Nothing about you or your games is sent.", 22, UiTheme.DIM))
+	if not _upd_tv.load.visible:
+		_tv_show(_upd_tv, null, tv_text)
+
+
+func _update_pressed() -> void:
+	if _upd_busy:
+		return
+	match _upd_state:
+		"done":
+			get_tree().quit(Updater.RESTART_CODE if Updater.can_restart() else 0)
+		"ready":
+			await _apply_update()
+		_:
+			await _check_updates(true)
+
+
+## Ask GitHub for the newest release: once a day at start, or now when asked.
+func _check_updates(force: bool) -> void:
+	if _upd_busy:
+		return
+	_upd_busy = true
+	if _screen == "update":
+		_upd_status.text = "Asking GitHub for the newest version ..."
+		_upd_status.add_theme_color_override("font_color", UiTheme.TAN)
+		_upd_go.disabled = true
+		_refresh_update()
+	var r: Dictionary = await updater.check(force)
+	_upd_busy = false
+	_upd_error = "" if r.ok else str(r.error)
+	if r.ok:
+		_upd_state = "ready" if updater.available() else "latest"
+	elif _upd_state != "ready":
+		_upd_state = "error"
+	_upd_go.disabled = false
+	_refresh_home_note()
+	if _screen == "update":
+		_upd_status.text = _upd_error
+		_upd_status.add_theme_color_override("font_color", BAD)
+		_refresh_update()
+		_upd_go.grab_focus.call_deferred()
+
+
+func _apply_update() -> void:
+	var why: String = updater.precheck()
+	if why != "":
+		_upd_status.text = why                     # nothing starts; the TV stays as it is
+		_upd_status.add_theme_color_override("font_color", BAD)
+		return
+	_upd_busy = true
+	_upd_go.disabled = true
+	_upd_back.disabled = true
+	_upd_bar.visible = true
+	_upd_bar.value = 0.0
+	var screen: Control = _upd_tv.load
+	screen.start("Homebrew Shelf v%s" % str(updater.latest.version))
+	_drive_start()
+	var r: Dictionary = await updater.apply()
+	if r.ok:
+		await screen.finish()
+		_drive_stop()
+		screen.stop()
+		_upd_state = "done"
+		_upd_status.text = "Updated to v%s." % str(updater.latest.version)
+	else:
+		screen.fail()
+		_drive_stop()
+		_upd_status.text = r.error
+	_upd_status.add_theme_color_override("font_color", GOOD if r.ok else BAD)
+	_upd_bar.visible = false
+	_upd_busy = false
+	_upd_go.disabled = false
+	_upd_back.disabled = false
+	_refresh_update()
+	_upd_go.grab_focus.call_deferred()
+
+
+func _on_update_progress(text: String, fraction: float) -> void:
+	_upd_status.text = text
+	_upd_status.add_theme_color_override("font_color", UiTheme.TAN)
+	_upd_bar.value = fraction
+
+
+## The line at the top of the shelf says when a newer Homebrew Shelf is ready.
+func _refresh_home_note() -> void:
+	if updater.available() and _upd_state != "done":
+		_home_tag.text = "Homebrew Shelf v%s is out! Press Y to see what's new." % str(updater.latest.version)
+		_home_tag.add_theme_color_override("font_color", UiTheme.ORANGE)
+	else:
+		_home_tag.text = HOME_TAG
+		_home_tag.add_theme_color_override("font_color", UiTheme.TAN)
+	if _screen == "home":
+		_case("THE SHELF", _home_hints())
 
 
 # --- fan patches: your own patches for games you already own --------------------------
@@ -1267,6 +1509,9 @@ func _back() -> void:
 		"patches":
 			if not _pat_busy:
 				show_home()
+		"update":
+			if not _upd_busy:
+				show_home()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1278,6 +1523,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _screen == "home" and event.is_action_pressed("filter"):
 		get_viewport().set_input_as_handled()
 		_toggle_sound()
+		return
+	if _screen == "home" and event.is_action_pressed("sort"):
+		get_viewport().set_input_as_handled()
+		show_update()
 		return
 	if _screen == "patches" and event.is_action_pressed("sort"):
 		get_viewport().set_input_as_handled()

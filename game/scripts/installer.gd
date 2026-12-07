@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.5.1 - installs and removes games.
+## Homebrew Shelf v0.6.0 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/, and tell EmulationStation through its local
@@ -17,6 +17,7 @@ extends Node
 ## locations() says where an install's files are and how big they are, for the
 ## Installed games screen; a game whose file has been deleted or moved since shows
 ## there as missing, and removing it just tidies up its record.
+## precheck() says why a game can't be installed before anything is downloaded.
 
 const Catalog = preload("res://scripts/catalog.gd")
 const Curated = preload("res://scripts/curated.gd")
@@ -136,24 +137,55 @@ func install_patch(info: Dictionary) -> Dictionary:
 	return {"ok": true, "error": "", "rom": rom, "registered": reg}
 
 
-## {ok, error, rom, registered}
-func install(entry: Dictionary) -> Dictionary:
+## Why this game can't be installed right now, or "" if it can. Checked before
+## anything is downloaded (and before the loading screen starts): no game file,
+## no emulator, the folder can't be opened, not enough space, or a Port that is
+## already in the Ports folder but wasn't installed by Homebrew Shelf.
+func precheck(entry: Dictionary) -> String:
 	var slug := str(entry.get("slug", ""))
 	var file := Catalog.pick_rom(entry)
 	if file.is_empty():
-		return {"ok": false, "error": "This entry has no game file Batocera can run."}
+		return "This entry has no game file Batocera can run."
 	var target := Catalog.target_for(entry, file)
 	if target.is_empty():
-		return {"ok": false, "error": "Batocera has no emulator for this file type."}
+		return "Batocera has no emulator for this file type."
 	if Catalog.is_port(entry):
-		return await _install_port(entry, file)
+		var port: Dictionary = entry.port
+		var ports := Settings.roms_root().path_join("ports")
+		DirAccess.make_dir_recursive_absolute(ports)
+		var pdir := DirAccess.open(ports)
+		if pdir == null:
+			return "The Ports folder %s can't be opened." % ports
+		var need := int(file.get("size", 0)) + int(port.get("unpacked_size", 0)) + 64 * 1024 * 1024
+		if pdir.get_space_left() < need:
+			return "There isn't enough free space: %d MB is needed." % (need / 1048576)
+		var launcher := str(port.get("launcher", ""))
+		if FileAccess.file_exists(ports.path_join(launcher)) and not is_installed(slug):
+			return ("%s is already in your Ports folder, put there another way, so it's left alone. "
+				+ "To let Homebrew Shelf install and update it, delete %s from Ports and press Install again. "
+				+ "Its saves are kept.") % [str(entry.get("title", "")), launcher]
+		return ""
 	var folder := Settings.roms_root().path_join(target.system)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var dir := DirAccess.open(folder)
 	if dir == null:
-		return {"ok": false, "error": "The ROM folder %s can't be opened." % folder}
+		return "The ROM folder %s can't be opened." % folder
 	if dir.get_space_left() < 64 * 1024 * 1024:
-		return {"ok": false, "error": "There is less than 64 MB of free space."}
+		return "There is less than 64 MB of free space."
+	return ""
+
+
+## {ok, error, rom, registered}
+func install(entry: Dictionary) -> Dictionary:
+	var slug := str(entry.get("slug", ""))
+	var why := precheck(entry)
+	if why != "":
+		return {"ok": false, "error": why}
+	var file := Catalog.pick_rom(entry)
+	var target := Catalog.target_for(entry, file)
+	if Catalog.is_port(entry):
+		return await _install_port(entry, file)
+	var folder := Settings.roms_root().path_join(target.system)
 	var base := Catalog.safe_name(str(entry.get("title", "")), slug)
 	var rom := folder.path_join("%s.%s" % [base, target.ext])
 	if FileAccess.file_exists(rom) and not is_installed(slug):
@@ -196,16 +228,7 @@ func _install_port(entry: Dictionary, file: Dictionary) -> Dictionary:
 	var title := str(entry.get("title", ""))
 	var port: Dictionary = entry.port
 	var folder := Settings.roms_root().path_join("ports")
-	DirAccess.make_dir_recursive_absolute(folder)
-	var dir := DirAccess.open(folder)
-	if dir == null:
-		return {"ok": false, "error": "The Ports folder %s can't be opened." % folder}
-	var need := int(file.get("size", 0)) + int(port.get("unpacked_size", 0)) + 64 * 1024 * 1024
-	if dir.get_space_left() < need:
-		return {"ok": false, "error": "There isn't enough free space: %d MB is needed." % (need / 1048576)}
-	var launcher := folder.path_join(str(port.launcher))
-	if FileAccess.file_exists(launcher) and not is_installed(slug):
-		return {"ok": false, "error": "%s is already in your Ports folder, so Homebrew Shelf leaves it alone." % title}
+	var launcher := folder.path_join(str(port.launcher))      # precheck() made sure it's ours, or not there
 	progress.emit("Downloading %s ..." % title, 0.0)
 	var on_bytes := func(done: int, total: int):
 		progress.emit("Downloading %s ..." % title, float(done) / total if total > 0 else 0.0)

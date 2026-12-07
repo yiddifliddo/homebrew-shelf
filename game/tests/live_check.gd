@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.5.1 - end-to-end check against the real Homebrew Hub and GitHub.
+## Homebrew Shelf v0.6.0 - end-to-end check against the real Homebrew Hub and GitHub.
 ## Downloads one small NES game from Homebrew Hub, and one game from the GitHub
 ## list, into a temporary ROM folder, registers each with a stand-in
 ## EmulationStation service, then removes them again.
@@ -78,12 +78,15 @@ func _github(hub: Node, inst: Node) -> void:
 	check(list.size() > 0, "the GitHub list has %d games" % list.size())
 	var counts: Dictionary = await hub.counts()
 	check(Catalog.GITHUB_PLATFORMS.all(func(p): return counts.get(p, 0) > 0), "every GitHub console has games: %s" % str(counts))
-	var raw: Array = list.filter(func(e): return str(e.files[0].url).begins_with("https://raw.githubusercontent.com/"))
-	var zipped: Array = list.filter(func(e): return Catalog.rom_name(e.files[0]) != str(e.files[0].filename))
-	for pick in [raw[0] if raw.size() > 0 else list[0], zipped[0] if zipped.size() > 0 else list[0]]:
+	# ROM games only: a Port installs a launcher and a folder, not one file, and has its
+	# own end-to-end check (port_check.gd)
+	var roms: Array = list.filter(func(e): return not Catalog.is_port(e))
+	var raw: Array = roms.filter(func(e): return str(e.files[0].url).begins_with("https://raw.githubusercontent.com/"))
+	var zipped: Array = roms.filter(func(e): return Catalog.rom_name(e.files[0]) != str(e.files[0].filename))
+	for pick in [raw[0] if raw.size() > 0 else roms[0], zipped[0] if zipped.size() > 0 else roms[0]]:
 		await _github_one(inst, pick)
 	# a file that doesn't match its fingerprint must never reach the ROM folder
-	var bad: Dictionary = (raw[0] if raw.size() > 0 else list[0]).duplicate(true)
+	var bad: Dictionary = (raw[0] if raw.size() > 0 else roms[0]).duplicate(true)
 	bad.slug = "gh-tampered"
 	bad.files[0].sha256 = "0".repeat(64)
 	var system := str(Catalog.target_for(bad, Catalog.pick_rom(bad)).get("system", ""))

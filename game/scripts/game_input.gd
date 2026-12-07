@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.5.1 - controls (autoloaded as "GameInput").
+## Homebrew Shelf v0.6.0 - controls (autoloaded as "GameInput").
 ##
 ## Registers every game action at start-up, so a controller, a keyboard and a
 ## mouse all work without hand-editing project.godot, and handles the

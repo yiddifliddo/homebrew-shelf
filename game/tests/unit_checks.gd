@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.5.1 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.6.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -14,6 +14,7 @@ const Qr = preload("res://scripts/qr.gd")
 const PixelFont = preload("res://scripts/pixel_font.gd")
 const FloppySound = preload("res://scripts/floppy_sound.gd")
 const LoadingScreen = preload("res://scripts/loading_screen.gd")
+const Updater = preload("res://scripts/updater.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -229,6 +230,7 @@ func _initialize() -> void:
 
 	_patch_checks()
 	_v050_checks()
+	_v060_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -401,6 +403,108 @@ func _v050_checks() -> void:
 	for pf in ["ports/.data/Game/game.x86_64", "ports/.data/Game/data.pck", "ports/Game.sh", "game.gbc"]:
 		DirAccess.remove_absolute(dir.path_join(pf))
 	Installer.remove_empty_dirs(dir)
+
+
+## Self-update: version numbers, GitHub's answer, and swapping in only Homebrew Shelf's
+## own files (even the program that is running), never its userdata/ or anything else.
+func _v060_checks() -> void:
+	check(Updater.newer("0.6.1", "0.6.0") and Updater.newer("v0.7.0", "0.6.9") and Updater.newer("1.0", "0.9.9")
+		and Updater.newer("0.6.0.1", "0.6.0") and Updater.newer("0.10.0", "0.9.0"), "a newer version number is spotted")
+	check(not Updater.newer("0.6.0", "0.6.0") and not Updater.newer("0.5.9", "0.6.0") and not Updater.newer("v0.6", "0.6.0"),
+		"the same or an older one isn't")
+	var gh := {"tag_name": "v0.6.1", "published_at": "2027-01-02T10:00:00Z",
+		"body": "## Changes\r\n- **Faster** downloads\r\n* `Y` opens Updates\r\n",
+		"assets": [{"name": "HomebrewShelf-v0.6.1-batocera.zip", "size": 123, "browser_download_url": "https://example.invalid/z.zip"},
+			{"name": "HomebrewShelf-v0.6.1-batocera.zip.sha256", "size": 99, "browser_download_url": "https://example.invalid/z.sha256"},
+			{"name": "notes.txt", "size": 1, "browser_download_url": "https://example.invalid/n"}]}
+	var rel := Updater.parse_release(gh)
+	check(rel.version == "0.6.1" and rel.date == "2027-01-02" and rel.zip_size == 123 and rel.zip_url.ends_with("z.zip")
+		and rel.sha_url.ends_with("z.sha256"), "GitHub's answer gives the version, date, package and fingerprint file")
+	check(rel.notes == "Changes\n• Faster downloads\n• Y opens Updates", "release notes are shown as plain text (%s)" % rel.notes.c_escape())
+	var no_zip := gh.duplicate(true)
+	no_zip.assets = [gh.assets[0]]
+	check(Updater.parse_release(no_zip).is_empty() and Updater.parse_release({"tag_name": "latest"}).is_empty(),
+		"a release without both files, or without a version number, is ignored")
+	check(Updater.clean_notes("### 0.6.1\n\n- **Faster** lists, now\n  wrapped [like this](https://x.invalid).\n- Two\n\nA paragraph\nthat goes on.\n\n---\n\n**New install:** steps")
+		== "0.6.1\n• Faster lists, now wrapped like this.\n• Two\nA paragraph that goes on.", "wrapped lines are joined, links become text, and install steps are left out")
+	var long_notes := Updater.clean_notes("- " + "word ".repeat(300))
+	check(long_notes.length() <= 364 and long_notes.ends_with("word ..."), "one very long point is cut short between words")
+	var many := ""
+	for i in 12:
+		many += "- Point %d, which is about forty letters.\n" % i
+	var kept := Updater.clean_notes(many)
+	check(kept.length() <= 400 and kept.ends_with("forty letters.\n(more on the Releases page)") and kept.begins_with("• Point 0,"),
+		"many points: whole ones are kept, then it says there's more on the Releases page")
+	var hex := "0123456789abcdef".repeat(4)
+	check(Updater.sha_from(hex.to_upper() + "  HomebrewShelf-v0.6.1-batocera.zip\n") == hex and Updater.sha_from("nope") == ""
+		and Updater.sha_from("g".repeat(64)) == "", "the fingerprint is read from the .sha256 file")
+	check(Updater.app_dir() == "", "in the editor it won't try to update itself")
+
+	var good := PackedStringArray(["HomebrewShelf.sh", ".data/", ".data/HomebrewShelf/", ".data/HomebrewShelf/HomebrewShelf.x86_64",
+		".data/HomebrewShelf/README.md", ".data/HomebrewShelf/licenses/godot.txt"])
+	var plan := Updater.update_plan(good)
+	check(plan.ok and plan.files.size() == 4, "a package with only Homebrew Shelf's own files is accepted")
+	for bad in [["RushOfPower.sh"], [".data/RushOfPower/game.x86_64"], [".data/HomebrewShelf/userdata/settings.cfg"],
+			[".data/HomebrewShelf/../../evil.sh"], ["/etc/passwd"]]:
+		check(not Updater.update_plan(good + PackedStringArray(bad)).ok, "a package with %s is refused" % bad[0])
+	check(not Updater.update_plan(PackedStringArray(["HomebrewShelf.sh"])).ok, "a package without the program is refused")
+
+	# swap a new version into a made-up Ports folder, while the old program is running
+	var ports := OS.get_user_data_dir().path_join("unit_update/ports")
+	var app := ports.path_join(".data/HomebrewShelf")
+	DirAccess.make_dir_recursive_absolute(app.path_join("userdata"))
+	for pf in [["HomebrewShelf.sh", "old launcher"], [".data/HomebrewShelf/README.md", "old readme"],
+			[".data/HomebrewShelf/old-only.txt", "kept"], [".data/HomebrewShelf/userdata/settings.cfg", "my settings"], ["RushOfPower.sh", "another game"]]:
+		var fa := FileAccess.open(ports.path_join(pf[0]), FileAccess.WRITE)
+		fa.store_string(pf[1])
+		fa.close()
+	var running := -1
+	if FileAccess.file_exists("/bin/sleep"):
+		DirAccess.copy_absolute("/bin/sleep", app.path_join("HomebrewShelf.x86_64"))
+		FileAccess.set_unix_permissions(app.path_join("HomebrewShelf.x86_64"), 0x1ED)
+		running = OS.create_process(app.path_join("HomebrewShelf.x86_64"), ["20"])
+	var zip_path := OS.get_user_data_dir().path_join("unit_update/new.zip")
+	_make_zip(zip_path, {"HomebrewShelf.sh": "new launcher", ".data/HomebrewShelf/HomebrewShelf.x86_64": "new program",
+		".data/HomebrewShelf/README.md": "new readme"})
+	var x := Updater.install_zip(zip_path, ports)
+	var text := func(rel_path: String) -> String: return FileAccess.get_file_as_string(ports.path_join(rel_path))
+	check(x.ok and text.call("HomebrewShelf.sh") == "new launcher" and text.call(".data/HomebrewShelf/HomebrewShelf.x86_64") == "new program"
+		and text.call(".data/HomebrewShelf/README.md") == "new readme", "the new version's files are put in place (%s)" % x.get("error", ""))
+	check(running > 0 and OS.is_process_running(running), "even the program that is running is replaced (it keeps running until it quits)")
+	if running > 0:
+		OS.kill(running)
+	check(FileAccess.get_unix_permissions(ports.path_join("HomebrewShelf.sh")) & 0x40 != 0
+		and FileAccess.get_unix_permissions(app.path_join("HomebrewShelf.x86_64")) & 0x40 != 0, "the launcher and program can be run")
+	check(text.call(".data/HomebrewShelf/userdata/settings.cfg") == "my settings" and text.call("RushOfPower.sh") == "another game"
+		and text.call(".data/HomebrewShelf/old-only.txt") == "kept", "settings, other games and anything else are left alone")
+	check(not DirAccess.get_files_at(ports).has("HomebrewShelf.sh.new") and not DirAccess.get_files_at(app).has("HomebrewShelf.x86_64.new"),
+		"no half-written files are left behind")
+	_make_zip(zip_path, {"HomebrewShelf.sh": "evil launcher", ".data/HomebrewShelf/HomebrewShelf.x86_64": "evil program", "RushOfPower.sh": "replaced"})
+	var refused := Updater.install_zip(zip_path, ports)
+	check(not refused.ok and text.call("HomebrewShelf.sh") == "new launcher" and text.call("RushOfPower.sh") == "another game",
+		"a package with a file outside its own folder changes nothing (%s)" % refused.get("error", ""))
+	FileAccess.open(zip_path, FileAccess.WRITE).store_string("not a zip")
+	check(not Updater.install_zip(zip_path, ports).ok and text.call("HomebrewShelf.sh") == "new launcher", "a broken package changes nothing")
+	for pf in ["HomebrewShelf.sh", "RushOfPower.sh", ".data/HomebrewShelf/HomebrewShelf.x86_64", ".data/HomebrewShelf/README.md",
+			".data/HomebrewShelf/old-only.txt", ".data/HomebrewShelf/userdata/settings.cfg"]:
+		DirAccess.remove_absolute(ports.path_join(pf))
+	DirAccess.remove_absolute(zip_path)
+	Installer.remove_empty_dirs(ports.get_base_dir())
+
+	# the launcher starts Homebrew Shelf again after an update's Restart, and only then
+	var launcher := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../batocera/HomebrewShelf.sh"))
+	check(launcher.contains("export HBS_CAN_RESTART=1") and launcher.contains("[ \"${status}\" -eq %d ] || exit" % Updater.RESTART_CODE),
+		"the launcher restarts Homebrew Shelf when it quits with the restart code")
+
+
+func _make_zip(path: String, files: Dictionary) -> void:
+	var zp := ZIPPacker.new()
+	zp.open(path)
+	for name in files:
+		zp.start_file(name)
+		zp.write_file(str(files[name]).to_utf8_buffer())
+		zp.close_file()
+	zp.close()
 
 
 func _bytes(n: int) -> PackedByteArray:
