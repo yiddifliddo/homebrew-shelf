@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.3.0 - catalogue rules, kept free of networking so they can be tested.
+## Homebrew Shelf v0.3.1 - catalogue rules, kept free of networking so they can be tested.
 ##
 ## Turns an entry into what Batocera needs: which file to download, which ROM folder
 ## it goes in, what to call it, and the gamelist entry EmulationStation shows.
@@ -209,11 +209,28 @@ static func source_line(entry: Dictionary) -> String:
 	return "Downloaded from Homebrew Hub, from the %s database." % str(entry.get("basepath", "")).replace("database-", "").to_upper()
 
 
+## Who a game belongs to, for the disclaimer: its developer, or "its creator /
+## developer" when the entry doesn't name one.
+static func owner_text(entry: Dictionary) -> String:
+	var d := developer_text(entry)
+	return "its creator / developer" if d == "Unknown author" or d.to_lower() == "unknown" else d
+
+
+## The disclaimer on a game's details screen.
+static func disclaimer(entry: Dictionary) -> String:
+	return "Homebrew Shelf doesn't host this game. It belongs to %s." % owner_text(entry)
+
+
+## The disclaimer in Batocera's game list, under the game's description.
+static func list_disclaimer(entry: Dictionary) -> String:
+	return "Not hosted by Homebrew Shelf. This game belongs to %s." % owner_text(entry)
+
+
 ## The entry EmulationStation's local service adds to the system's game list.
 ## extras may name a "marquee", "thumbnail" and "manual" (a Port's own artwork).
 static func gamelist_xml(entry: Dictionary, rom_path: String, image_path: String, extras: Dictionary = {}) -> String:
 	var desc := str(entry.get("description", "")).strip_edges()
-	var credit := "By %s. Licence: %s. %s" % [developer_text(entry), licence_text(entry), source_credit(entry)]
+	var credit := "By %s. Licence: %s. %s %s" % [developer_text(entry), licence_text(entry), source_credit(entry), list_disclaimer(entry)]
 	desc = (desc + "\n\n" + credit) if desc != "" else credit
 	var x := "<?xml version=\"1.0\"?><gameList><game>"
 	x += "<path>%s</path>" % xml_escape(rom_path)

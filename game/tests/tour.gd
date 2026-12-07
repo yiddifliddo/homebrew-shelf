@@ -1,7 +1,7 @@
 extends Node
-## Homebrew Shelf v0.3.0 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.3.1 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
-## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --es=<url>
+## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --es=<url> --first-launch
 
 var out_dir := ""
 var main: Node
@@ -13,6 +13,13 @@ func _ready() -> void:
 
 func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	await _wait(0.35)                           # the TV switching on
+	await _shot("00a_startup_tv_on")
+	await _wait(1.9)                            # first launch: the disclaimer, waiting for A
+	await _shot("00b_startup_notice")
+	_press(JOY_BUTTON_DPAD_RIGHT)               # ignored: only A carries on
+	await _wait(0.3)
+	_press(JOY_BUTTON_A)
 	await _wait(4.0)                            # counts load from Homebrew Hub
 	await _shot("01_shelf")
 	_press(JOY_BUTTON_DPAD_RIGHT)               # Game Boy Color cartridge

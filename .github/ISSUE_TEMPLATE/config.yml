@@ -1,0 +1,12 @@
+# Homebrew Shelf v0.3.1 - every request comes through a form, so it can be checked.
+blank_issues_enabled: false
+contact_links:
+  - name: A Game Boy or Game Boy Color game
+    url: https://github.com/gbdev/database
+    about: These come from Homebrew Hub. Add the game to Homebrew Hub's Game Boy database and it appears in Homebrew Shelf by itself.
+  - name: A Game Boy Advance game
+    url: https://github.com/gbadev-org/games
+    about: These come from Homebrew Hub. Add the game to the gbadev games database and it appears in Homebrew Shelf by itself.
+  - name: A NES game
+    url: https://github.com/nesdev-org/homebrew-db
+    about: These come from Homebrew Hub. Add the game to the nesdev homebrew database and it appears in Homebrew Shelf by itself.

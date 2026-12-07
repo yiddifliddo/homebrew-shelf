@@ -95,6 +95,10 @@ PC Engine, Amiga and Dreamcast titles. Send it through the author's preferred co
 | grz0zrg (2048, Master System) | not yet | - | Message 2. BSD-3-Clause; downloads from the author's repository |
 | Yiddifliddi (Rush of Power, Ports) | not needed | - | The author of Homebrew Shelf. Free to play, source code GPL-3.0; downloads from the author's repository |
 
+Developers can also ask for their game to be removed or changed at any time with the
+**Remove my game** form on <https://github.com/yiddifliddo/homebrew-shelf/issues/new/choose>.
+Those requests are handled first.
+
 Every game on the GitHub list has a licence that allows it to be shared, and
 Homebrew Shelf only downloads it from the author's own project. Asking is still the
 courteous thing to do: if an author chooses B or C, remove their game from

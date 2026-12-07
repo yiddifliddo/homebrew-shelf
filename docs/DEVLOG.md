@@ -1,5 +1,68 @@
 # Homebrew Shelf - development log
 
+## v0.3.1
+
+**Requested by Yiddifliddi:**
+- a visible disclaimer that Homebrew Shelf doesn't host games, and that games belong
+  to their creators / developers;
+- an animated start-up screen that waits for A on the first launch only;
+- request forms, with every submission checked before it is allowed;
+- one saved test entry swapped for another, and the old screenshots (which showed a
+  test folder's path) removed from the history;
+- Rush of Power's repository renamed to `rush-of-power`.
+
+**Built**
+
+- **`scripts/intro.gd` (new):** the start-up screen, built in code like the rest of
+  the app:
+  - a white line opens across the black screen, then into the picture (an old TV
+    switching on);
+  - the logo drops onto a wood-grain panel with a bounce, and the four sunset stripes
+    slide in under it;
+  - the version and the disclaimer fade in;
+  - first launch: an "A Continue" prompt pulses, and only A carries on. Otherwise it
+    moves on after about 2.5 seconds, and any button skips it;
+  - while it shows, it takes every button except Start, Select and Hotkey, so Batocera's
+    quit combination still works and the shelf behind it never moves.
+- **`scripts/settings.gd`:** `notice_seen()` and `set_notice_seen()`, kept in
+  `settings.cfg` in the app's data folder; `--first-launch` shows the first-launch
+  version for tests.
+- **`scripts/catalog.gd`:** `owner_text()`, `disclaimer()` and `list_disclaimer()`. A
+  game with no developer named "belongs to its creator / developer". Batocera's
+  description now ends with the disclaimer.
+- **`scripts/main.gd`:** the start-up screen; the brighter shelf disclaimer; the
+  disclaimer on the details screen; descriptions cut at a word at about 420 characters,
+  so the details always fit.
+- **`.github/ISSUE_TEMPLATE/`:** `add-a-game.yml`, `remove-my-game.yml`, and
+  `config.yml`, which turns blank issues off and links Homebrew Hub's three databases.
+  The labels **needs review** and **removal request** were created on the repository.
+- **`data/github_games.json`:** Rush of Power's addresses use `yiddifliddo/rush-of-power`.
+  The pinned commit and fingerprint are unchanged.
+
+**Repository history**
+
+- **Kept:** the 0.1.0, 0.1.1, 0.2.0 and 0.3.0 commits.
+- **Removed:** the screenshots from 0.1.0 to 0.2.0, which showed the path of the folder
+  the test tour ran in. The 0.3.0 screenshots were taken with `/userdata/roms` and were
+  kept.
+- **Swapped:** in every commit, the GBHack entry in
+  `tests/fixtures/search_gbc_p1.json` was replaced with Potion Panic (another real Game
+  Boy Color entry from Homebrew Hub).
+- **Pushed:** the result was force-pushed to `main` (it was private, with no other
+  branches or pull requests).
+
+**Checked**
+
+- **`unit_checks.gd`:** 86 checks, all passing.
+- **`intro_check.gd`:** 8 checks with the real app, all passing.
+- **Tour:** 21 screenshots, starting with the TV switching on and the first-launch
+  disclaimer.
+
+**Known before release**
+
+- **Rush of Power's repository** still has to be renamed to `rush-of-power` and made
+  public. Until then, its download and picture answer "not found".
+
 ## v0.3.0
 
 **Requested by Yiddifliddi:** a Ports download with Rush of Power on it, and a BIOS

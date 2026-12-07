@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.3.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.3.1 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -7,6 +7,8 @@ const Catalog = preload("res://scripts/catalog.gd")
 const Curated = preload("res://scripts/curated.gd")
 const Installer = preload("res://scripts/installer.gd")
 const Bios = preload("res://scripts/bios.gd")
+const Settings = preload("res://scripts/settings.gd")
+const Intro = preload("res://scripts/intro.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -83,6 +85,23 @@ func _initialize() -> void:
 	check(parsed and tags.has("path") and tags.has("name") and tags.has("image") and tags.has("developer"), "gamelist entry is valid XML with path, name, image and author")
 	check(x.find("Homebrew Hub") >= 0 and x.find("Licence: Not stated") >= 0, "the description credits the author, the licence and Homebrew Hub")
 	check(Catalog.xml_escape("A & B <C>") == "A &amp; B &lt;C&gt;", "XML special characters are escaped")
+
+	# the disclaimer: on the details screen, in Batocera's game list and on the start-up screen
+	check(x.find("Not hosted by Homebrew Shelf. This game belongs to Studio 77.") >= 0, "the game list description says Homebrew Shelf doesn't host the game, and whose it is")
+	check(Catalog.disclaimer(speed) == "Homebrew Shelf doesn't host this game. It belongs to Studio 77.", "the details screen's disclaimer names the developer")
+	check(Catalog.disclaimer({}).ends_with("belongs to its creator / developer.") and Catalog.disclaimer({"developer": "Unknown"}).ends_with("its creator / developer."),
+		"with no developer named, it belongs to 'its creator / developer'")
+	check(Intro.DISCLAIMER.begins_with("Homebrew Shelf doesn't host any games.") and Intro.DISCLAIMER.find("creator / developer") >= 0, "the start-up screen carries the disclaimer")
+	var cfg := Settings.settings_path()
+	var had_cfg := FileAccess.file_exists(cfg)
+	var old_cfg := FileAccess.get_file_as_string(cfg) if had_cfg else ""
+	DirAccess.remove_absolute(cfg)
+	check(not Settings.notice_seen(), "first launch: the start-up notice hasn't been accepted yet")
+	Settings.set_notice_seen()
+	check(Settings.notice_seen(), "once A is pressed, later launches don't wait for it")
+	DirAccess.remove_absolute(cfg)
+	if had_cfg:
+		FileAccess.open(cfg, FileAccess.WRITE).store_string(old_cfg)
 	check(Catalog.screenshot_name(speed) == "title.png", "first screenshot is used")
 
 	# the search URL

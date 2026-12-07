@@ -1,0 +1,94 @@
+# Homebrew Shelf v0.3.1 - request form: add a game to the GitHub list.
+name: Add a game
+description: Ask for a homebrew game to be added to Homebrew Shelf. Every request is checked before anything is added.
+title: "Add a game: "
+labels: ["needs review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Disclaimer:** Homebrew Shelf doesn't host any games. Every game belongs to its creator / developer and downloads straight from where they publish it.
+
+        **Every request is checked by hand before anything is added.** A game is only added if it is:
+        - **original work:** no copies or ports of commercial games, and no commercial characters, logos or music;
+        - **shareable:** released under a licence that allows it to be shared;
+        - **finished:** not an early test or a tech demo;
+        - **one fixed download on GitHub:** a release file, or a file at a fixed commit, so its fingerprint can be recorded;
+        - **self-contained:** no BIOS files and no commercial game data needed.
+
+        Approved games arrive with the next version of Homebrew Shelf. Game Boy, Game Boy Color, Game Boy Advance and NES games come from Homebrew Hub instead: see the links on the previous page.
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: The game's name.
+    validations:
+      required: true
+  - type: dropdown
+    id: console
+    attributes:
+      label: Console
+      options:
+        - Super Nintendo
+        - Mega Drive
+        - Master System
+        - Ports (a PC game that runs on Batocera)
+    validations:
+      required: true
+  - type: input
+    id: developer
+    attributes:
+      label: Developer
+      description: Who made it, as they want to be credited.
+    validations:
+      required: true
+  - type: input
+    id: project
+    attributes:
+      label: GitHub project
+      placeholder: https://github.com/owner/name
+    validations:
+      required: true
+  - type: input
+    id: download
+    attributes:
+      label: Download link
+      description: A release file, or a file at a fixed commit. Not a link to a branch, which can change.
+      placeholder: https://github.com/owner/name/releases/download/v1.0/game.sfc
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Licence
+      placeholder: MIT, GPL-3.0, CC BY-SA 4.0 ...
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: About the game
+      description: A short description for the game's details screen.
+  - type: dropdown
+    id: relation
+    attributes:
+      label: Are you the developer?
+      options:
+        - Yes, I made it
+        - No, but the developer agrees to it being listed
+        - No, I'm suggesting it
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: It is original work, with no commercial characters, logos or music.
+          required: true
+        - label: Its licence allows it to be shared.
+          required: true
+        - label: It is finished.
+          required: true
+        - label: It needs no BIOS files and no commercial game data.
+          required: true

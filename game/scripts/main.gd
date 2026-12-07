@@ -1,9 +1,10 @@
 extends Control
-## Homebrew Shelf v0.3.0 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.3.1 - the app, dressed as a 1970s wood-grain games console:
 ## two shelves of console cartridges, a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, and the games you have installed.
 ## Controller-first: D-pad to move, A to choose, B to go back.
+## It opens with a short start-up screen (scripts/intro.gd) that carries the disclaimer.
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Catalog = preload("res://scripts/catalog.gd")
@@ -11,6 +12,7 @@ const Settings = preload("res://scripts/settings.gd")
 const HubClient = preload("res://scripts/hub_client.gd")
 const Installer = preload("res://scripts/installer.gd")
 const Bios = preload("res://scripts/bios.gd")
+const Intro = preload("res://scripts/intro.gd")
 
 const GOOD := UiTheme.AVOCADO
 const BAD := Color("ef6a4a")
@@ -90,6 +92,9 @@ func _ready() -> void:
 	_build_installed()
 	_build_case()
 	show_home()
+	var intro: Control = Intro.new()
+	intro.first_launch = not Settings.notice_seen()
+	add_child(intro)
 	_load_counts()
 	_start_bios_check()
 	for a in OS.get_cmdline_user_args():
@@ -291,7 +296,7 @@ func _build_home() -> void:
 	var bottom_gap := Control.new()
 	bottom_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(bottom_gap)
-	v.add_child(_wrap("Games come from Homebrew Hub (hh.gbdev.io) and from their authors' own GitHub projects. Every game belongs to its author, and nothing is hosted by Homebrew Shelf.", 22, UiTheme.TAN))
+	v.add_child(_wrap("Homebrew Shelf doesn't host any games. Every game belongs to its creator / developer and downloads straight from where they publish it.", 24, UiTheme.CREAM))
 
 
 ## The D-pad moves between cartridges like a grid, and stops at the edges. (Godot's own
@@ -692,10 +697,11 @@ func _refresh_detail() -> void:
 		_det_info.add_child(UiTheme.label(str(bios.text), 24, _bios_colour(bios.level)))
 	var desc := str(e.get("description", "")).strip_edges()
 	if desc != "":
-		_det_info.add_child(_wrap(desc.substr(0, 700) + ("..." if desc.length() > 700 else ""), 26, UiTheme.CREAM))
+		_det_info.add_child(_wrap(_shorten(desc, 420), 26, UiTheme.CREAM))
 	if str(e.get("website", "")) != "":
 		_det_info.add_child(_wrap("Website: " + str(e.website), 22, UiTheme.TAN))
 	_det_info.add_child(_wrap(Catalog.source_line(e), 22, UiTheme.DIM))
+	_det_info.add_child(_wrap(Catalog.disclaimer(e), 22, UiTheme.TAN))
 	var file := Catalog.pick_rom(e)
 	var target := Catalog.target_for(e, file) if not file.is_empty() else {}
 	var slug := str(e.get("slug", ""))
@@ -710,6 +716,16 @@ func _refresh_detail() -> void:
 		_det_install.text = "Install"
 		_det_install.disabled = false
 		_det_info.add_child(_wrap("Installs to %s" % Settings.roms_root().path_join(target.system), 22, UiTheme.DIM))
+
+
+## Long descriptions are cut at a word, so the credit and the disclaimer always fit.
+## (Batocera's game list gets the whole description.)
+static func _shorten(text: String, limit: int) -> String:
+	if text.length() <= limit:
+		return text
+	var cut := text.substr(0, limit)
+	var space := cut.rfind(" ")
+	return (cut.substr(0, space) if space > limit / 2 else cut).strip_edges() + " ..."
 
 
 func _install_or_remove() -> void:

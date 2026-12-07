@@ -1,13 +1,14 @@
 extends RefCounted
-## Homebrew Shelf v0.3.0 - where things live.
+## Homebrew Shelf v0.3.1 - where things live.
 ##
 ##   --roms=<dir>   ROM root (default /userdata/roms on Batocera, else a folder in the app's data)
 ##   --es=<url>     EmulationStation's local service (default http://127.0.0.1:1234)
 ##   --bios-check=<program>  BIOS checker to run (default: Batocera's batocera-systems)
+##   --first-launch  show the start-up screen as on the very first launch (waits for A)
 ## Network: HTTPS_PROXY is honoured, and HBS_CA_FILE adds trusted certificates
 ## (only needed on machines that inspect TLS; Batocera needs neither).
 
-const VERSION := "0.3.0"
+const VERSION := "0.3.1"
 const USER_AGENT := "HomebrewShelf/" + VERSION
 
 
@@ -45,6 +46,26 @@ static func bios_command() -> String:
 		if FileAccess.file_exists(p):
 			return p
 	return ""
+
+
+## True once the start-up notice (the disclaimer) has been accepted with A.
+static func notice_seen() -> bool:
+	if OS.get_cmdline_user_args().has("--first-launch"):
+		return false
+	var c := ConfigFile.new()
+	return c.load(settings_path()) == OK and bool(c.get_value("notice", "accepted", false))
+
+
+static func set_notice_seen() -> void:
+	var c := ConfigFile.new()
+	c.load(settings_path())                 # keep anything else in the file
+	c.set_value("notice", "accepted", true)
+	DirAccess.make_dir_recursive_absolute(data_dir())
+	c.save(settings_path())
+
+
+static func settings_path() -> String:
+	return data_dir().path_join("settings.cfg")
 
 
 static func data_dir() -> String:

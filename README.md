@@ -2,7 +2,12 @@
 
 **Free homebrew games for Batocera, downloaded straight from their makers.**
 
-Version 0.3.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+> **Disclaimer:** Homebrew Shelf doesn't host any games. Every game belongs to its
+> creator / developer and downloads straight from where they publish it: Homebrew Hub
+> or the developer's own GitHub project. Homebrew Shelf never provides BIOS files or
+> commercial games.
+
+Version 0.3.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -13,7 +18,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.3.0:**
+- **Consoles in 0.3.1:**
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -40,11 +45,11 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 |---|---|
 | ![The shelf](docs/screenshots/shelf.png) | ![A console's games](docs/screenshots/list.png) |
 | ![A game's details](docs/screenshots/details.png) | ![Mega Drive games from GitHub](docs/screenshots/github.png) |
-| ![Installed](docs/screenshots/installed.png) | |
+| ![Installed](docs/screenshots/installed.png) | ![The start-up screen](docs/screenshots/startup.png) |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.3.0-batocera.zip` and unzip it. It contains
+1. **Download** `HomebrewShelf-v0.3.1-batocera.zip` and unzip it. It contains
    `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
    network, or `/userdata/roms/ports/` on the machine. This is the layout Batocera's wiki
@@ -56,6 +61,9 @@ Batocera needs an internet connection for browsing and downloading.
 
 ## Using it
 
+- **Start-up:** an old TV switches on, the logo drops in, and the disclaimer shows. It
+  takes about 2.5 seconds, and any button skips it. The very first time, it waits for
+  **A**, so the disclaimer is read once.
 - **The shelf:** each console is a cartridge, on two shelves. The **D-pad** picks one
   and **A** opens it. Each cartridge shows how many games it has and how many you have
   installed.
@@ -152,11 +160,33 @@ checked by hand:
 | Mega Drive | [Retail Clerk '89](https://github.com/huguesjohnson/RetailClerk89) | Hugues Johnson | MIT (code), CC BY-SA 4.0 (story and art) |
 | Master System | [Dragon Blaster](https://github.com/haroldo-ok/dragon-blaster) | Haroldo de Oliveira Pinheiro | MIT (code), CC BY-SA 3.0 (boss art) |
 | Master System | [2048](https://github.com/grz0zrg/2048-SMS) | Julien Verneuil (Grz-) | BSD-3-Clause |
-| Ports | [Rush of Power](https://github.com/yiddifliddo/balance-of-power-linux-redux) | Yiddifliddi | Free to play (source code GPL-3.0) |
+| Ports | [Rush of Power](https://github.com/yiddifliddo/rush-of-power) | Yiddifliddi | Free to play (source code GPL-3.0) |
 
 The list is `game/data/github_games.json`. To add a game, give it the same fields as the
 others, then run `python3 tools/check_github_list.py`: it downloads every file and
 checks it against the list.
+
+## Request a game, or remove yours
+
+Requests go through the forms on
+[this project's Issues page](https://github.com/yiddifliddo/homebrew-shelf/issues/new/choose):
+
+- **Add a game:** for a Super Nintendo, Mega Drive, Master System or Ports game on
+  GitHub. Every request is labelled **needs review**, and **nothing is added until it
+  has been checked:**
+  1. **The rules above:** original work, a licence that allows sharing, finished, and
+     no BIOS or commercial game data needed.
+  2. **The download:** one fixed file (a release, or a file at a fixed commit). Its size
+     and SHA-256 fingerprint are recorded, and `tools/check_github_list.py` checks it.
+  3. **It runs on Batocera.**
+  4. **Approved by Yiddifliddi.** Approved games arrive with the next version, and the
+     request is closed saying which one. A game that isn't added is closed with the
+     reason.
+- **Remove my game:** for developers. It's labelled **removal request** and handled
+  first: the game comes off the list in the next version.
+- **Game Boy, Game Boy Color, Game Boy Advance and NES games** come from Homebrew Hub.
+  Add them to Homebrew Hub's databases (linked on the Issues page) and they appear in
+  Homebrew Shelf by themselves.
 
 ## Privacy and network use
 
@@ -197,13 +227,15 @@ python3 tools/check_github_list.py                                              
 godot --headless --path game --script res://tests/unit_checks.gd                                    # catalogue rules (offline)
 godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/roms --es=<mock url>  # real Homebrew Hub and GitHub
 godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
-godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --es=<mock url>                              # screenshot tour
+godot --headless --path game --script res://tests/intro_check.gd -- --roms=/tmp/roms --es=http://127.0.0.1:9  # the start-up screen
+godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --es=<mock url> --first-launch               # screenshot tour
 ```
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
 `--bios-check=<script>` runs another script in place of `batocera-systems`.
 `--port-url=` fetches a Port's package from another address, which must still match
-the list's fingerprint.
+the list's fingerprint. `--first-launch` shows the start-up screen as on the very first
+launch.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
 each version is in [docs/DEVLOG.md](docs/DEVLOG.md). The messages asking Homebrew Hub and
 authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
@@ -211,8 +243,9 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 ## Credits and licence
 
 - **Homebrew Shelf:** © 2026 Yiddifliddi, under the MIT licence (see `LICENSE`).
-- **Games and screenshots:** belong to their authors. Homebrew Shelf only fetches them
-  from Homebrew Hub, or from the authors' own GitHub projects, on your behalf.
+- **Games and screenshots:** belong to their creators / developers. Homebrew Shelf
+  doesn't host them: it only fetches them from Homebrew Hub, or from the developers'
+  own GitHub projects, on your behalf.
 - **[Homebrew Hub](https://github.com/gbdev/homebrewhub):** run by the gbdev community.
   Its databases are [gbdev/database](https://github.com/gbdev/database),
   [gbadev-org/games](https://github.com/gbadev-org/games) and
@@ -225,6 +258,42 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.3.1
+
+- **A start-up screen.** An old TV switches on (a white line opens into the picture),
+  the sunset stripes slide in, the logo drops onto a wood-grain panel, and the version
+  and disclaimer appear. It takes about 2.5 seconds and any button skips it. On the
+  very first launch it waits for **A**; after that it moves on by itself. Hotkey + Start
+  still quits while it shows.
+- **The disclaimer, everywhere it matters:** "Homebrew Shelf doesn't host any games.
+  Every game belongs to its creator / developer."
+  - **Start-up screen:** the full disclaimer.
+  - **Shelf:** along the bottom, brighter than before.
+  - **Each game's details screen:** "Homebrew Shelf doesn't host this game. It belongs
+    to *developer*."
+  - **Batocera's game list:** each installed game's description ends "Not hosted by
+    Homebrew Shelf. This game belongs to *developer*."
+  - **This README** (at the top) and **the request forms**.
+- **Request forms** on the Issues page: **Add a game** (labelled *needs review*;
+  nothing is added until it is checked) and **Remove my game** (labelled *removal
+  request*, handled first). Blank issues are off, and Homebrew Hub's consoles link to
+  Homebrew Hub's own databases. See [Request a game](#request-a-game-or-remove-yours).
+- **Rush of Power** now points at its renamed repository, `yiddifliddo/rush-of-power`.
+- **Details screen:** long descriptions are cut at a word (at about 420 characters), so
+  the credit and disclaimer always fit. Batocera's game list still gets the whole
+  description.
+- **Test data:** one Game Boy Color entry in the saved Homebrew Hub answer was swapped
+  for another real one (*Potion Panic* by DevEd).
+- **Tests:**
+  - `unit_checks.gd`: 86 checks. New ones cover the disclaimer on the details screen,
+    in Batocera's game list and on the start-up screen, "its creator / developer" when
+    no developer is named, and remembering that the notice was accepted.
+  - `intro_check.gd` (new): with the real app, the first launch waits for A (the D-pad
+    and B don't skip it, and nothing moves behind it), A is remembered, later launches
+    move on by themselves, and any button skips it.
+  - `tour.gd`: starts from a first launch and photographs the TV switching on and the
+    disclaimer.
 
 ### 0.3.0
 
