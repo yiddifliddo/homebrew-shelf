@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.8.0 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.8.1 - the app, dressed as a 1970s wood-grain games console:
 ## a wall of shelves of console cartridges (it scrolls), a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, your fan patches, and the games you have installed with
@@ -28,6 +28,7 @@ const LoadingScreen = preload("res://scripts/loading_screen.gd")
 const FloppySound = preload("res://scripts/floppy_sound.gd")
 const Qr = preload("res://scripts/qr.gd")
 const Updater = preload("res://scripts/updater.gd")
+const SelfListing = preload("res://scripts/self_listing.gd")
 
 const GOOD := UiTheme.AVOCADO
 const BAD := Color("ef6a4a")
@@ -167,6 +168,7 @@ func _ready() -> void:
 	_load_counts()
 	_start_bios_check()
 	_check_updates(false)
+	_list_self()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tour="):
 			var tour: Script = load("res://tests/tour.gd")
@@ -1121,6 +1123,13 @@ func _update_pressed() -> void:
 
 
 ## Ask GitHub for the newest release: once a day at start, or now when asked.
+## Homebrew Shelf's own entry in Batocera's Ports list: its cover, logo and description,
+## once per version (see self_listing.gd). Nothing is shown; it tries again next start.
+func _list_self() -> void:
+	var r: Dictionary = await SelfListing.run(installer._es_post)
+	print("Ports list: %s" % ("Homebrew Shelf added with its cover and logo" if r.done else r.why))
+
+
 func _check_updates(force: bool) -> void:
 	if _upd_busy:
 		return

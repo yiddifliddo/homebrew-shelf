@@ -1,4 +1,4 @@
-; Homebrew Shelf v0.8.0 - Godot project settings.
+; Homebrew Shelf v0.8.1 - Godot project settings.
 
 config_version=5
 
@@ -6,13 +6,15 @@ config_version=5
 
 config/name="Homebrew Shelf"
 config/description="Free homebrew games for Batocera, downloaded straight from their makers."
-config/version="0.8.0"
+config/version="0.8.1"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="HomebrewShelf"
 boot_splash/bg_color=Color(0.106, 0.067, 0.043, 1)
-boot_splash/show_image=false
+boot_splash/show_image=true
+boot_splash/image="res://art/splash.png"
+boot_splash/stretch_mode=1
 
 [autoload]
 

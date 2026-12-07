@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.8.0 - makes QR codes (ISO/IEC 18004), so a phone can open a web
+## Homebrew Shelf v0.8.1 - makes QR codes (ISO/IEC 18004), so a phone can open a web
 ## address shown on the TV. Text is stored as bytes (UTF-8), in the smallest version
 ## (size) that fits, with the chosen error correction level. Nothing is sent anywhere:
 ## the code is only drawn on the screen.

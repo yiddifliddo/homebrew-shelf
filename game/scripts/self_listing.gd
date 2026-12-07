@@ -1,0 +1,104 @@
+extends RefCounted
+## Homebrew Shelf v0.8.1 - Homebrew Shelf's own entry in Batocera's Ports list.
+##
+## Homebrew Shelf adds every game it installs to Batocera's game lists, and now adds
+## itself too: when it runs from Batocera's Ports folder, it saves its cover and logo
+## into ports/images/ and sends its entry (name, description, cover, logo) to
+## EmulationStation's local service, the same way it adds a game. It does this once per
+## version, and again if a picture has gone. The pictures are drawn with the app's own
+## code (tests/make_art.gd); nothing is downloaded and nothing leaves the machine.
+
+const Catalog = preload("res://scripts/catalog.gd")
+const Settings = preload("res://scripts/settings.gd")
+const Updater = preload("res://scripts/updater.gd")
+
+const NAME := "Homebrew Shelf"
+const DEVELOPER := "Yiddifliddi"
+const ART := {"image": "res://art/cover.png", "marquee": "res://art/marquee.png"}
+const DESCRIPTION := "Free homebrew games for Batocera, downloaded straight from their makers. Browse new games made by today's homebrew developers for classic consoles, on a 1970s wood-grain shelf, and install them with a controller. Homebrew Shelf doesn't host any games: every game belongs to its creator / developer."
+
+
+## The Ports folder to list Homebrew Shelf in, or "" when it isn't running from one
+## (its launcher must be there, next to .data/HomebrewShelf/).
+static func ports_for(app: String) -> String:
+	if app == "":
+		return ""
+	var ports := Updater.ports_dir(app)
+	return ports if FileAccess.file_exists(ports.path_join(Updater.LAUNCHER)) else ""
+
+
+## Where its cover and logo go, named the way Batocera names a Port's pictures.
+static func media(ports: String) -> Dictionary:
+	var images := ports.path_join("images")
+	return {"image": images.path_join("HomebrewShelf-image.png"), "marquee": images.path_join("HomebrewShelf-marquee.png")}
+
+
+## Its entry for EmulationStation's /addgames/ports.
+static func xml(ports: String) -> String:
+	var m := media(ports)
+	var x := "<?xml version=\"1.0\"?><gameList><game>"
+	x += "<path>%s</path>" % Catalog.xml_escape(ports.path_join(Updater.LAUNCHER))
+	x += "<name>%s</name>" % NAME
+	x += "<desc>%s</desc>" % Catalog.xml_escape("%s\n\nVersion %s. github.com/yiddifliddo/homebrew-shelf" % [DESCRIPTION, Settings.VERSION])
+	x += "<developer>%s</developer>" % DEVELOPER
+	x += "<publisher>%s</publisher>" % DEVELOPER
+	x += "<genre>Homebrew games</genre>"
+	x += "<image>%s</image>" % Catalog.xml_escape(m.image)
+	x += "<marquee>%s</marquee>" % Catalog.xml_escape(m.marquee)
+	x += "</game></gameList>"
+	return x
+
+
+static func _record() -> String:
+	return Settings.data_dir().path_join("listed.json")
+
+
+## The version Homebrew Shelf last listed itself with, or "".
+static func listed_version() -> String:
+	if not FileAccess.file_exists(_record()):
+		return ""
+	var json := JSON.new()                           # a damaged record reads as never listed
+	if json.parse(FileAccess.get_file_as_string(_record())) != OK or not json.data is Dictionary:
+		return ""
+	return str(json.data.get("version", ""))
+
+
+## Whether it needs to list itself: a new version, or a picture is missing.
+static func needed(ports: String) -> bool:
+	if listed_version() != Settings.VERSION:
+		return true
+	var m := media(ports)
+	return not (FileAccess.file_exists(m.image) and FileAccess.file_exists(m.marquee))
+
+
+## Save the cover and logo into ports/images/. False if one couldn't be saved.
+static func save_art(ports: String) -> bool:
+	var m := media(ports)
+	DirAccess.make_dir_recursive_absolute(m.image.get_base_dir())
+	for key in ART:
+		var tex := load(ART[key]) as Texture2D
+		var img := tex.get_image() if tex else null
+		if img == null or img.save_png(m[key]) != OK:
+			return false
+	return true
+
+
+## List Homebrew Shelf in the Ports list if it needs it. post(path, xml) sends to
+## EmulationStation and returns whether it was accepted (the installer's _es_post).
+## {done, why}: done is true when it listed itself just now.
+static func run(post: Callable) -> Dictionary:
+	var ports := ports_for(Updater.app_dir())
+	if ports == "":
+		return {"done": false, "why": "not running from a Ports folder"}
+	if not needed(ports):
+		return {"done": false, "why": "already listed for this version"}
+	if not save_art(ports):
+		return {"done": false, "why": "its pictures couldn't be saved in %s" % ports.path_join("images")}
+	if not await post.call("/addgames/ports", xml(ports)):
+		return {"done": false, "why": "EmulationStation's service didn't answer"}
+	DirAccess.make_dir_recursive_absolute(_record().get_base_dir())
+	var f := FileAccess.open(_record(), FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"version": Settings.VERSION}))
+		f.close()
+	return {"done": true, "why": ""}

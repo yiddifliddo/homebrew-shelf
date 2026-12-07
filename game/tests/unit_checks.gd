@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.8.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.8.1 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -17,6 +17,7 @@ const LoadingScreen = preload("res://scripts/loading_screen.gd")
 const Updater = preload("res://scripts/updater.gd")
 const Tic80Cart = preload("res://scripts/tic80_cart.gd")
 const Hub = preload("res://scripts/hub_client.gd")
+const SelfListing = preload("res://scripts/self_listing.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -235,6 +236,7 @@ func _initialize() -> void:
 	_v060_checks()
 	_v070_checks()
 	_v080_checks()
+	_v081_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -676,6 +678,88 @@ func _v080_checks() -> void:
 	check(third.has("ARDUBOY") and third.has("TIC80"), "the TIC-80 sits on the third shelf, beside the Arduboy")
 	check(Catalog.NAMES.get("TIC80", "") == "TIC-80" and Catalog.ACCEPTED.get("tic80", []) == ["tic"]
 		and Bios.status("tic80", {}, true).text == "No BIOS needed", "the TIC-80 has a name, a Batocera folder that takes .tic, and needs no BIOS")
+
+
+## v0.8.1: Homebrew Shelf's own cover, logo and description in Batocera's Ports list,
+## and its start-up picture.
+func _v081_checks() -> void:
+	check(ProjectSettings.get_setting("application/boot_splash/show_image") == true
+		and ProjectSettings.get_setting("application/boot_splash/image") == "res://art/splash.png"
+		and int(ProjectSettings.get_setting("application/boot_splash/stretch_mode")) == 1,
+		"the start-up picture is on: the logo on wood-grain, kept in proportion")
+	var splash := (load("res://art/splash.png") as Texture2D).get_image()
+	var cover := (load("res://art/cover.png") as Texture2D).get_image()
+	var logo := (load("res://art/marquee.png") as Texture2D).get_image()
+	check(splash.get_size() == Vector2i(1920, 1080) and splash.detect_alpha() == Image.ALPHA_NONE,
+		"the start-up picture is 1920 x 1080 and solid")
+	var bg := splash.get_pixel(4, 4)
+	check(bg.is_equal_approx(ProjectSettings.get_setting("application/boot_splash/bg_color")) or bg.v < 0.2,
+		"its edges are the dark background, so it sits cleanly on any TV")
+	check(cover.get_size() == Vector2i(1280, 720) and cover.detect_alpha() == Image.ALPHA_NONE, "the Ports cover is 1280 x 720 and solid")
+	check(logo.detect_alpha() != Image.ALPHA_NONE and logo.get_width() > logo.get_height() * 4
+		and logo.get_pixel(0, 0).a == 0.0 and logo.get_pixel(logo.get_width() - 1, logo.get_height() - 1).a == 0.0,
+		"the Ports logo is a wide logo on a clear background, with nothing cut off at its edges")
+
+	var ports := "/userdata/roms/ports"
+	var m := SelfListing.media(ports)
+	check(m.image == "/userdata/roms/ports/images/HomebrewShelf-image.png" and m.marquee == "/userdata/roms/ports/images/HomebrewShelf-marquee.png",
+		"its pictures go in ports/images/, named the way Batocera names a Port's pictures")
+	var x := SelfListing.xml(ports)
+	var parser := XMLParser.new()
+	var parsed := parser.open_buffer(x.to_utf8_buffer()) == OK
+	while parsed and parser.read() == OK:
+		pass
+	check(parsed and x.begins_with("<?xml") and x.contains("<gameList><game>") and x.ends_with("</game></gameList>"),
+		"its entry is a gamelist EmulationStation can read")
+	check(x.contains("<path>/userdata/roms/ports/HomebrewShelf.sh</path>") and x.contains("<name>Homebrew Shelf</name>")
+		and x.contains("<image>%s</image>" % m.image) and x.contains("<marquee>%s</marquee>" % m.marquee),
+		"the entry points at its launcher, with its name, cover and logo")
+	check(x.contains("today&apos;s homebrew developers") and x.contains("every game belongs to its creator / developer")
+		and x.contains("Version %s." % Settings.VERSION) and x.contains("<developer>Yiddifliddi</developer>"),
+		"its description says what it is, that games belong to their makers, and which version it is")
+	var desc := "%s\n\nVersion %s. github.com/yiddifliddo/homebrew-shelf" % [SelfListing.DESCRIPTION, Settings.VERSION]
+	check(x.contains("<desc>%s</desc>" % Catalog.xml_escape(desc)) and not x.contains("http"),
+		"its description is exactly the app's own words and version, with no links to follow")
+	check(SelfListing.xml("/a&b/ports").contains("<path>/a&amp;b/ports/HomebrewShelf.sh</path>"), "a folder name with & in it is written safely")
+
+	var tmp := OS.get_temp_dir().path_join("hbs_selflist_%d" % Time.get_ticks_usec())
+	var app := tmp.path_join("ports/.data/HomebrewShelf")
+	DirAccess.make_dir_recursive_absolute(app)
+	check(SelfListing.ports_for("") == "" and SelfListing.ports_for(app) == "",
+		"it doesn't list itself when it isn't run from Batocera's Ports folder")
+	var f := FileAccess.open(tmp.path_join("ports/HomebrewShelf.sh"), FileAccess.WRITE)
+	f.store_string("#!/bin/bash\n")
+	f.close()
+	check(SelfListing.ports_for(app) == tmp.path_join("ports"), "with its launcher next to .data/HomebrewShelf/, it lists itself in that folder")
+	var record := Settings.data_dir().path_join("listed.json")
+	DirAccess.remove_absolute(record)
+	var tp := tmp.path_join("ports")
+	check(SelfListing.listed_version() == "" and SelfListing.needed(tp), "never listed: it needs to list itself")
+	DirAccess.make_dir_recursive_absolute(record.get_base_dir())
+	f = FileAccess.open(record, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": Settings.VERSION}))
+	f.close()
+	check(SelfListing.needed(tp), "listed for this version, but its pictures are missing: it lists itself again")
+	check(SelfListing.save_art(tp), "it saves its cover and logo")
+	var saved := Image.load_from_file(SelfListing.media(tp).image)
+	check(saved != null and saved.get_size() == Vector2i(1280, 720) and Image.load_from_file(SelfListing.media(tp).marquee) != null,
+		"the saved pictures are real PNGs, the same size as the app's own")
+	check(not SelfListing.needed(tp), "listed for this version with both pictures there: nothing to do")
+	f = FileAccess.open(record, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": "0.8.0"}))
+	f.close()
+	check(SelfListing.needed(tp), "after an update it lists itself again, so the description shows the new version")
+	f = FileAccess.open(record, FileAccess.WRITE)
+	f.store_string("not json")
+	f.close()
+	check(SelfListing.listed_version() == "" and SelfListing.needed(tp), "a damaged record is treated as never listed")
+	DirAccess.remove_absolute(record)
+	for p in [SelfListing.media(tp).image, SelfListing.media(tp).marquee, tp.path_join("HomebrewShelf.sh")]:
+		DirAccess.remove_absolute(p)
+	for d in [tp.path_join("images"), app, tp.path_join(".data"), tp, tmp]:
+		DirAccess.remove_absolute(d)
+	check(FileAccess.get_file_as_string("res://scripts/main.gd").contains("SelfListing.run(installer._es_post)"),
+		"the app lists itself each time it starts (it only sends anything when it needs to)")
 
 
 func _make_zip(path: String, files: Dictionary) -> void:

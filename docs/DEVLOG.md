@@ -1,5 +1,70 @@
 # Homebrew Shelf - development log
 
+## v0.8.1
+
+**Reported by Yiddifliddi:** "There is no cover art for Homebrew Shelf inside the ports
+or a loading screen before the app opens."
+
+**Why:** Homebrew Shelf adds every game it installs to Batocera's game lists, but it
+never listed itself: the package has no pictures, and Batocera's Ports list only knew
+it as a file name. And Godot's start-up picture was switched off, so the screen stayed
+blank while the program loaded.
+
+**Agreed before building:** both fixes, with pictures drawn by the app in its own
+wood-grain style (no outside pictures).
+
+**Built**
+- **The pictures (`tests/make_art.gd`, `game/art/`):** a developer tool that draws three
+  pictures with the app's own code (its wood-grain, logo, colours and TV-screen lines):
+  - `splash.png` (1920 x 1080): the frame the start-up screen settles on, the logo on a
+    wood-grain band with the sunset stripes, and "Loading ...".
+  - `cover.png` (1280 x 720): the logo on wood-grain, "Free homebrew games, downloaded
+    straight from their makers.", five cartridges on a wooden shelf, and "Every game
+    belongs to its maker."
+  - `marquee.png`: the logo alone on a clear background, trimmed to fit (the first try
+    cut off the edge of its outline; it now has room around it).
+- **The start-up picture (`project.godot`):** Godot's boot picture is switched on with
+  `splash.png`, kept in proportion, on the app's dark background, so the logo shows
+  from the moment the window opens until the start-up screen begins.
+- **Listing itself in Ports (`self_listing.gd`, `main.gd`):** when Homebrew Shelf runs
+  from Batocera's Ports folder (its launcher next to `.data/HomebrewShelf/`), it saves
+  its cover and logo as `ports/images/HomebrewShelf-image.png` and
+  `HomebrewShelf-marquee.png`, and sends its entry (name, description, developer,
+  genre, cover, logo, and the version) to EmulationStation's `/addgames/ports`, the same
+  way it adds a game. It records the version it listed itself with, so it does this
+  once per version, and again if a picture has gone. If EmulationStation doesn't answer,
+  nothing is recorded and it tries again next time. Batocera's own code
+  (`HttpServerThread.cpp`, `Gamelist.cpp`) was read to check that an entry already in
+  the list is updated, not added twice: it finds the game by its path and replaces its
+  details.
+
+**Checked**
+- **Unit checks:** pass (231 checks, 21 new): the start-up picture is switched on and
+  solid; the cover is 1280 x 720 and the logo has a clear background with nothing cut
+  off; the entry is a gamelist EmulationStation can read, with the launcher, name,
+  cover, logo, version and credit, no links and no stray names, and a folder name with
+  `&` in it is written safely; it only lists itself from a Ports folder with its
+  launcher; it lists itself when never listed, after an update, when a picture is
+  missing, and when the record is damaged, and not otherwise.
+- **`self_list_check.gd` (new):** passes (12 checks) in a made-up Ports folder: not from
+  Ports, it saves and sends nothing; when EmulationStation doesn't answer, nothing is
+  recorded; the first start sends one entry to `/addgames/ports` and saves both
+  pictures; the next start sends nothing; a deleted logo is put back and the entry sent
+  again; the stand-in for EmulationStation's service accepted it.
+- **`download_check.gd`, `update_check.gd`, `port_check.gd`, `patch_check.gd`,
+  `intro_check.gd`:** pass (4, 12, 18, 24 and 8 checks).
+- **`live_check.gd`:** the first run had one failure: Chunky Tanks' cartridge (for its
+  picture) didn't come through from GitHub that time. Its address answered normally
+  straight after, and the second run passed (35 checks).
+- **Tour:** 46 screenshots retaken with 0.8.1. On its first start from the made-up Ports
+  folder it printed "Ports list: Homebrew Shelf added with its cover and logo", saved
+  both pictures in `ports/images/`, and the stand-in received its entry.
+- **The package:** the zip matches its `.sha256`; the program has no test scripts and no
+  stray names, and carries the three pictures. A recording of the packaged program
+  starting shows the start-up picture (the logo on wood-grain, "Loading ...") as soon
+  as the window opens, then the start-up screen. On the test machine it shows for about
+  a third of a second; on slower machines it stays up for as long as loading takes.
+
 ## v0.8.0
 
 **Requested by Yiddifliddi:** the next console from the plan, TIC-80, after 0.7.0

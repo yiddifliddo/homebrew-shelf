@@ -8,7 +8,7 @@
 > games), or the maker's own upload on tic80.com (for some TIC-80 games). Homebrew Shelf
 > never provides BIOS files or commercial games.
 
-Version 0.8.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.8.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -19,7 +19,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.8.0,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.8.1,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -79,10 +79,11 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![A Port already put in Ports another way](docs/screenshots/already-there.png) | ![The start-up screen](docs/screenshots/startup.png) |
 | ![The shelf wall scrolled down to the Arduboy and TIC-80](docs/screenshots/shelf-wall.png) | ![An Arduboy game from the Arduboy Collection](docs/screenshots/arduboy.png) |
 | ![TIC-80 games, with the cover from inside the cartridge](docs/screenshots/tic80-list.png) | ![A TIC-80 game from its maker's upload on tic80.com](docs/screenshots/tic80.png) |
+| ![Homebrew Shelf's own cover in Batocera's Ports list](game/art/cover.png) | ![The start-up picture, shown while Homebrew Shelf loads](game/art/splash.png) |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.7.0-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.8.1-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -90,6 +91,13 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
    recommends for Ports.
 3. **On Batocera:** go to **Main Menu > Game Settings > Update Gamelists**, then start
    **HomebrewShelf** from **Ports**.
+
+The first time it starts from Ports (from 0.8.1 on), Homebrew Shelf adds its own cover,
+logo and description to Batocera's Ports list, the same way it adds a game, and they
+show when you go back to Ports. The pictures are saved as
+`ports/images/HomebrewShelf-image.png` and `HomebrewShelf-marquee.png`. It does this again
+after each update, so the description shows the new version, and if either picture has
+been deleted.
 
 Batocera needs an internet connection for browsing and downloading.
 
@@ -120,7 +128,8 @@ Shelf can install it for you:
 
 ## Using it
 
-- **Start-up:** an old TV switches on, the logo drops in, and the disclaimer shows. It
+- **Start-up:** while Homebrew Shelf loads, its logo shows on wood-grain, so the screen
+  is never blank. Then an old TV switches on, the logo drops in, and the disclaimer shows. It
   takes about 2.5 seconds, and any button skips it. The very first time, it waits for
   **A**, so the disclaimer is read once.
 - **The shelf:** each console is a cartridge, on a wall of shelves. The **D-pad** picks
@@ -440,7 +449,8 @@ Requests go through the forms on
   downloads the cartridge (tens of KB, from tic80.com or GitHub) once; it is checked
   against its fingerprint, kept in the cache, and never run.
 - **EmulationStation's local service** (`127.0.0.1:1234`): used to add and remove
-  games. It never leaves the machine.
+  games, and to add Homebrew Shelf's own entry to the Ports list. It never leaves the
+  machine.
 - **Batocera's BIOS check** (`batocera-systems`): runs on the machine and only reads
   `/userdata/bios`. Nothing about it is sent anywhere.
 - **Fan patches:** only reads the patches folder and your ROM folders on the machine,
@@ -519,12 +529,14 @@ godot --headless --path game --script res://tests/intro_check.gd -- --roms=/tmp/
 godot --headless --path game --script res://tests/patch_check.gd -- --roms=/tmp/roms --patches=/tmp/patches --es=<mock url>  # fan patches, end to end
 godot --headless --path game --script res://tests/download_check.gd -- --server=<test server> --dir=<its folder> [--long]  # slow and stopped downloads
 godot --headless --path game --script res://tests/update_check.gd -- --server=<test server> --dir=<its folder> --app-dir=/tmp/ports/.data/HomebrewShelf --update-url=<test server>/latest.json  # updating itself, end to end
+godot --headless --path game --script res://tests/self_list_check.gd -- --app-dir=/tmp/ports/.data/HomebrewShelf --es=<mock url>  # its own entry in the Ports list, end to end
 python3 tools/test_server.py <port> <folder>                                                        # local server for those two (and the tour)
 python3 tools/release_notes.py <version>                                                            # a release's notes, from Changes below
 godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch --broken-url=<url> --release-dir=<folder> --release-url=<test server> --update-url=<test server>/latest.json --app-dir=/tmp/ports/.data/HomebrewShelf  # screenshot tour
 python3 tools/make_patch_fixtures.py [path/to/bps-diff]                                             # remake the fan patch test files
 python3 tools/make_qr_fixtures.py                                                                   # remake the QR code test file
 python3 tools/make_tic80_fixtures.py                                                                # remake the TIC-80 cover test cartridges
+xvfb-run godot --path game --script res://tests/make_art.gd                                         # remake the start-up picture and the Ports cover and logo
 ```
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
@@ -565,6 +577,11 @@ module for module, and reads a report address back with OpenCV's QR reader.
 pillow`) to make nine small test cartridges (made-up pictures, no real games) and to
 read their covers, so the app's own TIC-80 cover reader, GIF pictures included, is
 tested against an independent image library. Nothing from it is shipped.
+The start-up picture and the Ports cover and logo (`game/art/`) are drawn by the app's
+own code, with the same wood-grain, logo and colours as the app; no outside pictures are
+used. `tests/make_art.gd` remakes them. It needs a display (or `xvfb-run`), because it
+draws them the way the app draws its screens, and then run
+`godot --headless --path game --import` so Godot picks up the new pictures.
 The weekly download check (`.github/workflows/check-downloads.yml`) can also be run by
 hand from the **Actions** tab.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
@@ -605,6 +622,26 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.8.1
+
+- **Homebrew Shelf has its own cover in Ports.** Until now it showed in Batocera's
+  Ports list with no picture. Now, when it starts from Ports, it adds its own cover
+  (its logo on wood-grain, a row of cartridges on a shelf), its logo and a description
+  to the Ports list, the same way it adds a game. The pictures are saved as
+  `ports/images/HomebrewShelf-image.png` and `HomebrewShelf-marquee.png`. It does this
+  once per version (so the description shows the version you have), and again if a
+  picture has been deleted. If EmulationStation doesn't answer, it tries again the next
+  time it starts.
+- **A start-up picture:** while Homebrew Shelf loads, its logo shows on wood-grain
+  (the same picture the start-up screen settles on), instead of a blank screen.
+- **Drawn by the app itself:** both pictures are drawn with the app's own wood-grain,
+  logo and colours; no outside pictures are used, and nothing is downloaded or sent.
+- **For developers:** `tests/make_art.gd` remakes the pictures in `game/art/`;
+  `tests/self_list_check.gd` checks the Ports entry end to end against a stand-in for
+  EmulationStation's service (not from Ports, EmulationStation not answering, the first
+  start, the next start, a deleted picture). 21 more unit checks.
+- Screenshots retaken with 0.8.1.
 
 ### 0.8.0
 
