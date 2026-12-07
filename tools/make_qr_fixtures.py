@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.5.0 - makes game/tests/fixtures/qr_expected.json.
+"""Homebrew Shelf v0.5.1 - makes game/tests/fixtures/qr_expected.json.
 
     pip install qrcode opencv-python-headless numpy
     python3 tools/make_qr_fixtures.py

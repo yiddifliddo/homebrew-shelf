@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.5.0 - end-to-end check of installing a Port from the GitHub list.
+## Homebrew Shelf v0.5.1 - end-to-end check of installing a Port from the GitHub list.
 ## The Port's package is fetched from --port-url instead of its listed address (for a
 ## repository that isn't public yet, or to test offline), and must still match the
 ## list's size and SHA-256 fingerprint.
@@ -92,11 +92,16 @@ func _run() -> void:
 	var missing: Dictionary = await inst.install(gone)
 	check(not missing.ok and missing.get("report", false) and not FileAccess.file_exists(launcher),
 		"a download that isn't there can be reported (%s)" % missing.get("error", ""))
-	# ... but being offline is the player's own connection, not a broken link
-	var offline := entry.duplicate(true)
-	offline.files[0].url = "http://127.0.0.1:9/nothing-listens-here.zip"
-	var off: Dictionary = await inst.install(offline)
-	check(not off.ok and not off.get("report", true), "no report is offered when the site can't be reached (%s)" % off.get("error", ""))
+	# ... but being offline is the player's own connection, not a broken link. Behind a
+	# proxy this can't be tried: the proxy answers for an address nothing listens on,
+	# with an error of its own, so the check is skipped there.
+	if OS.get_environment("HTTPS_PROXY") != "" or OS.get_environment("https_proxy") != "":
+		print("  skip  no report when the site can't be reached (a proxy is in use, and it answers instead)")
+	else:
+		var offline := entry.duplicate(true)
+		offline.files[0].url = "http://127.0.0.1:9/nothing-listens-here.zip"
+		var off: Dictionary = await inst.install(offline)
+		check(not off.ok and not off.get("report", true), "no report is offered when the site can't be reached (%s)" % off.get("error", ""))
 	_done()
 
 

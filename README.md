@@ -7,7 +7,7 @@
 > or the developer's own GitHub project. Homebrew Shelf never provides BIOS files or
 > commercial games.
 
-Version 0.5.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.5.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -18,7 +18,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.5.0:**
+- **Consoles in 0.5.1:**
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -66,7 +66,7 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.5.0-batocera.zip` and unzip it. It contains
+1. **Download** `HomebrewShelf-v0.5.1-batocera.zip` and unzip it. It contains
    `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
    network, or `/userdata/roms/ports/` on the machine. This is the layout Batocera's wiki
@@ -379,7 +379,8 @@ python3 tools/make_qr_fixtures.py                                               
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
 `--bios-check=<script>` runs another script in place of `batocera-systems`.
 `--port-url=` fetches a Port's package from another address, which must still match
-the list's fingerprint. `--first-launch` shows the start-up screen as on the very first
+the list's fingerprint. `port_check.gd` skips its "no internet" check when
+`HTTPS_PROXY` is set, because a proxy answers for an unreachable address itself. `--first-launch` shows the start-up screen as on the very first
 launch. `--patches=` uses another fan patches folder. `--mute` turns the sound off
 for that run. `--broken-url=` (tour only) fetches the Port from an address that answers
 "not found", to show the broken download screen.
@@ -424,6 +425,19 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.5.1
+
+- **Tests only; the app itself is unchanged.** `port_check.gd`'s "no internet" check
+  (no report offered when the site can't be reached) now skips itself when a proxy is
+  in use (`HTTPS_PROXY`). Behind a proxy, the proxy answers for the unreachable test
+  address with an error of its own, so the check failed there for the wrong reason.
+  Without a proxy it runs as before, and passes.
+- **Rush of Power is live:** its repository is now public at
+  [github.com/yiddifliddo/rush-of-power](https://github.com/yiddifliddo/rush-of-power),
+  so it downloads and installs from the Ports cartridge. All 10 downloads on the GitHub
+  list pass `tools/check_github_list.py`, so the weekly check passes too.
+- Screenshots retaken with 0.5.1.
 
 ### 0.5.0
 

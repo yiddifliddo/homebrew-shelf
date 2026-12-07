@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.5.0 - a floppy disk drive, made in code (no recording is used).
+## Homebrew Shelf v0.5.1 - a floppy disk drive, made in code (no recording is used).
 ##
 ## The drive motor whirring, the read head stepping across the disk in short bursts
 ## (one click per track, so a long move is a buzz), and a clunk as the drive starts and

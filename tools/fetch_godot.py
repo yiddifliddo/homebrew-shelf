@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.5.0 - Godot toolchain fetcher.
+"""Homebrew Shelf v0.5.1 - Godot toolchain fetcher.
 
 Downloads the pinned Godot editor for Linux and installs ONLY the Linux
 x86_64 release export template. The official template bundle is ~1.3 GB;

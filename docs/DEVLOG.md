@@ -1,5 +1,36 @@
 # Homebrew Shelf - development log
 
+## v0.5.1
+
+**Requested by Yiddifliddi:** after the Rush of Power repository was renamed to
+`rush-of-power`, its old branch deleted and the repository made public, a real install
+from GitHub passed 16 of 17 checks. The one failure was the test, not the app, and
+Yiddifliddi agreed to change the test.
+
+**Why it failed:** `port_check.gd` fakes "no internet" with an address nothing listens on
+(`http://127.0.0.1:9/`). With `HTTPS_PROXY` set, the app sends the request to the proxy,
+which answers with its own error (405). That looks like a broken site, so the report was
+offered. Without a proxy the connection simply fails, and no report is offered, as
+intended. On Batocera there is normally no proxy.
+
+**Changed**
+
+- **`tests/port_check.gd`:** the "no internet" check is skipped, and says so, when
+  `HTTPS_PROXY` or `https_proxy` is set. No app code changed.
+- **Versions:** 0.5.1 in every header, `project.godot`, `settings.gd`, `VERSION` and the
+  Broken download form's example.
+
+**Checked**
+
+- **`port_check.gd`:** behind the proxy, installing the real package from GitHub: 16
+  checks pass and the offline check says it was skipped. Without a proxy, with a local
+  copy of the package: all 17 pass.
+- **`tools/check_github_list.py`:** 10 of 10 pass, including Rush of Power
+  (29,839,594 bytes, matching the list) from `github.com/yiddifliddo/rush-of-power`,
+  which is public with only its `main` branch.
+- **`unit_checks.gd`:** 137 checks pass (run by the build).
+- **Tour:** 32 screenshots retaken with 0.5.1.
+
 ## v0.5.0
 
 **Requested by Yiddifliddi:** a download progress bar, an old-school home computer
