@@ -1,8 +1,8 @@
 extends Control
-## Homebrew Shelf v0.1.1 - the app, dressed as a 1970s wood-grain games console:
-## a shelf of console cartridges, a console's games (10 a page, as Homebrew Hub
-## serves them) with the focused game showing on a little wood-grain TV, a game's
-## details with Install / Uninstall, and the games you have installed.
+## Homebrew Shelf v0.2.0 - the app, dressed as a 1970s wood-grain games console:
+## two shelves of console cartridges, a console's games (10 a page) with the
+## focused game showing on a little wood-grain TV, a game's details with
+## Install / Uninstall, and the games you have installed.
 ## Controller-first: D-pad to move, A to choose, B to go back.
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
@@ -17,8 +17,8 @@ const BAD := Color("ef6a4a")
 const HEADER_H := 118
 const STRIPE_H := 28
 const FOOTER_H := 78
-const CART_SIZE := Vector2(296, 372)
-const CART_LIFT := 28.0
+const CART_SIZE := Vector2(300, 272)
+const CART_LIFT := 18.0
 const LIST_HINTS := [["D-pad", "Choose"], ["A", "Details"], ["LB RB", "Page"], ["Y", "Sort"], ["X", "Filter"], ["B", "Back"]]
 
 var hub: Node
@@ -30,7 +30,7 @@ var _screen := ""
 var _plate_label: Label
 var _hint_row: HBoxContainer
 # home: the shelf
-var _carts := {}            # "GB" ... "NES" and "installed" -> {button, count, mine}
+var _carts := {}            # "GB" ... "SMS" and "installed" -> {button, count, mine}
 var _counts := {}
 var _home_key := "GB"
 # list
@@ -151,7 +151,7 @@ func _build_case() -> void:
 	_hint_row.offset_top = 3
 	_hint_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	footer.add_child(_hint_row)
-	var credit := UiTheme.label("v%s  ·  Games from Homebrew Hub (hh.gbdev.io)" % Settings.VERSION, 22, UiTheme.DIM)
+	var credit := UiTheme.label("v%s  ·  Games from Homebrew Hub and GitHub" % Settings.VERSION, 22, UiTheme.DIM)
 	credit.anchor_left = 1.0
 	credit.anchor_right = 1.0
 	credit.anchor_top = 0.5
@@ -273,21 +273,47 @@ func _tv_show(tv: Dictionary, tex: Texture2D, msg: String) -> void:
 func _build_home() -> void:
 	var v := _screen_root("home")
 	v.add_child(UiTheme.label("Free homebrew games, downloaded straight from their makers.", 32, UiTheme.TAN))
-	var top_gap := Control.new()
-	top_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(top_gap)
+	# top shelf: Homebrew Hub's consoles; bottom shelf: the GitHub list's, and your games
+	var top_row := _shelf(v)
+	for p in Catalog.HUB_PLATFORMS:
+		top_row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
+	var bottom_row := _shelf(v)
+	for p in Catalog.GITHUB_PLATFORMS:
+		bottom_row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
+	bottom_row.add_child(_make_cart("installed", "Installed games", UiTheme.MEADOW, show_installed))
+	_link_carts([Catalog.HUB_PLATFORMS, Catalog.GITHUB_PLATFORMS + ["installed"]])
+	var bottom_gap := Control.new()
+	bottom_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(bottom_gap)
+	v.add_child(_wrap("Games come from Homebrew Hub (hh.gbdev.io) and from their authors' own GitHub projects. Every game belongs to its author, and nothing is hosted by Homebrew Shelf.", 22, UiTheme.TAN))
+
+
+## The D-pad moves between cartridges like a grid, and stops at the edges. (Godot's own
+## guess can pick a cartridge on the same shelf, because the chosen one is raised.)
+func _link_carts(rows: Array) -> void:
+	for r in rows.size():
+		var row: Array = rows[r]
+		for c in row.size():
+			var b: Button = _carts[row[c]].button
+			var up: Button = _carts[rows[r - 1][mini(c, rows[r - 1].size() - 1)]].button if r > 0 else b
+			var down: Button = _carts[rows[r + 1][mini(c, rows[r + 1].size() - 1)]].button if r < rows.size() - 1 else b
+			b.focus_neighbor_top = b.get_path_to(up)
+			b.focus_neighbor_bottom = b.get_path_to(down)
+			b.focus_neighbor_left = b.get_path_to(_carts[row[c - 1]].button if c > 0 else b)
+			b.focus_neighbor_right = b.get_path_to(_carts[row[c + 1]].button if c < row.size() - 1 else b)
+
+
+## One wooden shelf; returns the row its cartridges stand in.
+func _shelf(parent: Control) -> HBoxContainer:
 	var shelf := VBoxContainer.new()
 	shelf.add_theme_constant_override("separation", 0)
-	v.add_child(shelf)
+	parent.add_child(shelf)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 34)
+	row.add_theme_constant_override("separation", 40)
 	shelf.add_child(row)
-	for p in Catalog.PLATFORMS:
-		row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
-	row.add_child(_make_cart("installed", "Installed games", UiTheme.MEADOW, show_installed))
-	var plank := UiTheme.wood(0.0, 3.0)
-	plank.custom_minimum_size = Vector2(0, 38)
+	var plank := UiTheme.wood(0.0, 3.0 + parent.get_child_count())
+	plank.custom_minimum_size = Vector2(0, 30)
 	shelf.add_child(plank)
 	var shine := ColorRect.new()
 	shine.color = Color(1, 0.85, 0.6, 0.22)
@@ -296,13 +322,9 @@ func _build_home() -> void:
 	plank.add_child(shine)
 	var lip := ColorRect.new()
 	lip.color = Color("2a160b")
-	lip.custom_minimum_size = Vector2(0, 14)
+	lip.custom_minimum_size = Vector2(0, 12)
 	shelf.add_child(lip)
-	var bottom_gap := Control.new()
-	bottom_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(bottom_gap)
-	v.add_child(_wrap("Games come from Homebrew Hub (hh.gbdev.io), the community archive of Game Boy, Game Boy Advance and NES homebrew. Every game belongs to its author: the details screen shows who made it and its licence. Nothing is hosted by Homebrew Shelf.", 24, UiTheme.TAN))
-	v.add_child(UiTheme.label("Games are installed into %s" % Settings.roms_root(), 22, UiTheme.DIM))
+	return row
 
 
 ## One cartridge on the shelf. It rises and glows when it has the focus.
@@ -323,14 +345,14 @@ func _make_cart(key: String, title: String, colors: Array, action: Callable) -> 
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.CREAM, Color("cdb58a"), 2, 8, 0))
-	card.position = Vector2(22, 82)
-	card.size = Vector2(CART_SIZE.x - 44, 250)
+	card.position = Vector2(22, 60)
+	card.size = Vector2(CART_SIZE.x - 44, CART_SIZE.y - 60 - 34)
 	b.add_child(card)
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 0)
 	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(cv)
-	cv.add_child(UiTheme.stripes(colors, 32))
+	cv.add_child(UiTheme.stripes(colors, 22))
 	var inner := MarginContainer.new()
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -339,17 +361,17 @@ func _make_cart(key: String, title: String, colors: Array, action: Callable) -> 
 	cv.add_child(inner)
 	var iv := VBoxContainer.new()
 	iv.alignment = BoxContainer.ALIGNMENT_CENTER
-	iv.add_theme_constant_override("separation", 6)
+	iv.add_theme_constant_override("separation", 2)
 	iv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inner.add_child(iv)
-	var name_l := UiTheme.heading(title, 36, UiTheme.ESPRESSO)
+	var name_l := UiTheme.heading(title, 32, UiTheme.ESPRESSO)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	iv.add_child(name_l)
-	var count := UiTheme.label("", 26, UiTheme.BROWN)
+	var count := UiTheme.label("", 24, UiTheme.BROWN)
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	iv.add_child(count)
-	var mine := UiTheme.label(" ", 24, Color("5d6b1f"))
+	var mine := UiTheme.label(" ", 22, Color("5d6b1f"))
 	mine.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	iv.add_child(mine)
 	_carts[key] = {"button": b, "count": count, "mine": mine}
@@ -380,11 +402,11 @@ func _draw_cart(b: Button) -> void:
 		sb.shadow_color = Color(UiTheme.ORANGE, 0.5)
 		sb.shadow_size = 26
 	b.draw_style_box(sb, Rect2(Vector2.ZERO, b.size))
-	for i in 6:                                    # the grip ridges
-		var y := 20.0 + i * 9.0
+	for i in 4:                                    # the grip ridges
+		var y := 16.0 + i * 9.0
 		b.draw_line(Vector2(44, y), Vector2(b.size.x - 44, y), Color("161311"), 3.0)
 		b.draw_line(Vector2(44, y + 2.5), Vector2(b.size.x - 44, y + 2.5), Color("4a413b"), 1.0)
-	b.draw_rect(Rect2(28, b.size.y - 28, b.size.x - 56, 12), Color("191614"))
+	b.draw_rect(Rect2(28, b.size.y - 22, b.size.x - 56, 10), Color("191614"))
 
 
 func _refresh_home() -> void:
@@ -617,7 +639,7 @@ func _refresh_detail() -> void:
 		_det_info.add_child(_wrap(desc.substr(0, 700) + ("..." if desc.length() > 700 else ""), 26, UiTheme.CREAM))
 	if str(e.get("website", "")) != "":
 		_det_info.add_child(_wrap("Website: " + str(e.website), 22, UiTheme.TAN))
-	_det_info.add_child(_wrap("Downloaded from Homebrew Hub, from the %s database." % str(e.get("basepath", "")).replace("database-", "").to_upper(), 22, UiTheme.DIM))
+	_det_info.add_child(_wrap(Catalog.source_line(e), 22, UiTheme.DIM))
 	var file := Catalog.pick_rom(e)
 	var target := Catalog.target_for(e, file) if not file.is_empty() else {}
 	var slug := str(e.get("slug", ""))
@@ -706,7 +728,7 @@ func _fill_installed() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(0, 62)
 		b.add_theme_font_size_override("font_size", 28)
-		b.text = "%s   ·   %s   ·   %s" % [e.title, str(e.system).to_upper(), e.get("developer", "")]
+		b.text = "%s   ·   %s   ·   %s" % [e.title, Catalog.system_name(str(e.system)), e.get("developer", "")]
 		b.pressed.connect(_remove_installed.bind(slug, b))
 		_inst_box.add_child(b)
 	if _inst_box.get_child_count() > 0:

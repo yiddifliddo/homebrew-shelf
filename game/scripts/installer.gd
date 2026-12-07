@@ -1,12 +1,16 @@
 extends Node
-## Homebrew Shelf v0.1.1 - installs and removes games.
+## Homebrew Shelf v0.2.0 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/, and tell EmulationStation through its local
 ## service (/addgames/<system>), the way Batocera's own tools add games. Every
 ## install is recorded in installed.json so it can be removed cleanly.
+## Games from the GitHub list are downloaded to a temporary file first and only
+## installed if its size and SHA-256 fingerprint match the checked copy; when the
+## file is a zip, just the game is taken out of it.
 
 const Catalog = preload("res://scripts/catalog.gd")
+const Curated = preload("res://scripts/curated.gd")
 const Settings = preload("res://scripts/settings.gd")
 
 signal progress(text: String, fraction: float)
@@ -55,25 +59,88 @@ func install(entry: Dictionary) -> Dictionary:
 	var on_bytes := func(done: int, total: int):
 		progress.emit("Downloading %s ..." % str(entry.get("title", "")), float(done) / total if total > 0 else 0.0)
 	hub.download_progress.connect(on_bytes)
-	var r: Dictionary = await hub.download(Catalog.file_url(entry, str(file.filename)), rom)
+	var r: Dictionary
+	if Catalog.is_github(entry):
+		r = await _fetch_checked(file, rom)
+	else:
+		r = await hub.download(Catalog.file_url_for(entry, file), rom)
 	hub.download_progress.disconnect(on_bytes)
 	if not r.ok:
 		return {"ok": false, "error": r.error}
 	# a screenshot for Batocera's list (optional)
 	var image := ""
-	var shot := Catalog.screenshot_name(entry)
+	var shot := Catalog.screenshot_url(entry)
 	if shot != "":
 		progress.emit("Getting the screenshot ...", 1.0)
 		var img_path := folder.path_join("images").path_join("%s-image.%s" % [rom.get_file().get_basename(), Catalog.ext_of(shot)])
-		var ri: Dictionary = await hub.download(Catalog.file_url(entry, shot), img_path)
+		var ri: Dictionary = await hub.download(shot, img_path)
 		if ri.ok:
 			image = img_path
 	_installed[slug] = {"system": target.system, "rom": rom, "image": image, "title": str(entry.get("title", "")),
-		"developer": Catalog.developer_text(entry), "installed": int(Time.get_unix_time_from_system())}
+		"developer": Catalog.developer_text(entry), "source": "github" if Catalog.is_github(entry) else "homebrew-hub",
+		"installed": int(Time.get_unix_time_from_system())}
 	_save()
 	progress.emit("Adding it to Batocera's game list ...", 1.0)
 	var reg := await _es_post("/addgames/" + target.system, Catalog.gamelist_xml(entry, rom, image))
 	return {"ok": true, "error": "", "rom": rom, "registered": reg}
+
+
+## Download a GitHub-list file to a temporary place, check it, then put the game in
+## the ROM folder. Nothing reaches the ROM folder unless the check passes. {ok, error}
+func _fetch_checked(file: Dictionary, rom: String) -> Dictionary:
+	var size := int(file.get("size", 0))
+	var tmp := Settings.cache_dir().path_join("download").path_join(str(file.get("url", "game")).get_file())
+	var r: Dictionary = await hub.download(str(file.get("url", "")), tmp, size)
+	if not r.ok:
+		return r
+	if not verify(tmp, str(file.get("sha256", "")), size):
+		DirAccess.remove_absolute(tmp)
+		return {"ok": false, "error": "The download didn't match the checked copy of this game, so it was not installed."}
+	var err := ""
+	var member := Catalog.rom_name(file)
+	if member != str(file.get("filename", "")):
+		err = extract_member(tmp, member, rom)
+		if err == "" and not verify(rom, str(file.get("member_sha256", "")), int(file.get("member_size", 0))):
+			DirAccess.remove_absolute(rom)
+			err = "The game in the zip file didn't match the checked copy, so it was not installed."
+	else:
+		if FileAccess.file_exists(rom):
+			DirAccess.remove_absolute(rom)
+		if DirAccess.copy_absolute(tmp, rom) != OK:
+			err = "The game file couldn't be written to the ROM folder."
+	DirAccess.remove_absolute(tmp)
+	return {"ok": err == "", "error": err}
+
+
+## True if the file at path is exactly this size and has this SHA-256 fingerprint.
+static func verify(path: String, sha256: String, size: int) -> bool:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return false
+	var n := f.get_length()
+	f.close()
+	return n == size and FileAccess.get_sha256(path) == sha256.to_lower()
+
+
+## Write one file from a zip to out_path. "" on success, otherwise why it failed.
+static func extract_member(zip_path: String, member: String, out_path: String) -> String:
+	var z := ZIPReader.new()
+	if z.open(zip_path) != OK:
+		return "The downloaded zip file couldn't be opened."
+	if not z.get_files().has(member):
+		z.close()
+		return "The game wasn't in the downloaded zip file."
+	var data := z.read_file(member)
+	z.close()
+	if data.is_empty() or data.size() > Curated.MAX_BYTES:
+		return "The game in the zip file was empty or too big."
+	DirAccess.make_dir_recursive_absolute(out_path.get_base_dir())
+	var f := FileAccess.open(out_path, FileAccess.WRITE)
+	if f == null:
+		return "The game file couldn't be written to the ROM folder."
+	f.store_buffer(data)
+	f.close()
+	return ""
 
 
 ## {ok, error}

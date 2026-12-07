@@ -1,5 +1,82 @@
 # Homebrew Shelf - development log
 
+## v0.2.0
+
+**Requested by Yiddifliddi:** homebrew games from GitHub, with automatic downloads, for
+the Super Nintendo, Mega Drive and Master System.
+
+**Research behind it**
+
+- **Finding games:** GitHub searches for SNES, Mega Drive and Master System homebrew
+  (topics such as `pvsneslib`, `sgdk` and `devkitsms`, and "homebrew game" in
+  descriptions) gave 33 projects worth a closer look.
+- **Checking each one:**
+  - **Licence:** a licence that allows sharing, covering the art and music too.
+  - **Originality:** original work. Remakes that reuse another game's name were left
+    out (a *Pong* remake, a *Scorched Earth* remake, a *River Raid* clone). So were
+    projects with ripped commercial graphics or commercial logos.
+  - **Finished:** a finished ROM, not an engine, test build or work in progress.
+  - **Download:** each ROM was downloaded, its console header checked (SNES checksum,
+    "SEGA" at 0x100, "TMR SEGA" at 0x7FF0), and its SHA-256 recorded.
+- **Result:** 9 included and 24 left out. The reasons are in `README.md` (Changes) and
+  in the list's notes. *sms-gridrider* looks good but has no ROM to pin yet, so it is
+  worth checking again later. Its repository also bundles an emulator with BIOS files,
+  so nothing may ever be fetched from its `emulicious/` folder.
+- **Hosts:** committed files come from `raw.githubusercontent.com` at a fixed commit.
+  Release downloads go from `github.com` to `release-assets.githubusercontent.com`.
+  Release files can be replaced, so the SHA-256 check is what makes them safe to fetch.
+
+**Built**
+
+- **`data/github_games.json`:** the 9 games, in Homebrew Hub's entry shape plus
+  `repo`, `commit`, and per file `url`, `size`, `sha256` and, for zips, `zip_member`,
+  `member_size` and `member_sha256`.
+- **`scripts/curated.gd` (new):**
+  - loads the list and refuses incomplete entries: no `gh-` name, a host other than
+    GitHub, plain http, a broken fingerprint, too big (over 16 MB), the wrong console,
+    no game file, an off-site picture, or a zip game without its own fingerprint;
+  - serves pages of 10, newest first or A to Z, in Homebrew Hub's page shape.
+- **`scripts/catalog.gd`:**
+  - the three consoles and their Batocera folders: `snes`, `megadrive` and
+    `mastersystem`;
+  - `.sfc` and `.smc` go to SNES, `.md`, `.gen` and `.smd` to Mega Drive, `.sms` to
+    Master System, and `.bin` by the entry's console;
+  - pinned file addresses, full screenshot addresses, the source credit, and console
+    names for ROM folders.
+- **`scripts/hub_client.gd`:**
+  - GitHub consoles are answered from the list;
+  - downloads can have a size limit;
+  - error messages name the site, Homebrew Hub or GitHub.
+- **`scripts/installer.gd`:**
+  - GitHub files go to a temporary file and are checked for size and SHA-256;
+  - a zipped game is taken out (`ZIPReader`) and checked against its own fingerprint;
+  - only then does anything reach the ROM folder, and the temporary file is always
+    deleted.
+- **`scripts/main.gd`:**
+  - two shelves, with smaller cartridges;
+  - explicit D-pad neighbours. Godot's own choice went from Game Boy Color *down* to
+    Game Boy, because the raised cartridge confused it;
+  - the source line on the details screen;
+  - console names in the installed list.
+- **`tools/check_github_list.py` (new):** downloads every file on the list and checks
+  sizes, fingerprints, zip contents and screenshots.
+- **`export_presets.cfg`:** packs `data/*.json` into the app.
+
+**Tests**
+
+- **`unit_checks.gd`:** 54 checks pass, with a made-up list of 27 entries (17 good,
+  10 refused) and a small zip.
+- **`check_github_list.py`:** all 9 games download and match.
+- **`live_check.gd`:** passes:
+  - games per console: Game Boy 689, Game Boy Color 249, Game Boy Advance 242, NES 24,
+    Super Nintendo 2, Mega Drive 5, Master System 2;
+  - it installed and removed *Annalog* (NES), *Super Sudoku* (SNES, a committed file)
+    and *Dragon Blaster* (Master System, out of a zipped release);
+  - a download with the wrong fingerprint was refused, and nothing reached the ROM
+    folder.
+- **`tour.gd`:** 16 screenshots, including the Mega Drive list and an install of
+  *KleleAtoms MD* from its GitHub release.
+
 ## v0.1.1
 
 **Requested by Yiddifliddi:**

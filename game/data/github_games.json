@@ -1,0 +1,259 @@
+{
+ "about": "Homebrew Shelf's hand-checked list of games on their authors' GitHub projects. Each game was checked for an open licence, original work and a finished ROM. Files are downloaded from the author's project and must match the size and SHA-256 fingerprint below. Nothing here is hosted by Homebrew Shelf. To recheck every link: python3 tools/check_github_list.py",
+ "checked": "2026-12-07",
+ "games": [
+  {
+   "slug": "gh-dragon-blaster",
+   "title": "Dragon Blaster",
+   "platform": "SMS",
+   "typetag": "game",
+   "repo": "haroldo-ok/dragon-blaster",
+   "developer": "Haroldo de Oliveira Pinheiro (haroldo-ok)",
+   "license": "MIT (code), CC BY-SA 3.0 (boss art)",
+   "date": "2026-11-25",
+   "version": "v1.1",
+   "tags": [
+    "shooter"
+   ],
+   "description": "Vertical shoot-em-up where a young dragon combines elemental breath weapons to fight through five stages of monsters and dragon bosses.",
+   "website": "https://github.com/haroldo-ok/dragon-blaster",
+   "commit": "d40b8c97d753783993ec86715a3c0f076bec64e9",
+   "files": [
+    {
+     "filename": "dragon_blaster.v0.2.0.sms.zip",
+     "url": "https://github.com/haroldo-ok/dragon-blaster/releases/download/v1.1/dragon_blaster.v0.2.0.sms.zip",
+     "sha256": "6b9c97301d60467d65312af0e639fb9e8265df5e9e8cacd8f7a544081ee9138e",
+     "size": 57859,
+     "zip_member": "dragon_blaster.v0.2.0.sms",
+     "member_sha256": "3bfb4cfbfe6f1b3bb5fcdf7966f85bbf744381f3fdd98c928f99ed04a2692d45",
+     "member_size": 180224
+    }
+   ],
+   "screenshots": [
+    "https://raw.githubusercontent.com/haroldo-ok/dragon-blaster/d40b8c97d753783993ec86715a3c0f076bec64e9/data/img/title_logo.png"
+   ]
+  },
+  {
+   "slug": "gh-kleleatoms-md",
+   "title": "KleleAtoms MD",
+   "platform": "MD",
+   "typetag": "game",
+   "repo": "Nightwolf-47/KleleAtoms-MD",
+   "developer": "Nightwolf-47",
+   "license": "MIT",
+   "date": "2025-09-08",
+   "version": "v1.2.1",
+   "tags": [
+    "strategy",
+    "multiplayer"
+   ],
+   "description": "Turn-based strategy for up to 4 players or AI: add atoms to cells until they overload and chain-react, capturing neighbours.",
+   "website": "https://github.com/Nightwolf-47/KleleAtoms-MD",
+   "commit": "53f2344636c65b66ae0033e5345fa5502ebb0a21",
+   "files": [
+    {
+     "filename": "kleleatoms-md-121.bin",
+     "url": "https://github.com/Nightwolf-47/KleleAtoms-MD/releases/download/v1.2.1/kleleatoms-md-121.bin",
+     "sha256": "d0660df5af9d39696272b0c6774f25f296ee38e86eacf8b52645eab3ea8b003a",
+     "size": 262144
+    }
+   ],
+   "screenshots": [
+    "https://raw.githubusercontent.com/Nightwolf-47/KleleAtoms-MD/53f2344636c65b66ae0033e5345fa5502ebb0a21/res/graphics/title/titlescreen.png"
+   ]
+  },
+  {
+   "slug": "gh-gnome-runner",
+   "title": "Gnome Runner",
+   "platform": "MD",
+   "typetag": "game",
+   "repo": "SpectatorEx/Gnome-Runner",
+   "developer": "SpectatorEx",
+   "license": "GPL-3.0",
+   "date": "2024-03-30",
+   "version": "1.0.1",
+   "tags": [
+    "action"
+   ],
+   "description": "Endless runner where a gnome jumps over stumps and rocks and dodges birds across changing seasons. Free software under the GPL: its source code is on the GitHub project.",
+   "website": "https://github.com/SpectatorEx/Gnome-Runner",
+   "commit": "df60dafcd6353bace7532b236b7ed878d9ef7eb6",
+   "files": [
+    {
+     "filename": "Gnome_Runner.bin",
+     "url": "https://github.com/SpectatorEx/Gnome-Runner/releases/download/1.0.1/Gnome_Runner.bin",
+     "sha256": "447ee0c1df094da693211c82252d882bf6bbd1ca2fbd908f8b12b87076ff00c3",
+     "size": 262144
+    }
+   ],
+   "screenshots": [
+    "https://raw.githubusercontent.com/SpectatorEx/Gnome-Runner/df60dafcd6353bace7532b236b7ed878d9ef7eb6/res/gfx/background.png"
+   ]
+  },
+  {
+   "slug": "gh-super-sudoku",
+   "title": "Super Sudoku",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "raphnet/super_sudoku",
+   "developer": "Raphael Assenat (raphnet)",
+   "license": "MIT",
+   "date": "2022",
+   "version": "v1.1",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "Sudoku with four difficulty levels, a hint engine and a solver; also supports the rare NTT Data Keypad.",
+   "website": "https://github.com/raphnet/super_sudoku",
+   "commit": "227c9ff570c80f5cf58d0d7b62fe1a99e6f3844b",
+   "files": [
+    {
+     "filename": "super_sudoku_v1.1.sfc",
+     "url": "https://raw.githubusercontent.com/raphnet/super_sudoku/227c9ff570c80f5cf58d0d7b62fe1a99e6f3844b/releases/super_sudoku_v1.1.sfc",
+     "sha256": "2810aa0c4d95ed225c3ac0e669575d20285272b69ec0359a52bfb79628fb0939",
+     "size": 262144
+    }
+   ]
+  },
+  {
+   "slug": "gh-sega-2048",
+   "title": "2048",
+   "platform": "MD",
+   "typetag": "game",
+   "repo": "atamurad/sega-2048",
+   "developer": "Atamurad Hezretkuliyev",
+   "license": "MIT",
+   "date": "2021",
+   "version": "",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "Slide numbered tiles to merge them toward 2048, with colour themes, adjustable animation speed and a self-playing demo mode.",
+   "website": "https://github.com/atamurad/sega-2048",
+   "commit": "931008f890292afec936699821ed0d5de705b2df",
+   "files": [
+    {
+     "filename": "rom.bin",
+     "url": "https://raw.githubusercontent.com/atamurad/sega-2048/931008f890292afec936699821ed0d5de705b2df/out/rom.bin",
+     "sha256": "01b8970a6c997d492815cd39d96985c9dbefe020e6ca59872ffbde9b98e8e654",
+     "size": 131072
+    }
+   ]
+  },
+  {
+   "slug": "gh-retail-clerk-89",
+   "title": "Retail Clerk '89",
+   "platform": "MD",
+   "typetag": "game",
+   "repo": "huguesjohnson/RetailClerk89",
+   "developer": "Hugues Johnson",
+   "license": "MIT (code), CC BY-SA 4.0 (story and art)",
+   "date": "2020-09-01",
+   "version": "v1.0.1",
+   "tags": [
+    "adventure"
+   ],
+   "description": "Short interactive-fiction adventure about working at a shopping mall over the 1989 Christmas season, with branching dialogue and three endings.",
+   "website": "https://github.com/huguesjohnson/RetailClerk89",
+   "commit": "96647e9417c9225b00488279df57eb7f94d9278e",
+   "files": [
+    {
+     "filename": "RetailClerk89_2020-09-01.zip",
+     "url": "https://github.com/huguesjohnson/RetailClerk89/releases/download/v1.0.1/RetailClerk89_2020-09-01.zip",
+     "sha256": "ddd7e93ee52d797c65fdaac3997e8c5868ef9b060c6083aa209c203812ca487b",
+     "size": 141279,
+     "zip_member": "RetailClerk89_2020-09-01.bin",
+     "member_sha256": "62abfb90be3055ef5054562fb4fdbf099da19bd99e739de7e630e09fe49868a4",
+     "member_size": 2097153
+    }
+   ]
+  },
+  {
+   "slug": "gh-lunch-break",
+   "title": "Lunch Break",
+   "platform": "MD",
+   "typetag": "game",
+   "repo": "GoodPraxis/lunch-break",
+   "developer": "Good Praxis",
+   "license": "GPL-3.0",
+   "date": "2019-06-12",
+   "version": "v1.0",
+   "tags": [
+    "action"
+   ],
+   "description": "Talk your co-workers into organising during lunch while dodging the boss who chases you round the office. Free software under the GPL: its source code is on the GitHub project.",
+   "website": "https://github.com/GoodPraxis/lunch-break",
+   "commit": "cd9c5696f144a8ab6c9f7d8175392659f0ad1c57",
+   "files": [
+    {
+     "filename": "lunchbreak.zip",
+     "url": "https://github.com/GoodPraxis/lunch-break/releases/download/v1.0/lunchbreak.zip",
+     "sha256": "d518ba49f9c577ab5e503cccb626dd22617ffff6342e0315d56888637ea198e3",
+     "size": 87840,
+     "zip_member": "lunchbreak.bin",
+     "member_sha256": "3ac6b958312965447c48dfb30592f40d150b6c5ffac9fa921d09a4d29d2450d3",
+     "member_size": 262144
+    }
+   ],
+   "screenshots": [
+    "https://raw.githubusercontent.com/GoodPraxis/lunch-break/cd9c5696f144a8ab6c9f7d8175392659f0ad1c57/res/gfx/startscreen.png"
+   ]
+  },
+  {
+   "slug": "gh-memory-game",
+   "title": "Memory Game",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "undisbeliever/memory-game",
+   "developer": "The UnDisbeliever (Marcus Rowe)",
+   "license": "MIT",
+   "date": "2016-12-19",
+   "version": "v1.02",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A simple matching-pairs card game: flip two cards at a time and clear the board.",
+   "website": "https://github.com/undisbeliever/memory-game",
+   "commit": "0a43ebc04dbe243c328b914cbbeb661008907372",
+   "files": [
+    {
+     "filename": "Memory.Game.v1.02.zip",
+     "url": "https://github.com/undisbeliever/memory-game/releases/download/v1.02/Memory.Game.v1.02.zip",
+     "sha256": "b4cac9ef9fe74ce2f68a8b72fa71e7c94c2527a308e62b85b498ee9325ecc91f",
+     "size": 8401,
+     "zip_member": "Memory Game (v1.02)/Memory Game (v1.02).sfc",
+     "member_sha256": "aa07471d60b9986df194ec52a90760393693d3c27be2f7630b631e0726f7b1d4",
+     "member_size": 131072
+    }
+   ],
+   "screenshots": [
+    "https://raw.githubusercontent.com/undisbeliever/memory-game/0a43ebc04dbe243c328b914cbbeb661008907372/screenshot.png"
+   ]
+  },
+  {
+   "slug": "gh-2048-sms",
+   "title": "2048",
+   "platform": "SMS",
+   "typetag": "game",
+   "repo": "grz0zrg/2048-SMS",
+   "developer": "Julien Verneuil (Grz-)",
+   "license": "BSD-3-Clause",
+   "date": "2014",
+   "version": "v1.02",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "Slide and merge numbered tiles to reach 2048, and keep going to 8192; made for the SMS Power 2014 competition.",
+   "website": "https://github.com/grz0zrg/2048-SMS",
+   "commit": "f4c086d626a1cc257c35da85ca1ec24cdbcc25bc",
+   "files": [
+    {
+     "filename": "2048.sms",
+     "url": "https://raw.githubusercontent.com/grz0zrg/2048-SMS/f4c086d626a1cc257c35da85ca1ec24cdbcc25bc/2048.sms",
+     "sha256": "c5495b24af0c66748d6ad6fd8f9d9de5f20cbe5dd8d71b70fb3a14dee4143c4e",
+     "size": 32768
+    }
+   ]
+  }
+ ]
+}

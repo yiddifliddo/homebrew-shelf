@@ -84,4 +84,17 @@ PC Engine, Amiga and Dreamcast titles. Send it through the author's preferred co
 | Who | Asked | Answer | Notes |
 |---|---|---|---|
 | Homebrew Hub (gbdev) | not yet | - | Message 1 |
-| Curated authors | from v0.2 | - | Message 2, one row per game |
+| undisbeliever (Memory Game, SNES) | not yet | - | Message 2. MIT; downloads from the author's v1.02 release |
+| raphnet (Super Sudoku, SNES) | not yet | - | Message 2. MIT; downloads from the author's repository |
+| atamurad (2048, Mega Drive) | not yet | - | Message 2. MIT; downloads from the author's repository |
+| SpectatorEx (Gnome Runner, Mega Drive) | not yet | - | Message 2. GPL-3.0; downloads from the author's 1.0.1 release |
+| Nightwolf-47 (KleleAtoms MD, Mega Drive) | not yet | - | Message 2. MIT; downloads from the author's v1.2.1 release |
+| GoodPraxis (Lunch Break, Mega Drive) | not yet | - | Message 2. GPL-3.0; downloads from the author's v1.0 release |
+| huguesjohnson (Retail Clerk '89, Mega Drive) | not yet | - | Message 2. MIT + CC BY-SA 4.0; downloads from the author's v1.0.1 release |
+| haroldo-ok (Dragon Blaster, Master System) | not yet | - | Message 2. MIT + CC BY-SA 3.0; downloads from the author's v1.1 release |
+| grz0zrg (2048, Master System) | not yet | - | Message 2. BSD-3-Clause; downloads from the author's repository |
+
+Every game on the GitHub list has a licence that allows it to be shared, and
+Homebrew Shelf only downloads it from the author's own project. Asking is still the
+courteous thing to do: if an author chooses B or C, remove their game from
+`game/data/github_games.json` in the next version.

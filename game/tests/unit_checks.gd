@@ -1,9 +1,16 @@
 extends SceneTree
-## Homebrew Shelf v0.1.1 - checks for the catalogue rules, using real Homebrew Hub
-## answers saved in tests/fixtures/. No network needed.
+## Homebrew Shelf v0.2.0 - checks for the catalogue rules, using real Homebrew Hub
+## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
 const Catalog = preload("res://scripts/catalog.gd")
+const Curated = preload("res://scripts/curated.gd")
+const Installer = preload("res://scripts/installer.gd")
+
+const ZIP := "res://tests/fixtures/tiny_game.zip"
+const ZIP_SIZE := 637
+const ZIP_SHA := "067582b32655edc9ac576a6ef2373d2dd649ecfe4762975b4396acf11db24ae8"
+const MEMBER_SHA := "4181f2d87c05d51962bbf773c479c02d04bc4c2e53b26953afb2bc7178a53640"
 
 var failures := 0
 
@@ -80,6 +87,71 @@ func _initialize() -> void:
 	# the search URL
 	check(Catalog.search_url("GB", 3, true) == "https://hh3.gbdev.io/api/search?platform=GB&page=3&page_elements=10&sort=title&order=asc", "search URL with paging and A-Z sort")
 	check(Catalog.search_url("NES", 1, false, true) == "https://hh3.gbdev.io/api/search?platform=NES&page=1&page_elements=10&typetag=game", "games-only search URL")
+	check(Catalog.screenshot_url(speed).ends_with("/entries/speed-kidd/title.png"), "Homebrew Hub screenshots come from Homebrew Hub")
+
+	# the GitHub list: Super Nintendo, Mega Drive, Master System
+	var list := Curated.load_list("res://tests/fixtures/github_list.json")
+	var slugs := list.map(func(e): return e.slug)
+	check(list.size() == 17, "the list keeps the 17 complete, pinned, fingerprinted games (%d)" % list.size())
+	check(not slugs.has("no-prefix") and not slugs.has("gh-badsha") and not slugs.has("gh-http") and not slugs.has("gh-other-host"),
+		"refused: no gh- name, a broken fingerprint, plain http, a host that isn't GitHub")
+	check(not slugs.has("gh-huge") and not slugs.has("gh-gb") and not slugs.has("gh-pdf") and not slugs.has("gh-shot") and not slugs.has("gh-norepo"),
+		"refused: too big, wrong console, no game file, an off-site picture, no project")
+	check(not slugs.has("gh-zip-unchecked"), "refused: a game inside a zip without its own fingerprint")
+	check(list.all(func(e): return Catalog.is_github(e)), "every list entry is marked as coming from GitHub")
+	var snes := Curated.page_of(list, "SNES", 1, false, true)
+	check(snes.results == 12 and snes.entries.size() == 10 and snes.page_total == 2 and snes.entries[0].title == "Zeta Run",
+		"Super Nintendo: 12 games, 10 a page, list order kept")
+	var snes2 := Curated.page_of(list, "SNES", 2, false, true)
+	check(snes2.entries.size() == 2 and snes2.page_current == 2, "page 2 holds the last 2")
+	var az := Curated.page_of(list, "SNES", 1, true, true)
+	check(az.entries[0].title == "alpha Quest" and az.entries[1].title == "Beta Blaster", "A to Z ignores capitals")
+	check(Curated.page_of(list, "SNES", 99, false, true).page_current == 2, "a page past the end shows the last one")
+	check(Curated.page_of(list, "SMS", 1, false, true).results == 2 and Curated.page_of(list, "SMS", 1, false, false).results == 3,
+		"games only hides the Master System demo")
+	check(Curated.page_of(list, "GB", 1, false, true).results == 0, "the list has nothing for Homebrew Hub's consoles")
+	var md: Dictionary = list.filter(func(e): return e.slug == "gh-md-zip")[0]
+	var mf := Catalog.pick_rom(md)
+	check(Catalog.rom_name(mf) == "Game.md" and Catalog.target_for(md, mf) == {"system": "megadrive", "ext": "md"},
+		"a game inside a zip: the .md goes to roms/megadrive")
+	check(Catalog.file_url_for(md, mf) == "https://github.com/someone/zipracer/releases/download/v1.0/zipracer.zip",
+		"GitHub files download from their pinned address")
+	check(Catalog.screenshot_url(md).begins_with("https://raw.githubusercontent.com/") and Catalog.screenshot_url(md).ends_with("/shots/title.png"),
+		"GitHub screenshots keep their full address")
+	var bin_md: Dictionary = list.filter(func(e): return e.slug == "gh-md-bin")[0]
+	var bin_sms: Dictionary = list.filter(func(e): return e.slug == "gh-sms-bin")[0]
+	check(Catalog.target_for(bin_md, Catalog.pick_rom(bin_md)).system == "megadrive" and Catalog.target_for(bin_sms, Catalog.pick_rom(bin_sms)).system == "mastersystem",
+		"a .bin goes by its console: Mega Drive or Master System")
+	var sfc: Dictionary = list.filter(func(e): return e.slug == "gh-snes-00")[0]
+	check(Catalog.target_for(sfc, Catalog.pick_rom(sfc)) == {"system": "snes", "ext": "sfc"}, "a .sfc goes to roms/snes")
+	var gx := Catalog.gamelist_xml(md, "/userdata/roms/megadrive/Zip Racer.md", "")
+	check(gx.find("github.com/someone/zipracer") >= 0 and gx.find("Homebrew Hub") < 0 and gx.find("Licence: MIT") >= 0,
+		"a GitHub game's description credits its project, not Homebrew Hub")
+	check(Catalog.system_name("megadrive") == "Mega Drive" and Catalog.system_name("gbc") == "Game Boy Color" and Catalog.system_name("x") == "X",
+		"ROM folders are shown by console name")
+	check(Catalog.source_line(md).find("SHA-256") >= 0 and Catalog.source_line(speed).find("Homebrew Hub") >= 0, "the details screen names the source")
+
+	# the list that ships with the app
+	var shipped: Array = JSON.parse_string(FileAccess.get_file_as_string(Curated.LIST_PATH)).games
+	var loaded := Curated.load_list()
+	check(loaded.size() == shipped.size() and loaded.size() > 0, "every game on the shipped list passes the rules (%d of %d)" % [loaded.size(), shipped.size()])
+	check(Catalog.GITHUB_PLATFORMS.all(func(p): return Curated.page_of(loaded, p, 1, false, true).results > 0), "the shipped list has games for every GitHub console")
+	var seen := {}
+	for e in loaded:
+		seen[e.slug] = true
+	check(seen.size() == loaded.size(), "no two games share a name on the list")
+
+	# checking downloads and taking the game out of a zip
+	check(Installer.verify(ZIP, ZIP_SHA, ZIP_SIZE), "a file with the right size and fingerprint passes")
+	check(not Installer.verify(ZIP, "0".repeat(64), ZIP_SIZE), "a wrong fingerprint fails")
+	check(not Installer.verify(ZIP, ZIP_SHA, ZIP_SIZE + 1), "a wrong size fails")
+	check(not Installer.verify("user://missing.bin", ZIP_SHA, ZIP_SIZE), "a missing file fails")
+	var out := OS.get_user_data_dir().path_join("unit_tmp/Game.md")
+	check(Installer.extract_member(ZIP, "Game.md", out) == "" and Installer.verify(out, MEMBER_SHA, 10263), "the game comes out of the zip intact")
+	check(Installer.extract_member(ZIP, "Other.md", out + "2") != "" and not FileAccess.file_exists(out + "2"), "a game missing from the zip is reported")
+	check(Installer.extract_member("res://tests/fixtures/search_nes_p1.json", "Game.md", out + "3") != "", "a file that isn't a zip is reported")
+	DirAccess.remove_absolute(out)
+	DirAccess.remove_absolute(out.get_base_dir())
 
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)

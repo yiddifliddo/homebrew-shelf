@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.1.1 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.2.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --es=<url>
 
@@ -46,7 +46,27 @@ func _run() -> void:
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
 	await _shot("08_shelf_after")
-	for i in 4:                                 # along the shelf to "Installed games"
+	_press(JOY_BUTTON_DPAD_DOWN)                # down to the Mega Drive cartridge (GitHub list)
+	await _wait(0.4)
+	await _shot("08b_shelf_megadrive")
+	_press(JOY_BUTTON_A)
+	await _wait(1.0)
+	for i in 2:                                 # down to KleleAtoms MD (a release download)
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.3)
+	await _wait(3.0)
+	await _shot("08c_list_megadrive")
+	_press(JOY_BUTTON_A)                        # details of a GitHub game
+	await _wait(3.0)
+	await _shot("08d_details_github")
+	_press(JOY_BUTTON_A)                        # install: downloaded, fingerprint checked
+	await _wait(8.0)
+	await _shot("08e_installed_github")
+	_press(JOY_BUTTON_B)                        # back to the list
+	await _wait(1.5)
+	_press(JOY_BUTTON_B)                        # shelf
+	await _wait(1.0)
+	for i in 2:                                 # along the bottom shelf to "Installed games"
 		_press(JOY_BUTTON_DPAD_RIGHT)
 		await _wait(0.25)
 	_press(JOY_BUTTON_A)

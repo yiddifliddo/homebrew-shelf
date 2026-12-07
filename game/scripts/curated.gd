@@ -1,0 +1,96 @@
+extends RefCounted
+## Homebrew Shelf v0.2.0 - the hand-checked list of games that live on their
+## authors' GitHub projects (Super Nintendo, Mega Drive and Master System).
+##
+## The list ships with the app in data/github_games.json. Each game names one file,
+## pinned to an exact commit or release, with its size and SHA-256 fingerprint, so
+## the installer can refuse anything that isn't byte-for-byte the checked copy. When
+## the file is a zip, the game inside it ("zip_member") has its own size and
+## fingerprint ("member_size", "member_sha256"), checked after it is taken out.
+## Nothing is hosted by Homebrew Shelf: files are downloaded from GitHub.
+##
+## Entries use Homebrew Hub's shape, plus "source": "github" and "repo", so the rest
+## of the app treats both sources the same way.
+
+const Catalog = preload("res://scripts/catalog.gd")
+const LIST_PATH := "res://data/github_games.json"
+const PAGE_SIZE := 10
+const MAX_BYTES := 16 * 1024 * 1024          # no SNES, Mega Drive or Master System game is bigger
+const FILE_HOSTS := ["https://raw.githubusercontent.com/", "https://github.com/"]
+
+
+## The games in a list file, keeping only entries that pass valid().
+static func load_list(path: String = LIST_PATH) -> Array:
+	if not FileAccess.file_exists(path):
+		return []
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if data is Dictionary:
+		data = data.get("games", [])
+	if not (data is Array):
+		return []
+	var out := []
+	for e in data:
+		if e is Dictionary and valid(e):
+			var copy: Dictionary = e.duplicate(true)
+			copy["source"] = "github"
+			out.append(copy)
+	return out
+
+
+## True if an entry is complete and its file is pinned and fingerprinted.
+static func valid(e: Dictionary) -> bool:
+	var slug := str(e.get("slug", ""))
+	if not slug.begins_with("gh-") or str(e.get("title", "")).strip_edges() == "":
+		return false
+	if not Catalog.GITHUB_PLATFORMS.has(str(e.get("platform", ""))):
+		return false
+	var repo := str(e.get("repo", ""))
+	if repo.count("/") != 1 or repo.begins_with("/") or repo.ends_with("/"):
+		return false
+	var files: Array = e.get("files", [])
+	if files.size() != 1 or not (files[0] is Dictionary):
+		return false
+	var f: Dictionary = files[0]
+	if str(f.get("filename", "")).strip_edges() == "":
+		return false
+	var url := str(f.get("url", ""))
+	if not FILE_HOSTS.any(func(h): return url.begins_with(h)):
+		return false
+	if not _is_sha256(str(f.get("sha256", ""))):
+		return false
+	var size := int(f.get("size", 0))
+	if size <= 0 or size > MAX_BYTES:
+		return false
+	if Catalog.rom_name(f) != str(f.filename):          # a game inside a zip
+		var member_size := int(f.get("member_size", 0))
+		if not _is_sha256(str(f.get("member_sha256", ""))) or member_size <= 0 or member_size > MAX_BYTES:
+			return false
+	for s in e.get("screenshots", []):
+		if not str(s).begins_with("https://raw.githubusercontent.com/"):
+			return false
+	return not Catalog.target_for(e, f).is_empty()
+
+
+static func _is_sha256(s: String) -> bool:
+	if s.length() != 64:
+		return false
+	for c in s:
+		if not "0123456789abcdef".contains(c):
+			return false
+	return true
+
+
+## A page of one console's games, in the same shape as a Homebrew Hub page.
+## Without by_title the list keeps its own order (newest first).
+static func page_of(list: Array, platform: String, page: int, by_title: bool, games_only: bool) -> Dictionary:
+	var items := []
+	for e in list:
+		if str(e.get("platform", "")) == platform and (not games_only or str(e.get("typetag", "game")) == "game"):
+			items.append(e)
+	if by_title:
+		items.sort_custom(func(a, b): return str(a.get("title", "")).naturalnocasecmp_to(str(b.get("title", ""))) < 0)
+	var total := items.size()
+	var page_total := maxi(1, ceili(total / float(PAGE_SIZE)))
+	var current := clampi(page, 1, page_total)
+	return {"ok": true, "entries": items.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE), "results": total,
+		"page_total": page_total, "page_current": current, "error": ""}

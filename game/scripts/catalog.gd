@@ -1,17 +1,23 @@
 extends RefCounted
-## Homebrew Shelf v0.1.1 - catalogue rules, kept free of networking so they can be tested.
+## Homebrew Shelf v0.2.0 - catalogue rules, kept free of networking so they can be tested.
 ##
-## Turns a Homebrew Hub entry (https://hh3.gbdev.io/api) into what Batocera needs:
-## which file to download, which ROM folder it goes in, what to call it, and the
-## gamelist entry EmulationStation shows.
+## Turns an entry into what Batocera needs: which file to download, which ROM folder
+## it goes in, what to call it, and the gamelist entry EmulationStation shows.
+## Entries come from Homebrew Hub (https://hh3.gbdev.io/api) or from the hand-checked
+## list of games on their authors' GitHub projects (curated.gd), which uses the same
+## shape plus "source": "github", "repo" and, per file, "url", "sha256" and "size".
 
 const API_BASE := "https://hh3.gbdev.io/api"
 const STATIC_BASE := "https://hh3.gbdev.io/static"
 const PAGE_SIZE := 10            ## the API's maximum page size
 
-## Homebrew Hub platforms, in the order the shelf shows them.
-const PLATFORMS := ["GB", "GBC", "GBA", "NES"]
-const NAMES := {"GB": "Game Boy", "GBC": "Game Boy Color", "GBA": "Game Boy Advance", "NES": "NES"}
+## Consoles, in the order the shelf shows them: Homebrew Hub's on the top shelf,
+## the GitHub list's on the second.
+const HUB_PLATFORMS := ["GB", "GBC", "GBA", "NES"]
+const GITHUB_PLATFORMS := ["SNES", "MD", "SMS"]
+const PLATFORMS := ["GB", "GBC", "GBA", "NES", "SNES", "MD", "SMS"]
+const NAMES := {"GB": "Game Boy", "GBC": "Game Boy Color", "GBA": "Game Boy Advance", "NES": "NES",
+	"SNES": "Super Nintendo", "MD": "Mega Drive", "SMS": "Master System"}
 
 ## Batocera ROM folders and the extensions their emulators accept (from Batocera's
 ## *.core.yml / *.emulator.yml definitions).
@@ -20,11 +26,18 @@ const ACCEPTED := {
 	"gbc": ["gbc", "zip", "7z"],
 	"gba": ["gba", "zip", "7z"],
 	"nes": ["nes", "unf", "unif", "zip", "7z"],
+	"snes": ["sfc", "smc", "swc", "fig", "bsx", "zip", "7z"],
+	"megadrive": ["md", "bin", "gen", "smd", "sg", "zip", "7z"],
+	"mastersystem": ["sms", "bin", "zip", "7z"],
 }
-const PLATFORM_SYSTEM := {"GB": "gb", "GBC": "gbc", "GBA": "gba", "NES": "nes"}
+const PLATFORM_SYSTEM := {"GB": "gb", "GBC": "gbc", "GBA": "gba", "NES": "nes",
+	"SNES": "snes", "MD": "megadrive", "SMS": "mastersystem"}
 ## ROM extensions and the folder they belong in (.cgb is a Game Boy Color ROM that
-## Batocera doesn't list, so it is saved as .gbc).
-const EXT_SYSTEM := {"gb": "gb", "gbc": "gbc", "cgb": "gbc", "gba": "gba", "nes": "nes", "unf": "nes", "unif": "nes"}
+## Batocera doesn't list, so it is saved as .gbc). ".bin", ".zip" and ".7z" could be
+## for several consoles, so those go by the entry's platform.
+const EXT_SYSTEM := {"gb": "gb", "gbc": "gbc", "cgb": "gbc", "gba": "gba", "nes": "nes", "unf": "nes", "unif": "nes",
+	"sfc": "snes", "smc": "snes", "md": "megadrive", "gen": "megadrive", "smd": "megadrive", "sms": "mastersystem"}
+const BY_PLATFORM := ["zip", "bin", "7z"]
 const EXT_RENAME := {"cgb": "gbc"}
 
 
@@ -43,7 +56,7 @@ static func entry_url(slug: String) -> String:
 	return "%s/entry/%s.json" % [API_BASE, slug.uri_encode()]
 
 
-## Files are served statically: /static/<database>/entries/<slug>/<file path>.
+## Homebrew Hub files are served statically: /static/<database>/entries/<slug>/<file path>.
 static func file_url(entry: Dictionary, filename: String) -> String:
 	var parts := PackedStringArray()
 	for seg in filename.split("/", false):
@@ -52,14 +65,41 @@ static func file_url(entry: Dictionary, filename: String) -> String:
 		str(entry.get("slug", "")).uri_encode(), "/".join(parts)]
 
 
+## A Batocera ROM folder's console name, for people ("megadrive" -> "Mega Drive").
+static func system_name(system: String) -> String:
+	for p in PLATFORM_SYSTEM:
+		if PLATFORM_SYSTEM[p] == system:
+			return NAMES[p]
+	return system.to_upper()
+
+
+## Where to download a file from: its own pinned address (GitHub list), or Homebrew Hub.
+static func file_url_for(entry: Dictionary, file: Dictionary) -> String:
+	if str(file.get("url", "")) != "":
+		return str(file.url)
+	return file_url(entry, str(file.get("filename", "")))
+
+
 static func ext_of(filename: String) -> String:
 	return filename.get_extension().to_lower()
+
+
+static func is_github(entry: Dictionary) -> bool:
+	return str(entry.get("source", "")) == "github"
+
+
+## The name of the game file itself: the member inside a zip when there is one.
+static func rom_name(file: Dictionary) -> String:
+	var member := str(file.get("zip_member", ""))
+	return member if member != "" and member != "<null>" else str(file.get("filename", ""))
 
 
 ## The file to download: a ROM marked default, then one marked playable, then any
 ## ROM (never a source archive), and only then a default or playable zip.
 static func pick_rom(entry: Dictionary) -> Dictionary:
 	var files: Array = entry.get("files", [])
+	if is_github(entry):                     # the list names exactly one checked file
+		return files[0] if not files.is_empty() else {}
 	var roms := files.filter(func(f): return EXT_SYSTEM.has(ext_of(str(f.get("filename", "")))))
 	for want in ["default", "playable"]:
 		for f in roms:
@@ -78,11 +118,11 @@ static func pick_rom(entry: Dictionary) -> Dictionary:
 ## Which Batocera folder a file goes in, and the extension to save it with.
 ## {} if Batocera can't run it.
 static func target_for(entry: Dictionary, file: Dictionary) -> Dictionary:
-	var ext := ext_of(str(file.get("filename", "")))
+	var ext := ext_of(rom_name(file))
 	var system := ""
 	if EXT_SYSTEM.has(ext):
 		system = EXT_SYSTEM[ext]
-	elif ext == "zip":
+	elif BY_PLATFORM.has(ext):
 		system = PLATFORM_SYSTEM.get(str(entry.get("platform", "")), "")
 	if system == "" or not ACCEPTED.has(system):
 		return {}
@@ -145,10 +185,24 @@ static func xml_escape(s: String) -> String:
 	return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&apos;")
 
 
+## Where a game comes from, for its credit in Batocera's list.
+static func source_credit(entry: Dictionary) -> String:
+	if is_github(entry):
+		return "From the author's GitHub project (github.com/%s)." % str(entry.get("repo", ""))
+	return "From Homebrew Hub (hh.gbdev.io)."
+
+
+## Where a game comes from, for the details screen.
+static func source_line(entry: Dictionary) -> String:
+	if is_github(entry):
+		return "Downloaded from the author's GitHub project (github.com/%s) and checked against its SHA-256 fingerprint." % str(entry.get("repo", ""))
+	return "Downloaded from Homebrew Hub, from the %s database." % str(entry.get("basepath", "")).replace("database-", "").to_upper()
+
+
 ## The entry EmulationStation's local service adds to the system's game list.
 static func gamelist_xml(entry: Dictionary, rom_path: String, image_path: String) -> String:
 	var desc := str(entry.get("description", "")).strip_edges()
-	var credit := "By %s. Licence: %s. From Homebrew Hub (hh.gbdev.io)." % [developer_text(entry), licence_text(entry)]
+	var credit := "By %s. Licence: %s. %s" % [developer_text(entry), licence_text(entry), source_credit(entry)]
 	desc = (desc + "\n\n" + credit) if desc != "" else credit
 	var x := "<?xml version=\"1.0\"?><gameList><game>"
 	x += "<path>%s</path>" % xml_escape(rom_path)
@@ -176,3 +230,11 @@ static func screenshot_name(entry: Dictionary) -> String:
 		if ["png", "jpg", "jpeg", "webp"].has(ext_of(str(s))):
 			return str(s)
 	return ""
+
+
+## Where to download that screenshot from ("" if there is none).
+static func screenshot_url(entry: Dictionary) -> String:
+	var name := screenshot_name(entry)
+	if name == "" or name.begins_with("https://"):
+		return name
+	return file_url(entry, name)

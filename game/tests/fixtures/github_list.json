@@ -1,0 +1,505 @@
+{
+ "comment": "Fixture for unit_checks.gd: 17 good entries, 10 that must be refused.",
+ "games": [
+  {
+   "slug": "gh-snes-00",
+   "title": "Zeta Run",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game0.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game0.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-01",
+   "title": "alpha Quest",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game1.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game1.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-02",
+   "title": "Moon Base",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game2.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game2.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-03",
+   "title": "Beta Blaster",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game3.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game3.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-04",
+   "title": "Kite",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game4.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game4.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-05",
+   "title": "Lava Lake",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game5.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game5.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-06",
+   "title": "Nimbus",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game6.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game6.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-07",
+   "title": "Orbit",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game7.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game7.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-08",
+   "title": "Pixel Pete",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game8.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game8.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-09",
+   "title": "Quasar",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game9.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game9.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-10",
+   "title": "Rover",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game10.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game10.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-snes-11",
+   "title": "Echo",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "game11.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/build/game11.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-md-zip",
+   "title": "Zip Racer",
+   "platform": "MD",
+   "typetag": "game",
+   "repo": "someone/zipracer",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "zipracer.zip",
+     "url": "https://github.com/someone/zipracer/releases/download/v1.0/zipracer.zip",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288,
+     "zip_member": "Game.md",
+     "member_sha256": "4181f2d87c05d51962bbf773c479c02d04bc4c2e53b26953afb2bc7178a53640",
+     "member_size": 10263
+    }
+   ],
+   "screenshots": [
+    "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/shots/title.png"
+   ]
+  },
+  {
+   "slug": "gh-md-bin",
+   "title": "Bin Fighter",
+   "platform": "MD",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "rom.bin",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/out/rom.bin",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-sms-game",
+   "title": "Sea Story",
+   "platform": "SMS",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "sea.sms",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/sea.sms",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-sms-bin",
+   "title": "Bin Drift",
+   "platform": "SMS",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "drift.bin",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/drift.bin",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-sms-demo",
+   "title": "Plasma Demo",
+   "platform": "SMS",
+   "typetag": "demo",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "plasma.sms",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/plasma.sms",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "no-prefix",
+   "title": "No Prefix",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "x.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/x.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-badsha",
+   "title": "Bad Fingerprint",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "x.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/x.sfc",
+     "sha256": "1234",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-http",
+   "title": "Plain HTTP",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "x.sfc",
+     "url": "http://example.com/x.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-other-host",
+   "title": "Other Host",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "x.sfc",
+     "url": "https://example.com/x.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-huge",
+   "title": "Too Big",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "x.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/x.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 67108864
+    }
+   ]
+  },
+  {
+   "slug": "gh-gb",
+   "title": "Wrong Console",
+   "platform": "GB",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "x.gb",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/x.gb",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-pdf",
+   "title": "Only A Manual",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "manual.pdf",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/manual.pdf",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-shot",
+   "title": "Off-site Picture",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "someone/game",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "x.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/x.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ],
+   "screenshots": [
+    "https://example.com/a.png"
+   ]
+  },
+  {
+   "slug": "gh-norepo",
+   "title": "No Repo",
+   "platform": "SNES",
+   "typetag": "game",
+   "repo": "norepo",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "x.sfc",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/x.sfc",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288
+    }
+   ]
+  },
+  {
+   "slug": "gh-zip-unchecked",
+   "title": "Unchecked Zip",
+   "platform": "MD",
+   "typetag": "game",
+   "repo": "someone/zipracer",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2024-05-01",
+   "files": [
+    {
+     "filename": "zipracer.zip",
+     "url": "https://github.com/someone/zipracer/releases/download/v1.0/zipracer.zip",
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "size": 524288,
+     "zip_member": "Game.md",
+     "member_size": 10263
+    }
+   ],
+   "screenshots": [
+    "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/shots/title.png"
+   ]
+  }
+ ]
+}

@@ -1,18 +1,26 @@
 extends Node
-## Homebrew Shelf v0.1.1 - talks to Homebrew Hub (https://hh3.gbdev.io).
+## Homebrew Shelf v0.2.0 - finds games and downloads files.
 ##
-## One request at a time, pages of 10 (the API's limit), and a 24-hour cache on
-## disk so browsing is quick and the service isn't asked twice for the same page.
+## Game Boy, Game Boy Color, Game Boy Advance and NES pages come from Homebrew Hub
+## (https://hh3.gbdev.io): one request at a time, pages of 10 (the API's limit), and
+## a 24-hour cache on disk so the service isn't asked twice for the same page.
+## Super Nintendo, Mega Drive and Master System pages come from the hand-checked
+## list of games on their authors' GitHub projects (curated.gd), shipped with the app.
 
 const Catalog = preload("res://scripts/catalog.gd")
+const Curated = preload("res://scripts/curated.gd")
 const Settings = preload("res://scripts/settings.gd")
 const CACHE_HOURS := 24.0
 
 signal download_progress(done: int, total: int)
 
+var _curated = null              ## the GitHub list, loaded on first use
+
 
 ## A page of entries: {ok, entries, results, page_total, page_current, error}.
 func search(platform: String, page: int, by_title: bool, games_only: bool = false) -> Dictionary:
+	if Catalog.GITHUB_PLATFORMS.has(platform):
+		return Curated.page_of(curated(), platform, page, by_title, games_only)
 	var url := Catalog.search_url(platform, page, by_title, games_only)
 	var cached = _cache_get(url)
 	if cached != null:
@@ -25,6 +33,13 @@ func search(platform: String, page: int, by_title: bool, games_only: bool = fals
 		return {"ok": false, "error": "Homebrew Hub sent an unexpected answer.", "entries": []}
 	_cache_put(url, data)
 	return _page(data)
+
+
+## The games on the GitHub list.
+func curated() -> Array:
+	if _curated == null:
+		_curated = Curated.load_list()
+	return _curated
 
 
 ## How many entries each platform has: {"GB": 689, ...}. Games only by default.
@@ -42,7 +57,8 @@ static func _page(data: Dictionary) -> Dictionary:
 
 
 ## Download a URL to a file (written as <path>.part, then renamed). {ok, error, bytes}.
-func download(url: String, path: String) -> Dictionary:
+## max_bytes > 0 stops a download that grows past that size.
+func download(url: String, path: String, max_bytes: int = 0) -> Dictionary:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var part := path + ".part"
 	var req := HTTPRequest.new()
@@ -50,6 +66,8 @@ func download(url: String, path: String) -> Dictionary:
 	Settings.configure_internet(req)
 	req.download_file = part
 	req.timeout = 120.0
+	if max_bytes > 0:
+		req.body_size_limit = max_bytes
 	var watcher := func():
 		while is_instance_valid(req) and req.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
 			download_progress.emit(req.get_downloaded_bytes(), req.get_body_size())
@@ -65,7 +83,7 @@ func download(url: String, path: String) -> Dictionary:
 	var code: int = res[1]
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		DirAccess.remove_absolute(part)
-		return {"ok": false, "error": _why(result, code)}
+		return {"ok": false, "error": _why(result, code, _site(url))}
 	var size := 0
 	var fa := FileAccess.open(part, FileAccess.READ)
 	if fa:
@@ -82,13 +100,13 @@ func download(url: String, path: String) -> Dictionary:
 
 ## A cached screenshot for an entry (downloaded once), or "" if there is none.
 func screenshot(entry: Dictionary) -> String:
-	var name := Catalog.screenshot_name(entry)
-	if name == "":
+	var url := Catalog.screenshot_url(entry)
+	if url == "":
 		return ""
-	var path := Settings.cache_dir().path_join("img").path_join("%s.%s" % [str(entry.get("slug", "x")), Catalog.ext_of(name)])
+	var path := Settings.cache_dir().path_join("img").path_join("%s.%s" % [str(entry.get("slug", "x")), Catalog.ext_of(url)])
 	if FileAccess.file_exists(path):
 		return path
-	var r := await download(Catalog.file_url(entry, name), path)
+	var r := await download(url, path)
 	return path if r.ok else ""
 
 
@@ -108,16 +126,23 @@ func _fetch(url: String) -> Dictionary:
 	return {"ok": true, "body": res[3]}
 
 
-static func _why(result: int, code: int) -> String:
+## Who a URL belongs to, for error messages.
+static func _site(url: String) -> String:
+	return "GitHub" if url.contains("github") else "Homebrew Hub"
+
+
+static func _why(result: int, code: int, site: String = "Homebrew Hub") -> String:
 	if result == HTTPRequest.RESULT_CANT_CONNECT or result == HTTPRequest.RESULT_CANT_RESOLVE:
-		return "No internet connection, or Homebrew Hub is unreachable."
+		return "No internet connection, or %s is unreachable." % site
 	if result == HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR:
-		return "A secure connection to Homebrew Hub could not be made."
+		return "A secure connection to %s could not be made." % site
 	if result == HTTPRequest.RESULT_TIMEOUT:
-		return "Homebrew Hub took too long to answer."
+		return "%s took too long to answer." % site
+	if result == HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:
+		return "The file from %s was bigger than expected." % site
 	if result != HTTPRequest.RESULT_SUCCESS:
 		return "The connection failed (error %d)." % result
-	return "Homebrew Hub answered with error %d." % code
+	return "%s answered with error %d." % [site, code]
 
 
 func _cache_path(url: String) -> String:
