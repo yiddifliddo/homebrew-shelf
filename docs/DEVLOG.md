@@ -5,15 +5,20 @@
 **Requested by Yiddifliddi:** the Releases page was still empty ("There aren't any
 releases here") after 0.6.0 was pushed. Releases need to be updated every time.
 
-**Why it was empty:** the Release workflow had never run. A push from the development
-session doesn't start GitHub workflows, and that session isn't allowed to start one or to
-create a Release itself (GitHub answered 403 to both). Only a click on **Run workflow**,
-or a timer GitHub runs by itself, could publish it.
+**Why it was empty:** the Release workflow hadn't run yet when Yiddifliddi looked. The
+development session isn't allowed to start a workflow by hand or to create a Release
+itself (GitHub answered 403 to both), so it seemed only a click on **Run workflow**, or a
+timer GitHub runs by itself, could publish it. That turned out to be wrong: the push of
+0.6.0 did start the workflow, just late. GitHub's records show run 47902949341, event
+`push`, created at 19:45 UTC, 12 minutes after the 0.6.0 commit (19:33 UTC). It published
+v0.6.0 at 19:45 UTC.
 
-**Agreed before building:** both. Yiddifliddi clicks **Run workflow** once to publish
-v0.6.0, and a once-a-day run is added so later versions publish without a click. Adding
-it is a code change, so it is version 0.6.1, pushed only after v0.6.0 was on the
-Releases page (so the click published 0.6.0, not 0.6.1).
+**Agreed before building:** both. Yiddifliddi would click **Run workflow** once to
+publish v0.6.0, and a once-a-day run is added so later versions publish without a click.
+Adding it is a code change, so it is version 0.6.1, pushed only after v0.6.0 was on the
+Releases page (so v0.6.0 got its own Release). The late push run published v0.6.0 first,
+so the click wasn't needed. The daily run stays as a backup in case a push ever doesn't
+start the workflow.
 
 **Built**
 - **`.github/workflows/release.yml`:** also runs once a day (03:23 UTC). It already
@@ -26,7 +31,7 @@ Releases page (so the click published 0.6.0, not 0.6.1).
   GitHub's 60-day pause) and this log.
 
 **Checked**
-- **v0.6.0 on GitHub:** the Release workflow run Yiddifliddi started finished
+- **v0.6.0 on GitHub:** the Release workflow run started by the 0.6.0 push finished
   successfully and published Release v0.6.0. Its zip and `.sha256` were downloaded from
   GitHub:
   - the fingerprint matches;
@@ -44,6 +49,10 @@ Releases page (so the click published 0.6.0, not 0.6.1).
 - **Tour:** 38 screenshots retaken with 0.6.1. Updates shows v0.6.2 ready, and the
   loading screen runs on the TV while it downloads (the floppy drive sound is started
   with it, as for a game; a screenshot can't show sound).
+- **v0.6.1 on GitHub:** the 0.6.1 push started the workflow within seconds (run
+  47905881744, event `push`), and it published v0.6.1 at 19:58 UTC. Its files were
+  checked the same way as v0.6.0's, and GitHub's answer now gives v0.6.1 as the newest,
+  newer than 0.6.0.
 
 ## v0.6.0
 
