@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.1.0 - catalogue rules, kept free of networking so they can be tested.
+## Homebrew Shelf v0.1.1 - catalogue rules, kept free of networking so they can be tested.
 ##
 ## Turns a Homebrew Hub entry (https://hh3.gbdev.io/api) into what Batocera needs:
 ## which file to download, which ROM folder it goes in, what to call it, and the
@@ -28,8 +28,12 @@ const EXT_SYSTEM := {"gb": "gb", "gbc": "gbc", "cgb": "gbc", "gba": "gba", "nes"
 const EXT_RENAME := {"cgb": "gbc"}
 
 
-static func search_url(platform: String, page: int, by_title: bool) -> String:
+## A page of a console's entries. `games_only` leaves out demos, tools and music
+## (Homebrew Hub filters on its side, so every page still holds 10 games).
+static func search_url(platform: String, page: int, by_title: bool, games_only: bool = false) -> String:
 	var url := "%s/search?platform=%s&page=%d&page_elements=%d" % [API_BASE, platform, maxi(1, page), PAGE_SIZE]
+	if games_only:
+		url += "&typetag=game"
 	if by_title:
 		url += "&sort=title&order=asc"   # the live API uses sort/order (its API.md says order_by/sort)
 	return url

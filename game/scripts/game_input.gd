@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.1.0 - controls (autoloaded as "GameInput").
+## Homebrew Shelf v0.1.1 - controls (autoloaded as "GameInput").
 ##
 ## Registers every game action at start-up, so a controller, a keyboard and a
 ## mouse all work without hand-editing project.godot, and handles the
@@ -17,6 +17,7 @@ func _ready() -> void:
 	_bind("page_prev", [KEY_Q, KEY_PAGEUP], [JOY_BUTTON_LEFT_SHOULDER])
 	_bind("page_next", [KEY_E, KEY_PAGEDOWN], [JOY_BUTTON_RIGHT_SHOULDER])
 	_bind("sort", [KEY_TAB, KEY_S], [JOY_BUTTON_Y])
+	_bind("filter", [KEY_F, KEY_X], [JOY_BUTTON_X])
 	_bind("back", [KEY_ESCAPE, KEY_BACKSPACE], [JOY_BUTTON_B])
 	_bind("toggle_fullscreen", [KEY_F11], [])
 	# Menus: make sure the controller confirms with A and backs out with B.

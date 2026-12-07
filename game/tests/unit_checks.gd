@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.1.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.1.1 - checks for the catalogue rules, using real Homebrew Hub
 ## answers saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -79,6 +79,7 @@ func _initialize() -> void:
 
 	# the search URL
 	check(Catalog.search_url("GB", 3, true) == "https://hh3.gbdev.io/api/search?platform=GB&page=3&page_elements=10&sort=title&order=asc", "search URL with paging and A-Z sort")
+	check(Catalog.search_url("NES", 1, false, true) == "https://hh3.gbdev.io/api/search?platform=NES&page=1&page_elements=10&typetag=game", "games-only search URL")
 
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)

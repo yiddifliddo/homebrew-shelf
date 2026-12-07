@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.1.0 - talks to Homebrew Hub (https://hh3.gbdev.io).
+## Homebrew Shelf v0.1.1 - talks to Homebrew Hub (https://hh3.gbdev.io).
 ##
 ## One request at a time, pages of 10 (the API's limit), and a 24-hour cache on
 ## disk so browsing is quick and the service isn't asked twice for the same page.
@@ -12,8 +12,8 @@ signal download_progress(done: int, total: int)
 
 
 ## A page of entries: {ok, entries, results, page_total, page_current, error}.
-func search(platform: String, page: int, by_title: bool) -> Dictionary:
-	var url := Catalog.search_url(platform, page, by_title)
+func search(platform: String, page: int, by_title: bool, games_only: bool = false) -> Dictionary:
+	var url := Catalog.search_url(platform, page, by_title, games_only)
 	var cached = _cache_get(url)
 	if cached != null:
 		return _page(cached)
@@ -27,11 +27,11 @@ func search(platform: String, page: int, by_title: bool) -> Dictionary:
 	return _page(data)
 
 
-## How many games each platform has: {"GB": 925, ...}.
-func counts() -> Dictionary:
+## How many entries each platform has: {"GB": 689, ...}. Games only by default.
+func counts(games_only: bool = true) -> Dictionary:
 	var out := {}
 	for p in Catalog.PLATFORMS:
-		var r := await search(p, 1, false)
+		var r := await search(p, 1, false, games_only)
 		out[p] = int(r.get("results", 0)) if r.ok else -1
 	return out
 

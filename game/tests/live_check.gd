@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.1.0 - end-to-end check against the real Homebrew Hub.
+## Homebrew Shelf v0.1.1 - end-to-end check against the real Homebrew Hub.
 ## Downloads one small NES game into a temporary ROM folder, registers it with a
 ## stand-in EmulationStation service, then removes it again.
 ## Run:  godot --headless --path game --script res://tests/live_check.gd -- --roms=<tmp> --es=<url>
@@ -31,11 +31,16 @@ func _run() -> void:
 	inst.hub = hub
 	root.add_child(inst)
 	var counts: Dictionary = await hub.counts()
-	check(counts.get("GB", 0) > 100 and counts.get("NES", 0) > 10, "catalogue sizes: %s" % str(counts))
-	var r: Dictionary = await hub.search("NES", 1, true)
-	check(r.ok and r.entries.size() > 0, "NES page 1, A to Z: %d entries of %d" % [r.entries.size(), r.get("results", 0)])
+	check(counts.get("GB", 0) > 100 and counts.get("NES", 0) > 10, "games per console: %s" % str(counts))
+	var everything: Dictionary = await hub.counts(false)
+	check(everything.get("GB", 0) > counts.get("GB", 0), "everything (with demos, tools, music) is more: %s" % str(everything))
+	var games: Dictionary = await hub.search("GBC", 1, false, true)
+	check(games.ok and games.entries.size() == 10 and games.entries.all(func(e): return str(e.get("typetag", "game")) == "game"),
+		"a games-only page holds 10 games and nothing else")
+	var r: Dictionary = await hub.search("NES", 1, true, true)
+	check(r.ok and r.entries.size() > 0, "NES games page 1, A to Z: %d entries of %d" % [r.entries.size(), r.get("results", 0)])
 	var t0 := Time.get_ticks_msec()
-	var again: Dictionary = await hub.search("NES", 1, true)
+	var again: Dictionary = await hub.search("NES", 1, true, true)
 	check(again.ok and Time.get_ticks_msec() - t0 < 100, "the same page comes from the cache")
 	var pick: Dictionary = {}
 	for e in r.entries:

@@ -1,5 +1,44 @@
 # Homebrew Shelf - development log
 
+## v0.1.1
+
+**Requested by Yiddifliddi:**
+
+- a retro 1970s games-console look;
+- menus driven by the console's controller;
+- games only, without the demos, tools and music.
+
+**Built**
+
+- **`scripts/ui_theme.gd`, rewritten:**
+  - a palette of espresso, walnut, cream, mustard, orange, rust, brown and avocado;
+  - three OFL fonts: Shrikhand, Righteous and Nunito (at weight 700);
+  - a wood-grain shader, drawn by the GPU, so it needs no image files;
+  - a TV-finish shader with scanlines and darker corners;
+  - hard-edged sunset stripes, the stacked-colour logo, chips and controller hints.
+- **`scripts/main.gd`:**
+  - the console's case: the wood-grain header with its plate, the stripes, and a footer
+    with the controller hints and the credit;
+  - the shelf as cartridges on a wooden plank, drawn in code, which lift on focus;
+  - the wood-grain TV for screenshots.
+
+  The screens' logic is unchanged.
+- **Games only:**
+  - Homebrew Hub's search accepts `typetag=game` (checked in `hhub/views.py`), so
+    `Catalog.search_url` adds it and every page is still 10 games.
+  - The shelf counts games.
+  - **X** (keyboard F or X) toggles to everything and back.
+
+**Tests**
+
+- **`unit_checks.gd`:** 24 checks pass.
+- **`live_check.gd`:** passes against the real Homebrew Hub:
+  - games per console: Game Boy 689, Game Boy Color 249, Game Boy Advance 242, NES 24;
+  - everything: 925, 453, 254 and 25;
+  - a games-only page holds 10 games;
+  - it installed and removed *Annalog* (NES).
+- **`tour.gd`:** 12 screenshots on live data, driven by controller presses only.
+
 ## v0.1.0 (first version)
 
 **Requested by Yiddifliddi:**

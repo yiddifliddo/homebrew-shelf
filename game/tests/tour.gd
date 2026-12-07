@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.1.0 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.1.1 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --es=<url>
 
@@ -15,13 +15,18 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	await _wait(4.0)                            # counts load from Homebrew Hub
 	await _shot("01_shelf")
-	_press(JOY_BUTTON_DPAD_DOWN)                # Game Boy Color
+	_press(JOY_BUTTON_DPAD_RIGHT)               # Game Boy Color cartridge
 	await _wait(0.4)
 	_press(JOY_BUTTON_A)
 	await _wait(4.0)
 	_press(JOY_BUTTON_DPAD_DOWN)
 	await _wait(3.0)                            # preview screenshot
 	await _shot("02_list_gbc")
+	_press(JOY_BUTTON_X)                        # show everything (demos, tools, music)
+	await _wait(4.0)
+	await _shot("02b_list_everything")
+	_press(JOY_BUTTON_X)                        # back to games only
+	await _wait(3.0)
 	_press(JOY_BUTTON_Y)                        # sort A to Z
 	await _wait(4.0)
 	await _shot("03_list_a_to_z")
@@ -41,8 +46,8 @@ func _run() -> void:
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
 	await _shot("08_shelf_after")
-	for i in 4:                                 # down to "Installed games"
-		_press(JOY_BUTTON_DPAD_DOWN)
+	for i in 4:                                 # along the shelf to "Installed games"
+		_press(JOY_BUTTON_DPAD_RIGHT)
 		await _wait(0.25)
 	_press(JOY_BUTTON_A)
 	await _wait(1.0)

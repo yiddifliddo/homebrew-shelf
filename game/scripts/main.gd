@@ -1,7 +1,9 @@
 extends Control
-## Homebrew Shelf v0.1.0 - the app: the shelf of consoles, a game list per console
-## (10 games a page, as Homebrew Hub serves them), a game's details with Install /
-## Uninstall, and the games you have installed. Controller-first.
+## Homebrew Shelf v0.1.1 - the app, dressed as a 1970s wood-grain games console:
+## a shelf of console cartridges, a console's games (10 a page, as Homebrew Hub
+## serves them) with the focused game showing on a little wood-grain TV, a game's
+## details with Install / Uninstall, and the games you have installed.
+## Controller-first: D-pad to move, A to choose, B to go back.
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Catalog = preload("res://scripts/catalog.gd")
@@ -9,35 +11,49 @@ const Settings = preload("res://scripts/settings.gd")
 const HubClient = preload("res://scripts/hub_client.gd")
 const Installer = preload("res://scripts/installer.gd")
 
-const GOOD := Color("5fb27a")
-const BAD := Color("e06a5a")
+const GOOD := UiTheme.AVOCADO
+const BAD := Color("ef6a4a")
+
+const HEADER_H := 118
+const STRIPE_H := 28
+const FOOTER_H := 78
+const CART_SIZE := Vector2(296, 372)
+const CART_LIFT := 28.0
+const LIST_HINTS := [["D-pad", "Choose"], ["A", "Details"], ["LB RB", "Page"], ["Y", "Sort"], ["X", "Filter"], ["B", "Back"]]
 
 var hub: Node
 var installer: Node
 var _screens := {}
 var _screen := ""
 
-# home
-var _home_buttons := {}
+# the console's case: header plate and footer hints
+var _plate_label: Label
+var _hint_row: HBoxContainer
+# home: the shelf
+var _carts := {}            # "GB" ... "NES" and "installed" -> {button, count, mine}
 var _counts := {}
-var _installed_button: Button
+var _home_key := "GB"
 # list
 var platform := "GB"
 var page := 1
 var page_total := 1
 var results := 0
 var by_title := false
+var games_only := true          # leave out demos, tools and music
 var entries: Array = []
 var _list_title: Label
 var _list_status: Label
+var _list_page: Label
+var _list_sort: Label
+var _list_filter: Label
 var _list_box: VBoxContainer
-var _prev_tex: TextureRect
+var _prev_tv: Dictionary
 var _prev_info: VBoxContainer
 var _focus_slug := ""
 var _list_focus := 0
 # detail
 var entry: Dictionary = {}
-var _det_tex: TextureRect
+var _det_tv: Dictionary
 var _det_info: VBoxContainer
 var _det_install: Button
 var _det_back: Button
@@ -67,6 +83,7 @@ func _ready() -> void:
 	_build_list()
 	_build_detail()
 	_build_installed()
+	_build_case()
 	show_home()
 	_load_counts()
 	for a in OS.get_cmdline_user_args():
@@ -79,14 +96,90 @@ func _ready() -> void:
 				add_child(n)
 
 
+# --- the console's case: wood-grain header, stripes, footer, TV finish -------------------
+func _build_case() -> void:
+	var header := Control.new()
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	header.offset_bottom = HEADER_H
+	add_child(header)
+	var wood := UiTheme.wood(0.0, 0.0)
+	wood.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	header.add_child(wood)
+	var shine := ColorRect.new()
+	shine.color = Color(1, 0.85, 0.6, 0.18)
+	shine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shine.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	shine.offset_bottom = 3
+	header.add_child(shine)
+	var logo := UiTheme.logo("Homebrew Shelf", 62)
+	logo.position = Vector2(76, (HEADER_H - logo.size.y) / 2.0)
+	header.add_child(logo)
+	var plate := UiTheme.chip("", Color("e6d3ab"), UiTheme.ESPRESSO, 28, 24, 8)
+	plate.anchor_left = 1.0
+	plate.anchor_right = 1.0
+	plate.anchor_top = 0.5
+	plate.anchor_bottom = 0.5
+	plate.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	plate.grow_vertical = Control.GROW_DIRECTION_BOTH
+	plate.offset_right = -80
+	header.add_child(plate)
+	_plate_label = plate.get_child(0)
+
+	var band := UiTheme.stripes(UiTheme.SUNSET, STRIPE_H)
+	band.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	band.offset_top = HEADER_H
+	band.offset_bottom = HEADER_H + STRIPE_H
+	add_child(band)
+
+	var footer := ColorRect.new()
+	footer.color = Color("100a06")
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.offset_top = -FOOTER_H
+	add_child(footer)
+	var edge := ColorRect.new()
+	edge.color = UiTheme.BROWN
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	edge.offset_bottom = 3
+	footer.add_child(edge)
+	_hint_row = HBoxContainer.new()
+	_hint_row.add_theme_constant_override("separation", 34)
+	_hint_row.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	_hint_row.offset_left = 80
+	_hint_row.offset_top = 3
+	_hint_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	footer.add_child(_hint_row)
+	var credit := UiTheme.label("v%s  ·  Games from Homebrew Hub (hh.gbdev.io)" % Settings.VERSION, 22, UiTheme.DIM)
+	credit.anchor_left = 1.0
+	credit.anchor_right = 1.0
+	credit.anchor_top = 0.5
+	credit.anchor_bottom = 0.5
+	credit.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	credit.grow_vertical = Control.GROW_DIRECTION_BOTH
+	credit.offset_right = -80
+	footer.add_child(credit)
+
+	add_child(UiTheme.crt_overlay())
+
+
+## The plate in the header names where you are; the footer shows the buttons.
+func _case(plate: String, hints: Array) -> void:
+	_plate_label.text = plate
+	_clear(_hint_row)
+	for it in hints:
+		_hint_row.add_child(UiTheme.hint(it[0], it[1]))
+
+
 # --- shared helpers ------------------------------------------------------------------
 func _screen_root(name: String) -> VBoxContainer:
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side in ["left", "right"]:
-		m.add_theme_constant_override("margin_" + side, 90)
-	for side in ["top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 60)
+	m.add_theme_constant_override("margin_left", 80)
+	m.add_theme_constant_override("margin_right", 80)
+	m.add_theme_constant_override("margin_top", HEADER_H + STRIPE_H + 26)
+	m.add_theme_constant_override("margin_bottom", FOOTER_H + 22)
 	add_child(m)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 16)
@@ -99,14 +192,6 @@ func _show(name: String) -> void:
 	_screen = name
 	for k in _screens:
 		_screens[k].visible = k == name
-
-
-func _hints(parent: Control, items: Array) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 26)
-	for it in items:
-		row.add_child(UiTheme.hint(it[0], it[1]))
-	parent.add_child(row)
 
 
 func _wrap(text: String, size: int, color: Color = UiTheme.TEXT) -> Label:
@@ -128,54 +213,195 @@ func _texture(path: String) -> Texture2D:
 	return ImageTexture.create_from_image(img) if img and not img.is_empty() else null
 
 
-# --- home: the shelf -------------------------------------------------------------------
+## A little wood-grain TV: screenshots show on its screen.
+func _make_tv(min_size: Vector2) -> Dictionary:
+	var root := Control.new()
+	root.custom_minimum_size = min_size
+	var wood := UiTheme.wood(26.0, 7.0)
+	wood.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(wood)
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.add_theme_constant_override("margin_left", 26)
+	m.add_theme_constant_override("margin_top", 26)
+	m.add_theme_constant_override("margin_bottom", 26)
+	m.add_theme_constant_override("margin_right", 118)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(m)
+	var screen := PanelContainer.new()
+	screen.add_theme_stylebox_override("panel", UiTheme.box(Color("0b0705"), Color("1a0f08"), 8, 34, 22))
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.add_child(screen)
+	var tex := TextureRect.new()
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	screen.add_child(tex)
+	var msg := UiTheme.heading("", 30, UiTheme.DIM)
+	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	screen.add_child(msg)
+	var deco := Control.new()
+	deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	deco.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	deco.draw.connect(_draw_tv_knobs.bind(deco))
+	root.add_child(deco)
+	return {"root": root, "tex": tex, "msg": msg}
+
+
+func _draw_tv_knobs(c: Control) -> void:
+	var x := c.size.x - 60.0
+	for i in 2:
+		var at := Vector2(x, 72.0 + i * 92.0)
+		c.draw_circle(at, 31, Color("1a0f08"))
+		c.draw_circle(at, 27, Color("d9c7a3"))
+		c.draw_circle(at, 19, Color("bba57d"))
+		var a := -0.9 + i * 1.9
+		c.draw_line(at, at + Vector2(cos(a), sin(a)) * 23, Color("3a2414"), 5)
+	var y := 72.0 + 2 * 92.0 - 14.0
+	while y < c.size.y - 40:
+		c.draw_line(Vector2(x - 30, y), Vector2(x + 30, y), Color("1f1108"), 6)
+		y += 14.0
+
+
+func _tv_show(tv: Dictionary, tex: Texture2D, msg: String) -> void:
+	tv.tex.texture = tex
+	tv.msg.text = "" if tex else msg
+
+
+# --- home: the shelf of cartridges ------------------------------------------------------
 func _build_home() -> void:
 	var v := _screen_root("home")
-	var t := UiTheme.label("HOMEBREW SHELF", 96, Color.WHITE)
-	t.add_theme_font_override("font", UiTheme.heavy_font(1.1, 4))
-	v.add_child(t)
-	v.add_child(UiTheme.label("Free homebrew games, downloaded straight from their makers  ·  version %s" % Settings.VERSION, 28, UiTheme.MUTED))
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 30)
-	v.add_child(gap)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 16)
-	col.custom_minimum_size = Vector2(980, 0)
-	col.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	v.add_child(col)
+	v.add_child(UiTheme.label("Free homebrew games, downloaded straight from their makers.", 32, UiTheme.TAN))
+	var top_gap := Control.new()
+	top_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(top_gap)
+	var shelf := VBoxContainer.new()
+	shelf.add_theme_constant_override("separation", 0)
+	v.add_child(shelf)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 34)
+	shelf.add_child(row)
 	for p in Catalog.PLATFORMS:
-		var b := Button.new()
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 84)
-		b.pressed.connect(open_list.bind(p))
-		col.add_child(b)
-		_home_buttons[p] = b
-	_installed_button = Button.new()
-	_installed_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_installed_button.custom_minimum_size = Vector2(0, 84)
-	_installed_button.pressed.connect(show_installed)
-	col.add_child(_installed_button)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(spacer)
-	v.add_child(_wrap("Games come from Homebrew Hub (hh.gbdev.io), the community archive of Game Boy, Game Boy Advance and NES homebrew. Every game belongs to its author: the details screen shows who made it and its licence. Nothing is hosted by Homebrew Shelf.", 22, UiTheme.MUTED))
-	v.add_child(UiTheme.label("Games are installed into %s" % Settings.roms_root(), 20, UiTheme.DIM))
-	_hints(v, [["D-pad", "Choose"], ["A", "Open"], ["Select + Start", "Quit"]])
+		row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
+	row.add_child(_make_cart("installed", "Installed games", UiTheme.MEADOW, show_installed))
+	var plank := UiTheme.wood(0.0, 3.0)
+	plank.custom_minimum_size = Vector2(0, 38)
+	shelf.add_child(plank)
+	var shine := ColorRect.new()
+	shine.color = Color(1, 0.85, 0.6, 0.22)
+	shine.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	shine.offset_bottom = 3
+	plank.add_child(shine)
+	var lip := ColorRect.new()
+	lip.color = Color("2a160b")
+	lip.custom_minimum_size = Vector2(0, 14)
+	shelf.add_child(lip)
+	var bottom_gap := Control.new()
+	bottom_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(bottom_gap)
+	v.add_child(_wrap("Games come from Homebrew Hub (hh.gbdev.io), the community archive of Game Boy, Game Boy Advance and NES homebrew. Every game belongs to its author: the details screen shows who made it and its licence. Nothing is hosted by Homebrew Shelf.", 24, UiTheme.TAN))
+	v.add_child(UiTheme.label("Games are installed into %s" % Settings.roms_root(), 22, UiTheme.DIM))
+
+
+## One cartridge on the shelf. It rises and glows when it has the focus.
+func _make_cart(key: String, title: String, colors: Array, action: Callable) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(CART_SIZE.x, CART_SIZE.y + CART_LIFT)
+	var b := Button.new()
+	for s in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	b.position = Vector2(0, CART_LIFT)
+	b.size = CART_SIZE
+	b.pressed.connect(action)
+	b.focus_entered.connect(_lift.bind(b, true))
+	b.focus_exited.connect(_lift.bind(b, false))
+	b.draw.connect(_draw_cart.bind(b))
+	holder.add_child(b)
+
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_stylebox_override("panel", UiTheme.box(UiTheme.CREAM, Color("cdb58a"), 2, 8, 0))
+	card.position = Vector2(22, 82)
+	card.size = Vector2(CART_SIZE.x - 44, 250)
+	b.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 0)
+	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(cv)
+	cv.add_child(UiTheme.stripes(colors, 32))
+	var inner := MarginContainer.new()
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right"]:
+		inner.add_theme_constant_override("margin_" + side, 12)
+	cv.add_child(inner)
+	var iv := VBoxContainer.new()
+	iv.alignment = BoxContainer.ALIGNMENT_CENTER
+	iv.add_theme_constant_override("separation", 6)
+	iv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(iv)
+	var name_l := UiTheme.heading(title, 36, UiTheme.ESPRESSO)
+	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	iv.add_child(name_l)
+	var count := UiTheme.label("", 26, UiTheme.BROWN)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	iv.add_child(count)
+	var mine := UiTheme.label(" ", 24, Color("5d6b1f"))
+	mine.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	iv.add_child(mine)
+	_carts[key] = {"button": b, "count": count, "mine": mine}
+	return holder
+
+
+func _lift(b: Button, up: bool) -> void:
+	if b.has_meta("tween"):
+		(b.get_meta("tween") as Tween).kill()
+	var tw := b.create_tween()
+	tw.tween_property(b, "position:y", 0.0 if up else CART_LIFT, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	b.set_meta("tween", tw)
+
+
+func _draw_cart(b: Button) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("2b2623")
+	sb.corner_radius_top_left = 22
+	sb.corner_radius_top_right = 22
+	sb.corner_radius_bottom_left = 8
+	sb.corner_radius_bottom_right = 8
+	sb.set_border_width_all(3)
+	sb.border_color = Color("453c37")
+	sb.anti_aliasing = true
+	if b.has_focus():
+		sb.border_color = UiTheme.ORANGE
+		sb.set_border_width_all(5)
+		sb.shadow_color = Color(UiTheme.ORANGE, 0.5)
+		sb.shadow_size = 26
+	b.draw_style_box(sb, Rect2(Vector2.ZERO, b.size))
+	for i in 6:                                    # the grip ridges
+		var y := 20.0 + i * 9.0
+		b.draw_line(Vector2(44, y), Vector2(b.size.x - 44, y), Color("161311"), 3.0)
+		b.draw_line(Vector2(44, y + 2.5), Vector2(b.size.x - 44, y + 2.5), Color("4a413b"), 1.0)
+	b.draw_rect(Rect2(28, b.size.y - 28, b.size.x - 56, 12), Color("191614"))
 
 
 func _refresh_home() -> void:
 	for p in Catalog.PLATFORMS:
 		var c = _counts.get(p, null)
-		var n := "loading ..." if c == null else ("offline" if int(c) < 0 else "%d games" % int(c))
+		_carts[p].count.text = "loading ..." if c == null else ("offline" if int(c) < 0 else "%d games" % int(c))
 		var mine: int = installer.count_for(Catalog.PLATFORM_SYSTEM[p])
-		_home_buttons[p].text = "%s      %s%s" % [Catalog.NAMES[p], n, ("  ·  %d installed" % mine) if mine > 0 else ""]
-	_installed_button.text = "Installed games      %d" % installer.installed().size()
+		_carts[p].mine.text = ("%d installed" % mine) if mine > 0 else " "
+	var n: int = installer.installed().size()
+	_carts["installed"].count.text = "%d game%s" % [n, "" if n == 1 else "s"]
 
 
 func show_home() -> void:
 	_show("home")
+	_case("THE SHELF", [["D-pad", "Choose"], ["A", "Open"], ["Select + Start", "Quit"]])
 	_refresh_home()
-	(_home_buttons.get(platform, _home_buttons["GB"]) as Button).grab_focus.call_deferred()
+	(_carts.get(_home_key, _carts["GB"]).button as Button).grab_focus.call_deferred()
 
 
 func _load_counts() -> void:
@@ -186,35 +412,45 @@ func _load_counts() -> void:
 # --- list: one console's games ------------------------------------------------------------
 func _build_list() -> void:
 	var v := _screen_root("list")
-	_list_title = UiTheme.label("", 44, Color.WHITE)
-	_list_title.add_theme_font_override("font", UiTheme.heavy_font(0.8))
-	v.add_child(_list_title)
-	_list_status = UiTheme.label("", 24, UiTheme.MUTED)
-	v.add_child(_list_status)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 16)
+	v.add_child(top)
+	_list_title = UiTheme.heading("", 56, UiTheme.CREAM)
+	top.add_child(_list_title)
+	_list_status = UiTheme.label("", 26, UiTheme.TAN)       # game count, loading or an error
+	_list_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_list_status.clip_text = true
+	top.add_child(_list_status)
+	var page_chip := UiTheme.chip("", UiTheme.CREAM, UiTheme.ESPRESSO, 24)
+	page_chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(page_chip)
+	_list_page = page_chip.get_child(0)
+	var sort_chip := UiTheme.chip("", UiTheme.MUSTARD, UiTheme.ESPRESSO, 24)
+	sort_chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(sort_chip)
+	_list_sort = sort_chip.get_child(0)
+	var filter_chip := UiTheme.chip("", UiTheme.AVOCADO, UiTheme.ESPRESSO, 24)
+	filter_chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(filter_chip)
+	_list_filter = filter_chip.get_child(0)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 30)
+	row.add_theme_constant_override("separation", 40)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(row)
 	_list_box = VBoxContainer.new()
-	_list_box.add_theme_constant_override("separation", 6)
-	_list_box.custom_minimum_size = Vector2(900, 0)
+	_list_box.add_theme_constant_override("separation", 8)
+	_list_box.custom_minimum_size = Vector2(920, 0)
 	row.add_child(_list_box)
-	var prev := PanelContainer.new()
-	prev.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(prev)
-	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 10)
-	prev.add_child(pv)
-	_prev_tex = TextureRect.new()
-	_prev_tex.custom_minimum_size = Vector2(0, 400)
-	_prev_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_prev_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_prev_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	pv.add_child(_prev_tex)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 14)
+	row.add_child(right)
+	_prev_tv = _make_tv(Vector2(0, 460))
+	right.add_child(_prev_tv.root)
 	_prev_info = VBoxContainer.new()
-	_prev_info.add_theme_constant_override("separation", 6)
-	pv.add_child(_prev_info)
-	_hints(v, [["LB RB", "Page"], ["Y", "Sort"], ["A", "Details"], ["B", "Back"]])
+	_prev_info.add_theme_constant_override("separation", 4)
+	right.add_child(_prev_info)
 
 
 func open_list(p: String) -> void:
@@ -222,19 +458,26 @@ func open_list(p: String) -> void:
 		page = 1
 		_list_focus = 0
 	platform = p
+	_home_key = p
 	_show("list")
+	_case(Catalog.NAMES[platform].to_upper(), LIST_HINTS)
 	await _load_page()
 
 
 func _load_page() -> void:
 	_list_title.text = Catalog.NAMES[platform]
 	_list_status.text = "Loading page %d ..." % page
-	_list_status.add_theme_color_override("font_color", UiTheme.MUTED)
+	_list_status.add_theme_color_override("font_color", UiTheme.TAN)
+	_list_sort.text = "A TO Z" if by_title else "NEWEST FIRST"
+	_list_filter.text = "GAMES ONLY" if games_only else "EVERYTHING"
 	_clear(_list_box)
-	var r: Dictionary = await hub.search(platform, page, by_title)
+	_clear(_prev_info)
+	_tv_show(_prev_tv, null, "TUNING IN ...")
+	var r: Dictionary = await hub.search(platform, page, by_title, games_only)
 	if not r.ok:
 		_list_status.text = r.error + "  Press A to try again."
 		_list_status.add_theme_color_override("font_color", BAD)
+		_tv_show(_prev_tv, null, "NO SIGNAL")
 		var retry := Button.new()
 		retry.text = "Try again"
 		retry.pressed.connect(_load_page)
@@ -245,16 +488,26 @@ func _load_page() -> void:
 	results = r.results
 	page_total = maxi(1, r.page_total)
 	page = clampi(r.page_current, 1, page_total)
-	_list_title.text = "%s  ·  %d games" % [Catalog.NAMES[platform], results]
-	_list_status.text = "Page %d of %d  ·  %s" % [page, page_total, "A to Z" if by_title else "Newest first"]
+	_list_status.text = ("%d games" if games_only else "%d games, demos, tools and music") % results
+	_list_page.text = "PAGE %d / %d" % [page, page_total]
 	for i in entries.size():
 		var e: Dictionary = entries[i]
 		var b := Button.new()
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 58)
-		b.add_theme_font_size_override("font_size", 26)
+		b.custom_minimum_size = Vector2(0, 60)
+		b.add_theme_font_size_override("font_size", 28)
 		b.clip_text = true
-		b.text = str(e.get("title", "?")) + ("   (installed)" if installer.is_installed(str(e.get("slug", ""))) else "")
+		b.text = str(e.get("title", "?"))
+		if installer.is_installed(str(e.get("slug", ""))):
+			var badge := UiTheme.chip("INSTALLED", UiTheme.AVOCADO, UiTheme.ESPRESSO, 18, 10, 2)
+			badge.anchor_left = 1.0
+			badge.anchor_right = 1.0
+			badge.anchor_top = 0.5
+			badge.anchor_bottom = 0.5
+			badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+			badge.grow_vertical = Control.GROW_DIRECTION_BOTH
+			badge.offset_right = -16
+			b.add_child(badge)
 		b.focus_entered.connect(_preview.bind(i))
 		b.pressed.connect(open_detail.bind(e))
 		_list_box.add_child(b)
@@ -267,39 +520,37 @@ func _preview(i: int) -> void:
 	var e: Dictionary = entries[i]
 	_focus_slug = str(e.get("slug", ""))
 	_clear(_prev_info)
-	var t := _wrap(str(e.get("title", "")), 32, Color.WHITE)
+	var t := _wrap(str(e.get("title", "")), 34, UiTheme.CREAM)
+	t.add_theme_font_override("font", UiTheme.DISPLAY_FONT)
 	_prev_info.add_child(t)
-	_prev_info.add_child(_wrap("By " + Catalog.developer_text(e), 24, UiTheme.TEXT))
+	_prev_info.add_child(_wrap("By " + Catalog.developer_text(e), 26, UiTheme.MUSTARD))
 	if Catalog.tags_text(e) != "":
-		_prev_info.add_child(_wrap(Catalog.tags_text(e), 22, UiTheme.MUTED))
-	_prev_info.add_child(UiTheme.label("Licence: " + Catalog.licence_text(e), 22, UiTheme.MUTED))
+		_prev_info.add_child(_wrap(Catalog.tags_text(e), 22, UiTheme.TAN))
+	_prev_info.add_child(UiTheme.label("Licence: " + Catalog.licence_text(e), 22, UiTheme.TAN))
 	if installer.is_installed(_focus_slug):
 		_prev_info.add_child(UiTheme.label("Installed", 22, GOOD))
 	elif Catalog.pick_rom(e).is_empty() or Catalog.target_for(e, Catalog.pick_rom(e)).is_empty():
 		_prev_info.add_child(UiTheme.label("No file Batocera can run", 22, BAD))
-	_prev_tex.texture = null
+	_tv_show(_prev_tv, null, "TUNING IN ...")
 	var slug := _focus_slug
 	await get_tree().create_timer(0.2).timeout          # don't fetch while scrolling fast
 	if slug != _focus_slug or _screen != "list":
 		return
 	var path: String = await hub.screenshot(e)
 	if slug == _focus_slug:
-		_prev_tex.texture = _texture(path)
+		_tv_show(_prev_tv, _texture(path), "NO PICTURE")
 
 
 # --- detail: one game -----------------------------------------------------------------
 func _build_detail() -> void:
 	var v := _screen_root("detail")
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 40)
+	row.add_theme_constant_override("separation", 48)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(row)
-	_det_tex = TextureRect.new()
-	_det_tex.custom_minimum_size = Vector2(760, 0)
-	_det_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_det_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_det_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	row.add_child(_det_tex)
+	_det_tv = _make_tv(Vector2(860, 660))
+	_det_tv.root.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(_det_tv.root)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 12)
@@ -309,62 +560,64 @@ func _build_detail() -> void:
 	_det_info.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_det_info)
 	_det_bar = ProgressBar.new()
-	_det_bar.custom_minimum_size = Vector2(0, 26)
+	_det_bar.custom_minimum_size = Vector2(0, 30)
 	_det_bar.max_value = 1.0
 	_det_bar.show_percentage = false
+	_det_bar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	right.add_child(_det_bar)
-	_det_status = _wrap("", 24, UiTheme.MUTED)
+	_det_status = _wrap("", 24, UiTheme.TAN)
 	right.add_child(_det_status)
 	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 18)
+	buttons.add_theme_constant_override("separation", 20)
 	right.add_child(buttons)
 	_det_install = Button.new()
-	_det_install.custom_minimum_size = Vector2(360, 72)
+	_det_install.custom_minimum_size = Vector2(380, 80)
+	_det_install.add_theme_font_size_override("font_size", 36)
 	_det_install.pressed.connect(_install_or_remove)
 	buttons.add_child(_det_install)
 	_det_back = Button.new()
 	_det_back.text = "Back"
-	_det_back.custom_minimum_size = Vector2(220, 72)
+	_det_back.custom_minimum_size = Vector2(220, 80)
+	_det_back.add_theme_font_size_override("font_size", 36)
 	_det_back.pressed.connect(_back)
 	buttons.add_child(_det_back)
-	_hints(v, [["A", "Choose"], ["B", "Back"]])
 
 
 func open_detail(e: Dictionary) -> void:
 	entry = e
 	_show("detail")
+	_case(Catalog.NAMES.get(str(e.get("platform", "")), "GAME").to_upper(), [["D-pad", "Choose"], ["A", "OK"], ["B", "Back"]])
 	_det_bar.visible = false
 	_det_status.text = ""
 	_refresh_detail()
 	_det_install.grab_focus.call_deferred()
-	_det_tex.texture = null
+	_tv_show(_det_tv, null, "TUNING IN ...")
 	var slug := str(e.get("slug", ""))
 	var path: String = await hub.screenshot(e)
 	if _screen == "detail" and str(entry.get("slug", "")) == slug:
-		_det_tex.texture = _texture(path)
+		_tv_show(_det_tv, _texture(path), "NO PICTURE")
 
 
 func _refresh_detail() -> void:
 	_clear(_det_info)
 	var e := entry
-	var t := _wrap(str(e.get("title", "")), 48, Color.WHITE)
-	t.add_theme_font_override("font", UiTheme.heavy_font(0.7))
+	var t := _wrap(str(e.get("title", "")), 54, UiTheme.CREAM)
+	t.add_theme_font_override("font", UiTheme.DISPLAY_FONT)
 	_det_info.add_child(t)
-	_det_info.add_child(_wrap("By " + Catalog.developer_text(e), 28, UiTheme.TEXT))
+	_det_info.add_child(_wrap("By " + Catalog.developer_text(e), 30, UiTheme.MUSTARD))
 	var meta := PackedStringArray([Catalog.NAMES.get(str(e.get("platform", "")), str(e.get("platform", "")))])
 	if str(e.get("date", "")) != "":
 		meta.append(str(e.date))
 	if Catalog.tags_text(e) != "":
 		meta.append(Catalog.tags_text(e))
-	_det_info.add_child(_wrap("  ·  ".join(meta), 22, UiTheme.MUTED))
-	_det_info.add_child(UiTheme.label("Licence: " + Catalog.licence_text(e), 24, UiTheme.ACCENT))
+	_det_info.add_child(_wrap("  ·  ".join(meta), 24, UiTheme.TAN))
+	_det_info.add_child(UiTheme.label("Licence: " + Catalog.licence_text(e), 26, UiTheme.ORANGE))
 	var desc := str(e.get("description", "")).strip_edges()
 	if desc != "":
-		var d := _wrap(desc.substr(0, 700) + ("..." if desc.length() > 700 else ""), 24, UiTheme.TEXT)
-		_det_info.add_child(d)
+		_det_info.add_child(_wrap(desc.substr(0, 700) + ("..." if desc.length() > 700 else ""), 26, UiTheme.CREAM))
 	if str(e.get("website", "")) != "":
-		_det_info.add_child(_wrap("Website: " + str(e.website), 20, UiTheme.MUTED))
-	_det_info.add_child(_wrap("Downloaded from Homebrew Hub, from the %s database." % str(e.get("basepath", "")).replace("database-", "").to_upper(), 20, UiTheme.DIM))
+		_det_info.add_child(_wrap("Website: " + str(e.website), 22, UiTheme.TAN))
+	_det_info.add_child(_wrap("Downloaded from Homebrew Hub, from the %s database." % str(e.get("basepath", "")).replace("database-", "").to_upper(), 22, UiTheme.DIM))
 	var file := Catalog.pick_rom(e)
 	var target := Catalog.target_for(e, file) if not file.is_empty() else {}
 	var slug := str(e.get("slug", ""))
@@ -378,7 +631,7 @@ func _refresh_detail() -> void:
 	else:
 		_det_install.text = "Install"
 		_det_install.disabled = false
-		_det_info.add_child(UiTheme.label("Installs to %s" % Settings.roms_root().path_join(target.system), 20, UiTheme.DIM))
+		_det_info.add_child(_wrap("Installs to %s" % Settings.roms_root().path_join(target.system), 22, UiTheme.DIM))
 
 
 func _install_or_remove() -> void:
@@ -412,17 +665,16 @@ func _install_or_remove() -> void:
 
 func _on_progress(text: String, fraction: float) -> void:
 	_det_status.text = text
-	_det_status.add_theme_color_override("font_color", UiTheme.MUTED)
+	_det_status.add_theme_color_override("font_color", UiTheme.TAN)
 	_det_bar.value = fraction
 
 
 # --- installed games -------------------------------------------------------------------
 func _build_installed() -> void:
 	var v := _screen_root("installed")
-	var t := UiTheme.label("Installed games", 44, Color.WHITE)
-	t.add_theme_font_override("font", UiTheme.heavy_font(0.8))
+	_inst_status = UiTheme.label("", 26, UiTheme.TAN)
+	var t := UiTheme.heading("Installed games", 56, UiTheme.CREAM)
 	v.add_child(t)
-	_inst_status = UiTheme.label("", 24, UiTheme.MUTED)
 	v.add_child(_inst_status)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -430,13 +682,14 @@ func _build_installed() -> void:
 	v.add_child(scroll)
 	_inst_box = VBoxContainer.new()
 	_inst_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_inst_box.add_theme_constant_override("separation", 6)
+	_inst_box.add_theme_constant_override("separation", 8)
 	scroll.add_child(_inst_box)
-	_hints(v, [["A", "Remove (press twice)"], ["B", "Back"]])
 
 
 func show_installed() -> void:
+	_home_key = "installed"
 	_show("installed")
+	_case("INSTALLED GAMES", [["D-pad", "Choose"], ["A", "Remove (press twice)"], ["B", "Back"]])
 	_armed = ""
 	_fill_installed()
 
@@ -444,15 +697,15 @@ func show_installed() -> void:
 func _fill_installed() -> void:
 	_clear(_inst_box)
 	var all: Dictionary = installer.installed()
-	_inst_status.text = "%d games installed by Homebrew Shelf" % all.size() if not all.is_empty() else "Nothing installed yet. Pick a console on the shelf."
+	_inst_status.text = "%d game%s installed by Homebrew Shelf" % [all.size(), "" if all.size() == 1 else "s"] if not all.is_empty() else "Nothing installed yet. Pick a cartridge on the shelf."
 	var slugs := all.keys()
 	slugs.sort_custom(func(a, b): return str(all[a].title).nocasecmp_to(str(all[b].title)) < 0)
 	for slug in slugs:
 		var e: Dictionary = all[slug]
 		var b := Button.new()
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 60)
-		b.add_theme_font_size_override("font_size", 26)
+		b.custom_minimum_size = Vector2(0, 62)
+		b.add_theme_font_size_override("font_size", 28)
 		b.text = "%s   ·   %s   ·   %s" % [e.title, str(e.system).to_upper(), e.get("developer", "")]
 		b.pressed.connect(_remove_installed.bind(slug, b))
 		_inst_box.add_child(b)
@@ -478,6 +731,7 @@ func _back() -> void:
 			if _busy:
 				return
 			_show("list")
+			_case(Catalog.NAMES[platform].to_upper(), LIST_HINTS)
 			await _load_page()
 		"list", "installed":
 			show_home()
@@ -503,6 +757,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("sort"):
 			get_viewport().set_input_as_handled()
 			by_title = not by_title
+			page = 1
+			_list_focus = 0
+			_load_page()
+		elif event.is_action_pressed("filter"):
+			get_viewport().set_input_as_handled()
+			games_only = not games_only
 			page = 1
 			_list_focus = 0
 			_load_page()

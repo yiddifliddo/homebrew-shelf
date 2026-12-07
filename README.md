@@ -2,7 +2,7 @@
 
 **Free homebrew games for Batocera, downloaded straight from their makers.**
 
-Version 0.1.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.1.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -10,9 +10,12 @@ consoles, on your TV, with a controller. Pick a game and it is downloaded into t
 Batocera ROM folder and added to Batocera's game list, with its author, description and
 screenshot.
 
-- **Consoles in 0.1.0:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,650
-  games, from [Homebrew Hub](https://hh.gbdev.io), the community archive run by the
-  gbdev community.
+It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
+shelf, and each game's screenshot shows on a little wood-grain TV.
+
+- **Consoles in 0.1.1:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200
+  games (about 1,650 entries if you count demos, tools and music), from
+  [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev community.
 - **Nothing is hosted by Homebrew Shelf.** Each game downloads from where its source
   publishes it.
 - **Every game belongs to its author.** The app shows who made it and its licence
@@ -27,7 +30,7 @@ screenshot.
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.1.0-batocera.zip` and unzip it. It contains
+1. **Download** `HomebrewShelf-v0.1.1-batocera.zip` and unzip it. It contains
    `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
    network, or `/userdata/roms/ports/` on the machine. This is the layout Batocera's wiki
@@ -39,20 +42,26 @@ Batocera needs an internet connection for browsing and downloading.
 
 ## Using it
 
-- **The shelf:** pick a console. Each shows how many games it has and how many you have
-  installed.
-- **A console's games:** 10 to a page, with a screenshot and details of the game you're
-  on.
+- **The shelf:** each console is a cartridge. **D-pad left / right** picks one and **A**
+  opens it. Each cartridge shows how many games it has and how many you have installed.
+- **A console's games:** 10 to a page. The game you're on shows on the TV, with its
+  author, type and licence underneath.
+  - **D-pad up / down:** move through the list.
   - **LB / RB:** turn the page.
   - **Y:** switch between newest first and A to Z.
+  - **X:** switch between games only (the default) and everything, including demos,
+    tools and music.
   - **A:** open a game.
+  - **B:** back to the shelf.
 - **A game:**
   - **Install:** downloads it into `/userdata/roms/<console>/`, saves a screenshot to
     `images/`, and adds it to Batocera's game list straight away.
   - **Uninstall:** removes the game again.
-- **Installed games:** every game Homebrew Shelf has installed. Press A twice to remove
-  one.
+- **Installed games:** the green cartridge at the end of the shelf. Every game Homebrew
+  Shelf has installed; press A twice to remove one.
 - **Quit:** Hotkey (Select) + Start.
+
+The buttons each screen uses are always shown along the bottom.
 
 | Console | Folder |
 |---|---|
@@ -104,8 +113,41 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   [nesdev-org/homebrew-db](https://github.com/nesdev-org/homebrew-db).
 - **Engine:** [Godot Engine](https://godotengine.org) 4.7.1, MIT licence (see
   `licenses/`).
+- **Fonts:** [Shrikhand](https://fonts.google.com/specimen/Shrikhand) by Jonny Pinhorn,
+  [Righteous](https://fonts.google.com/specimen/Righteous) by Astigmatic and
+  [Nunito](https://fonts.google.com/specimen/Nunito) by Vernon Adams and the Nunito
+  Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.1.1
+
+- **A new look: a 1970s wood-grain games console.**
+  - **Case:** a walnut wood-grain header with the "Homebrew Shelf" logo in cream over
+    sunset stripes (mustard, orange, rust and brown), and a plate naming the screen
+    you're on.
+  - **Shelf:** the consoles are cartridges on a wooden shelf. The one you're on lifts
+    up and glows orange. "Installed games" is the green cartridge at the end.
+  - **TV:** game screenshots show on a little wood-grain TV with knobs. It reads
+    "TUNING IN ..." while a picture loads and "NO PICTURE" when there isn't one.
+  - **Controls:** chunky switch-style buttons light up orange when chosen, the download
+    bar fills with the sunset stripes, and the buttons each screen uses are always shown
+    along the bottom.
+  - **Finish:** faint TV scanlines and darker corners.
+- **Games only:** lists now show games only, leaving out demos, tools and music. **X**
+  switches to everything and back. Homebrew Hub does the filtering, so every page still
+  holds 10 games. The shelf counts games: Game Boy 689, Game Boy Color 249, Game Boy
+  Advance 242 and NES 24.
+- **Fonts:** Shrikhand (logo), Righteous (headings and buttons) and Nunito (text), with
+  their licences in `licenses/` and in the package.
+- **Fixes:** "1 games" now reads "1 game", and long folder paths wrap instead of running
+  off the screen.
+- **Tests:**
+  - `unit_checks.gd`: 24 checks, including the games-only address.
+  - `live_check.gd`: also checks the games-only counts and pages, and now installs a
+    game rather than a tool.
+  - `tour.gd`: moves along the shelf with D-pad left / right and photographs the
+    "Everything" view.
 
 ### 0.1.0 (first version)
 
