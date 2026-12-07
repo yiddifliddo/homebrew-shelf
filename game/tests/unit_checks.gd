@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.4.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.5.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -10,6 +10,10 @@ const Bios = preload("res://scripts/bios.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Intro = preload("res://scripts/intro.gd")
 const Patcher = preload("res://scripts/patcher.gd")
+const Qr = preload("res://scripts/qr.gd")
+const PixelFont = preload("res://scripts/pixel_font.gd")
+const FloppySound = preload("res://scripts/floppy_sound.gd")
+const LoadingScreen = preload("res://scripts/loading_screen.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -224,6 +228,7 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(out.get_base_dir())
 
 	_patch_checks()
+	_v050_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -279,3 +284,126 @@ func _patch_checks() -> void:
 	var sfc := Catalog.ACCEPTED["snes"] as Array
 	check(Patcher.SYSTEMS.all(func(s): return Catalog.ACCEPTED.has(s)) and sfc.has("sfc"), "every console searched has its ROM types")
 
+
+
+## 0.5.0: QR codes, the report form address, the loading screen, the floppy sound,
+## and where installed games' files are.
+func _v050_checks() -> void:
+	# QR codes, against codes made by an independent QR library (tools/make_qr_fixtures.py)
+	var cases: Array = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/qr_expected.json"))
+	var same := 0
+	for c in cases:
+		var q := Qr.encode(str(c.text), int(c.ecl), int(c.mask))
+		var bits := ""
+		for v in q.get("modules", PackedByteArray()):
+			bits += "1" if v else "0"
+		if q.ok and q.version == int(c.version) and q.size == int(c.size) and bits.sha256_text() == str(c.sha256):
+			same += 1
+	check(cases.size() >= 50 and same == cases.size(), "QR codes match the independent library's, module for module (%d of %d, versions 1 to 36)" % [same, cases.size()])
+	var auto := Qr.encode("HOMEBREW SHELF")
+	check(auto.ok and auto.version == 1 and auto.mask >= 0 and auto.mask < 8, "the best mask is picked when none is asked for")
+	check(not Qr.encode("x".repeat(3000), Qr.ECL_H).ok, "text too long for any QR code is refused")
+	check(Qr.alignment_positions(7) == PackedInt32Array([6, 22, 38]) and Qr.alignment_positions(1).is_empty(), "alignment patterns sit where the standard puts them")
+
+	# the report form address
+	var md := {"slug": "gh-example", "title": "Example Game", "platform": "MD", "repo": "someone/example", "source": "github"}
+	var url := Catalog.report_url(md, "GitHub answered with error 404.", "0.5.0")
+	check(url.begins_with(Catalog.REPORT_FORM + "?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&"),
+		"the report address opens the Broken download form with a title")
+	check(url.contains("&game=Example%20Game%20%28gh-example%29&console=Mega%20Drive%2C%20from%20the%20GitHub%20list&error=GitHub%20answered%20with%20error%20404.&version=0.5.0"),
+		"and fills in the game, console, error and version")
+	var long_url := Catalog.report_url({"slug": "x", "title": "T".repeat(200), "platform": "GBC"}, "E".repeat(500), "0.5.0")
+	check(long_url.contains("&title=Broken%20download%3A%20" + "T".repeat(60) + "&") and long_url.contains("&error=" + "E".repeat(140) + "&")
+		and long_url.contains("%2C%20from%20Homebrew%20Hub&"), "a long title and error are cut short, and Homebrew Hub games say so")
+	check(Qr.encode(long_url).ok, "the longest report address still fits in a QR code")
+	var form := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../.github/ISSUE_TEMPLATE/broken-download.yml"))
+	var ids := ["game", "console", "error", "version"]
+	check(form != "" and ids.all(func(i): return form.contains("id: " + i + "\n")) and form.contains('labels: ["broken link"]'),
+		"every box the address fills in is on the form")
+
+	# the pixel font
+	check(PixelFont.clean("Café ✓ ok") == "CAFE ? OK", "the loading screen's letters: capitals, accents folded, unknown signs shown as ?")
+	check(PixelFont.wrap("SEARCHING FOR ASTEROIDS TREASURE HUNT", 24) == PackedStringArray(["SEARCHING FOR ASTEROIDS", "TREASURE HUNT"]), "text wraps between words")
+	check(PixelFont.wrap("ABCDEFGHIJ", 4) == PackedStringArray(["ABCD", "EFGH", "IJ"]), "a word too long for a line is split")
+	check(PixelFont.GLYPHS.values().all(func(g): return g.size() == 7 and g.all(func(r): return r.length() == 5)), "every letter is 5 x 7 dots")
+	var img := PixelFont.render(["\u0001AB", "C"], 4, 2, Color.WHITE)
+	check(img.get_size() == Vector2i(24, 16) and img.get_pixel(0, 0).a == 1.0 and img.get_pixel(1, 0).a == 0.0
+		and img.get_pixel(5, 3).a == 1.0 and img.get_pixel(13, 0).a == 0.0 and img.get_pixel(0, 9).a == 1.0 and img.get_pixel(1, 9).a == 0.0,
+		"a reversed line is a solid bar with the letters cut out; a normal line is just the letters")
+
+	# the loading screen's pace
+	var ls: Control = LoadingScreen.new()
+	ls.size = Vector2(640, 480)
+	root.add_child(ls)
+	ls.start("Example")
+	ls.set_bytes(1000, 1000)                       # a tiny game: downloaded at once
+	var t := 0.0
+	while ls.shown() < 1.0 and t < 10.0:
+		ls._process(1.0 / 60.0)
+		t += 1.0 / 60.0
+	check(t >= LoadingScreen.MIN_TIME - 0.05 and t < LoadingScreen.MIN_TIME + 0.6, "a tiny game still loads for about %.1f seconds (%.2f)" % [LoadingScreen.MIN_TIME, t])
+	ls.start("Example")
+	ls.set_bytes(400, 1000)
+	for i in 300:
+		ls._process(1.0 / 60.0)
+	check(absf(ls.shown() - 0.4) < 0.01, "the screen never runs ahead of the real download")
+	ls.start("Example")
+	ls.set_bytes(400, -1)                          # the site didn't say how big it is
+	for i in 300:
+		ls._process(1.0 / 60.0)
+	check(absf(ls.shown() - 0.9) < 0.01, "with no size known it waits at 90% until the download ends")
+	ls.free()
+
+	# the floppy drive sound
+	var a: Dictionary = FloppySound.make()
+	var b: Dictionary = FloppySound.make()
+	var rate := FloppySound.RATE
+	check(a.start.data == b.start.data and a.stop.data == b.stop.data, "the drive sound is the same every time")
+	check(a.start.loop_mode == AudioStreamWAV.LOOP_FORWARD and a.start.loop_begin == int(FloppySound.START_LEN * rate)
+		and a.start.loop_end == int(FloppySound.START_LEN * rate) + int(FloppySound.LOOP_LEN * rate), "it starts once, then repeats the drive working for as long as the download takes")
+	var peak := 0
+	for w in [a.start, a.stop, a.click]:
+		for i in range(0, w.data.size(), 2):
+			peak = maxi(peak, absi(w.data.decode_s16(i)))
+	check(peak <= int(FloppySound.PEAK * 32767.0) + 1 and peak > 16000, "it is loud enough but never clips")
+	var work: PackedFloat32Array = FloppySound.parts().work
+	var step := 0.0
+	for i in range(1, work.size()):
+		step = maxf(step, absf(work[i] - work[i - 1]))
+	var seam := absf(work[0] - work[work.size() - 1])
+	check(seam < 0.05 and seam < step, "the repeating part joins up without a click (%.4f)" % seam)
+
+	# where installed games' files are
+	var dir := OS.get_user_data_dir().path_join("unit_loc")
+	DirAccess.make_dir_recursive_absolute(dir.path_join("ports/.data/Game/saves"))
+	for pf in [["game.gbc", 2048], ["ports/Game.sh", 100], ["ports/.data/Game/game.x86_64", 5000], ["ports/.data/Game/data.pck", 1000]]:
+		var fa := FileAccess.open(dir.path_join(pf[0]), FileAccess.WRITE)
+		fa.store_buffer(_bytes(pf[1]))
+		fa.close()
+	var rom_rec := {"rom": dir.path_join("game.gbc"), "image": dir.path_join("images/game-image.png"), "source": "homebrew-hub"}
+	var loc := Installer.locations(rom_rec)
+	check(loc.size() == 2 and loc[0].what == "Game file" and loc[0].size == 2048 and loc[1].what == "Screenshot" and loc[1].size == -1,
+		"a game's file and screenshot are listed, with sizes, and a missing one says so")
+	var port_rec := {"rom": dir.path_join("ports/Game.sh"), "port_dir": dir.path_join("ports/.data/Game"),
+		"files": [dir.path_join("ports/Game.sh"), dir.path_join("ports/.data/Game/game.x86_64"), dir.path_join("ports/.data/Game/data.pck")]}
+	var ploc := Installer.locations(port_rec)
+	check(ploc.size() == 2 and ploc[0].size == 100 and ploc[1].what == "Game folder" and ploc[1].size == 6000 and ploc[1].files == 2,
+		"a Port's launcher and game folder are listed, the folder's files counted together")
+	var patch_rec := {"rom": dir.path_join("gone.sfc"), "source": "patch", "base": dir.path_join("game.gbc"), "patch": dir.path_join("x.bps")}
+	var tloc := Installer.locations(patch_rec)
+	check(tloc.size() == 3 and tloc[0].size == -1 and tloc[0].removes and not tloc[1].removes and not tloc[2].removes and tloc[1].size == 2048,
+		"a patched copy lists your own game and the patch as kept")
+	check(Installer.size_text(0) == "0 bytes" and Installer.size_text(1) == "1 byte" and Installer.size_text(2048) == "2 KB"
+		and Installer.size_text(3565158) == "3.4 MB" and Installer.size_text(15728640) == "15 MB" and Installer.size_text(2147483648) == "2.0 GB",
+		"sizes are written for people")
+	check(Settings.share_path("/userdata/roms/gbc") == "\\\\BATOCERA\\share\\roms\\gbc" and Settings.share_path("/home/me/roms") == "",
+		"the network path is given for Batocera's shared folder only")
+	for pf in ["ports/.data/Game/game.x86_64", "ports/.data/Game/data.pck", "ports/Game.sh", "game.gbc"]:
+		DirAccess.remove_absolute(dir.path_join(pf))
+	Installer.remove_empty_dirs(dir)
+
+
+func _bytes(n: int) -> PackedByteArray:
+	var p := PackedByteArray()
+	p.resize(n)
+	return p

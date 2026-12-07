@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.4.0 - installs and removes games.
+## Homebrew Shelf v0.5.0 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/, and tell EmulationStation through its local
@@ -14,6 +14,9 @@ extends Node
 ## leaves anything the game made itself (settings and saves) where it is.
 ## A fan patch makes a patched copy of a game you already own (scripts/patcher.gd),
 ## beside it in its ROM folder under its own name. Removing it removes only that copy.
+## locations() says where an install's files are and how big they are, for the
+## Installed games screen; a game whose file has been deleted or moved since shows
+## there as missing, and removing it just tidies up its record.
 
 const Catalog = preload("res://scripts/catalog.gd")
 const Curated = preload("res://scripts/curated.gd")
@@ -21,6 +24,7 @@ const Settings = preload("res://scripts/settings.gd")
 const Patcher = preload("res://scripts/patcher.gd")
 
 signal progress(text: String, fraction: float)
+signal transfer(done: int, total: int)        ## bytes of the game's download so far
 
 var hub: Node = null                 ## hub_client.gd
 var _installed := {}
@@ -36,6 +40,63 @@ func is_installed(slug: String) -> bool:
 
 func installed() -> Dictionary:
 	return _installed
+
+
+## True if a game is recorded but its main file (game, launcher or patched copy) is gone.
+func is_missing(slug: String) -> bool:
+	return _installed.has(slug) and not FileAccess.file_exists(str(_installed[slug].get("rom", "")))
+
+
+## Where an install's files are, for the Installed games screen:
+## [{what, path, size (bytes; -1 if gone), files (how many are there), removes (bool:
+## removed with the game)}]. A Port's game folder and artwork are counted together.
+static func locations(e: Dictionary) -> Array:
+	var out := []
+	var rom := str(e.get("rom", ""))
+	var port_dir := str(e.get("port_dir", ""))
+	if port_dir != "":
+		out.append(_location("Launcher", rom, [rom]))
+		var inside := []
+		var art := []
+		for p in e.get("files", []):
+			if str(p) != rom:
+				(inside if str(p).begins_with(port_dir + "/") else art).append(str(p))
+		out.append(_location("Game folder", port_dir, inside))
+		if not art.is_empty():
+			out.append(_location("Artwork", str(art[0]).get_base_dir(), art))
+	elif str(e.get("source", "")) == "patch":
+		out.append(_location("Patched copy", rom, [rom]))
+		out.append(_location("Made from your game", str(e.get("base", "")), [str(e.get("base", ""))], false))
+		out.append(_location("Patch", str(e.get("patch", "")), [str(e.get("patch", ""))], false))
+	else:
+		out.append(_location("Game file", rom, [rom]))
+		if str(e.get("image", "")) != "":
+			out.append(_location("Screenshot", str(e.image), [str(e.image)]))
+	return out
+
+
+static func _location(what: String, path: String, files: Array, removes: bool = true) -> Dictionary:
+	var size := 0
+	var found := 0
+	for p in files:
+		var f := FileAccess.open(str(p), FileAccess.READ) if FileAccess.file_exists(str(p)) else null
+		if f:
+			size += f.get_length()
+			found += 1
+	return {"what": what, "path": path, "size": size if found > 0 or files.is_empty() else -1,
+		"files": found, "removes": removes}
+
+
+## A size for people: "512 bytes", "64 KB", "3.4 MB", "1.2 GB".
+static func size_text(bytes: int) -> String:
+	if bytes < 1024:
+		return "%d byte%s" % [bytes, "" if bytes == 1 else "s"]
+	if bytes < 1024 * 1024:
+		return "%d KB" % roundi(bytes / 1024.0)
+	if bytes < 1024 * 1024 * 1024:
+		var mb := bytes / 1048576.0
+		return ("%.1f MB" % mb) if mb < 10.0 else ("%d MB" % roundi(mb))
+	return "%.1f GB" % (bytes / 1073741824.0)
 
 
 ## Games installed from the shelf for a console (patched copies aren't counted here).
@@ -100,6 +161,7 @@ func install(entry: Dictionary) -> Dictionary:
 	progress.emit("Downloading %s ..." % str(entry.get("title", "")), 0.0)
 	var on_bytes := func(done: int, total: int):
 		progress.emit("Downloading %s ..." % str(entry.get("title", "")), float(done) / total if total > 0 else 0.0)
+		transfer.emit(done, total)
 	hub.download_progress.connect(on_bytes)
 	var r: Dictionary
 	if Catalog.is_github(entry):
@@ -108,7 +170,7 @@ func install(entry: Dictionary) -> Dictionary:
 		r = await hub.download(Catalog.file_url_for(entry, file), rom)
 	hub.download_progress.disconnect(on_bytes)
 	if not r.ok:
-		return {"ok": false, "error": r.error}
+		return {"ok": false, "error": r.error, "report": r.get("report", false)}
 	# a screenshot for Batocera's list (optional)
 	var image := ""
 	var shot := Catalog.screenshot_url(entry)
@@ -147,21 +209,22 @@ func _install_port(entry: Dictionary, file: Dictionary) -> Dictionary:
 	progress.emit("Downloading %s ..." % title, 0.0)
 	var on_bytes := func(done: int, total: int):
 		progress.emit("Downloading %s ..." % title, float(done) / total if total > 0 else 0.0)
+		transfer.emit(done, total)
 	hub.download_progress.connect(on_bytes)
 	var tmp := Settings.cache_dir().path_join("download").path_join(str(file.get("url", "port.zip")).get_file())
 	var r: Dictionary = await hub.download(str(file.get("url", "")), tmp, int(file.get("size", 0)))
 	hub.download_progress.disconnect(on_bytes)
 	if not r.ok:
-		return {"ok": false, "error": r.error}
+		return {"ok": false, "error": r.error, "report": r.get("report", false)}
 	if not verify(tmp, str(file.get("sha256", "")), int(file.get("size", 0))):
 		DirAccess.remove_absolute(tmp)
-		return {"ok": false, "error": "The download didn't match the checked copy of this game, so it was not installed."}
+		return {"ok": false, "error": "The download didn't match the checked copy of this game, so it was not installed.", "report": true}
 	progress.emit("Unpacking %s ..." % title, 1.0)
 	await get_tree().process_frame
 	var x := extract_port(tmp, port, folder)
 	DirAccess.remove_absolute(tmp)
 	if not x.ok:
-		return {"ok": false, "error": x.error}
+		return {"ok": false, "error": x.error, "report": true}
 	var art := port_artwork(x.files, port, folder)
 	_installed[slug] = {"system": "ports", "rom": launcher, "image": "", "files": x.files,
 		"port_dir": folder.path_join(".data").path_join(str(port.folder)), "title": title,
@@ -279,21 +342,23 @@ func _fetch_checked(file: Dictionary, rom: String) -> Dictionary:
 		return r
 	if not verify(tmp, str(file.get("sha256", "")), size):
 		DirAccess.remove_absolute(tmp)
-		return {"ok": false, "error": "The download didn't match the checked copy of this game, so it was not installed."}
+		return {"ok": false, "error": "The download didn't match the checked copy of this game, so it was not installed.", "report": true}
 	var err := ""
+	var broken := false            # the zip isn't what the list says (not a problem on this machine)
 	var member := Catalog.rom_name(file)
 	if member != str(file.get("filename", "")):
 		err = extract_member(tmp, member, rom)
 		if err == "" and not verify(rom, str(file.get("member_sha256", "")), int(file.get("member_size", 0))):
 			DirAccess.remove_absolute(rom)
 			err = "The game in the zip file didn't match the checked copy, so it was not installed."
+		broken = err != "" and not err.contains("couldn't be written")
 	else:
 		if FileAccess.file_exists(rom):
 			DirAccess.remove_absolute(rom)
 		if DirAccess.copy_absolute(tmp, rom) != OK:
 			err = "The game file couldn't be written to the ROM folder."
 	DirAccess.remove_absolute(tmp)
-	return {"ok": err == "", "error": err}
+	return {"ok": err == "", "error": err, "report": broken}
 
 
 ## True if the file at path is exactly this size and has this SHA-256 fingerprint.

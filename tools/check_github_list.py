@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.4.0 - checks the GitHub games list.
+"""Homebrew Shelf v0.5.0 - checks the GitHub games list.
 
     python3 tools/check_github_list.py [game/data/github_games.json]
 
@@ -8,7 +8,9 @@ that the size and SHA-256 fingerprint match the list, that a zip holds the named
 game with its own size and fingerprint, and that the screenshot address answers.
 Nothing is kept: each download goes to a temporary folder that is deleted
 afterwards. Exits with 1 if anything fails, so a link that has moved or a file that
-has changed is caught before a release.
+has changed is caught before a release. It also runs once a week on GitHub
+(.github/workflows/check-downloads.yml), which opens a "broken link" issue when
+something fails.
 """
 import hashlib
 import json
@@ -41,7 +43,7 @@ def fetch(url, limit=MAX_BYTES):
 
 def check(entry, tmp):
     f = entry["files"][0]
-    data = fetch(f["url"])
+    data = fetch(f["url"], max(MAX_BYTES, f["size"]))     # a Port can be bigger than a ROM
     problems = []
     if len(data) != f["size"]:
         problems.append("size %d, list says %d" % (len(data), f["size"]))

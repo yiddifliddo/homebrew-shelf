@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.4.0 - end-to-end check against the real Homebrew Hub and GitHub.
+## Homebrew Shelf v0.5.0 - end-to-end check against the real Homebrew Hub and GitHub.
 ## Downloads one small NES game from Homebrew Hub, and one game from the GitHub
 ## list, into a temporary ROM folder, registers each with a stand-in
 ## EmulationStation service, then removes them again.

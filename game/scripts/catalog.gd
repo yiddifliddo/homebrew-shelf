@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.4.0 - catalogue rules, kept free of networking so they can be tested.
+## Homebrew Shelf v0.5.0 - catalogue rules, kept free of networking so they can be tested.
 ##
 ## Turns an entry into what Batocera needs: which file to download, which ROM folder
 ## it goes in, what to call it, and the gamelist entry EmulationStation shows.
@@ -207,6 +207,28 @@ static func source_line(entry: Dictionary) -> String:
 	if is_github(entry):
 		return "Downloaded from the author's GitHub project (github.com/%s) and checked against its SHA-256 fingerprint." % str(entry.get("repo", ""))
 	return "Downloaded from Homebrew Hub, from the %s database." % str(entry.get("basepath", "")).replace("database-", "").to_upper()
+
+
+## The "Report a broken download" form on GitHub, filled in with the game, its
+## console, what went wrong and the app's version, for the QR code shown when a
+## download fails. Nothing is sent: the phone that scans it just opens the form.
+const REPORT_FORM := "https://github.com/yiddifliddo/homebrew-shelf/issues/new"
+
+static func report_url(entry: Dictionary, error: String, version: String) -> String:
+	var title := str(entry.get("title", "")).strip_edges().left(60)
+	var where := "the GitHub list" if is_github(entry) else "Homebrew Hub"
+	var fields := [
+		["template", "broken-download.yml"],
+		["title", "Broken download: " + title],
+		["game", "%s (%s)" % [title, str(entry.get("slug", ""))]],
+		["console", "%s, from %s" % [NAMES.get(str(entry.get("platform", "")), str(entry.get("platform", ""))), where]],
+		["error", error.strip_edges().left(140)],
+		["version", version],
+	]
+	var q := PackedStringArray()
+	for f in fields:
+		q.append("%s=%s" % [f[0], str(f[1]).uri_encode()])
+	return REPORT_FORM + "?" + "&".join(q)
 
 
 ## Who a game belongs to, for the disclaimer: its developer, or "its creator /

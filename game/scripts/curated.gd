@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.4.0 - the hand-checked list of games that live on their
+## Homebrew Shelf v0.5.0 - the hand-checked list of games that live on their
 ## authors' GitHub projects (Super Nintendo, Mega Drive, Master System and Ports).
 ##
 ## The list ships with the app in data/github_games.json. Each game names one file,

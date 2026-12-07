@@ -1,15 +1,16 @@
 extends RefCounted
-## Homebrew Shelf v0.4.0 - where things live.
+## Homebrew Shelf v0.5.0 - where things live.
 ##
 ##   --roms=<dir>   ROM root (default /userdata/roms on Batocera, else a folder in the app's data)
 ##   --es=<url>     EmulationStation's local service (default http://127.0.0.1:1234)
 ##   --bios-check=<program>  BIOS checker to run (default: Batocera's batocera-systems)
 ##   --first-launch  show the start-up screen as on the very first launch (waits for A)
 ##   --patches=<dir> the fan patches folder (default /userdata/patches on Batocera)
+##   --mute          no sound for this run
 ## Network: HTTPS_PROXY is honoured, and HBS_CA_FILE adds trusted certificates
 ## (only needed on machines that inspect TLS; Batocera needs neither).
 
-const VERSION := "0.4.0"
+const VERSION := "0.5.0"
 const USER_AGENT := "HomebrewShelf/" + VERSION
 
 
@@ -73,6 +74,33 @@ static func set_notice_seen() -> void:
 	c.set_value("notice", "accepted", true)
 	DirAccess.make_dir_recursive_absolute(data_dir())
 	c.save(settings_path())
+
+
+## The floppy drive sound while a game downloads: on unless it was turned off (X on
+## the shelf). --mute turns it off for one run.
+static func sound_on() -> bool:
+	if OS.get_cmdline_user_args().has("--mute"):
+		return false
+	var c := ConfigFile.new()
+	if c.load(settings_path()) != OK:
+		return true
+	return bool(c.get_value("sound", "on", true))
+
+
+static func set_sound_on(on: bool) -> void:
+	var c := ConfigFile.new()
+	c.load(settings_path())
+	c.set_value("sound", "on", on)
+	DirAccess.make_dir_recursive_absolute(data_dir())
+	c.save(settings_path())
+
+
+## How a file in /userdata looks from a PC on the same network (Batocera shares
+## /userdata as \\BATOCERA\share). "" for anywhere else.
+static func share_path(path: String) -> String:
+	if not path.begins_with("/userdata/"):
+		return ""
+	return "\\\\BATOCERA\\share\\" + path.trim_prefix("/userdata/").replace("/", "\\")
 
 
 static func settings_path() -> String:

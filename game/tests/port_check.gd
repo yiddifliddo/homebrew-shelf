@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.4.0 - end-to-end check of installing a Port from the GitHub list.
+## Homebrew Shelf v0.5.0 - end-to-end check of installing a Port from the GitHub list.
 ## The Port's package is fetched from --port-url instead of its listed address (for a
 ## repository that isn't public yet, or to test offline), and must still match the
 ## list's size and SHA-256 fingerprint.
@@ -84,6 +84,19 @@ func _run() -> void:
 	var tampered: Dictionary = await inst.install(bad)
 	check(not tampered.ok and DirAccess.get_files_at(ports).size() == before and not FileAccess.file_exists(launcher),
 		"a package with the wrong fingerprint is refused (%s)" % tampered.get("error", ""))
+	check(tampered.get("report", false), "and the QR code for reporting it is offered")
+
+	# a download that isn't there (the site says "not found") can be reported ...
+	var gone := entry.duplicate(true)
+	gone.files[0].url = url + "-not-there"
+	var missing: Dictionary = await inst.install(gone)
+	check(not missing.ok and missing.get("report", false) and not FileAccess.file_exists(launcher),
+		"a download that isn't there can be reported (%s)" % missing.get("error", ""))
+	# ... but being offline is the player's own connection, not a broken link
+	var offline := entry.duplicate(true)
+	offline.files[0].url = "http://127.0.0.1:9/nothing-listens-here.zip"
+	var off: Dictionary = await inst.install(offline)
+	check(not off.ok and not off.get("report", true), "no report is offered when the site can't be reached (%s)" % off.get("error", ""))
 	_done()
 
 

@@ -1,7 +1,10 @@
 extends Node
-## Homebrew Shelf v0.4.0 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.5.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch
+##          [--broken-url=<url>]
+## --broken-url: where the Port's download is fetched from instead, for the broken
+## download screenshots; give an address that answers "not found".
 
 var out_dir := ""
 var main: Node
@@ -22,6 +25,11 @@ func _run() -> void:
 	_press(JOY_BUTTON_A)
 	await _wait(4.0)                            # counts load from Homebrew Hub
 	await _shot("01_shelf")
+	_press(JOY_BUTTON_X)                        # sound off (the hint changes) ...
+	await _wait(0.4)
+	await _shot("01b_shelf_sound_off")
+	_press(JOY_BUTTON_X)                        # ... and on again
+	await _wait(0.3)
 	_press(JOY_BUTTON_DPAD_RIGHT)               # Game Boy Color cartridge
 	await _wait(0.4)
 	_press(JOY_BUTTON_A)
@@ -43,8 +51,10 @@ func _run() -> void:
 	_press(JOY_BUTTON_A)                        # details
 	await _wait(3.5)
 	await _shot("05_details")
-	_press(JOY_BUTTON_A)                        # install
-	await _wait(0.8)
+	_press(JOY_BUTTON_A)                        # install: the loading screen on the TV
+	await _wait(0.25)
+	await _shot("06a_loading_search")
+	await _wait(0.75)
 	await _shot("06_installing")
 	await _wait(6.0)
 	await _shot("07_installed")
@@ -84,15 +94,31 @@ func _run() -> void:
 	_press(JOY_BUTTON_A)                        # Rush of Power's details
 	await _wait(3.0)
 	await _shot("08h_details_port")
+	var broken := _arg("broken-url")
+	if broken != "":
+		main.entry.files[0].url = broken
+	_press(JOY_BUTTON_A)                        # install: the download is broken
+	await _wait(5.0)
+	await _shot("08i_broken_download")          # a QR code for reporting it
 	_press(JOY_BUTTON_B)
 	await _wait(1.0)
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
+	var gone := ""                              # delete the Mega Drive game by hand, as a
+	for slug in main.installer.installed():     # player might, so it shows as missing
+		if str(slug).begins_with("gh-"):
+			gone = slug
+			DirAccess.remove_absolute(str(main.installer.installed()[slug].rom))
 	_press(JOY_BUTTON_DPAD_RIGHT)               # "Installed games"
 	await _wait(0.25)
 	_press(JOY_BUTTON_A)
 	await _wait(1.0)
-	await _shot("09_installed_games")
+	await _shot("09_installed_games")           # where its files are, and how big
+	for i in main._installed_slugs().find(gone):
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.3)
+	await _wait(0.3)
+	await _shot("09b_installed_missing")
 	_press(JOY_BUTTON_A)                        # arm removal
 	await _wait(0.6)
 	await _shot("10_remove_confirm")
@@ -130,6 +156,13 @@ func _run() -> void:
 	await _shot("18_shelf_patch_made")
 	print("TOUR DONE")
 	get_tree().quit()
+
+
+func _arg(name: String) -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name):
+			return a.split("=", true, 1)[1]
+	return ""
 
 
 func _press(button: JoyButton) -> void:

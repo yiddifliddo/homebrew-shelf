@@ -1,6 +1,107 @@
 # Homebrew Shelf - development log
 
-## v0.4.0
+## v0.5.0
+
+**Requested by Yiddifliddi:** a download progress bar, an old-school home computer
+loading screen in the game's picture box, a floppy disk loading sound, tracking where
+each install went with simple removal, and a way for players to report broken links.
+
+**Agreed before building:**
+- the loading screen on the TV, lasting at least 1.5 seconds;
+- the floppy sound, with a preview clip approved first (approved), on at first;
+- Installed games showing locations, sizes and MISSING;
+- broken links: an issue form, a QR code in the app, and a weekly check;
+- the style of an 80s home computer only: no names, logos or start-up text from any
+  real computer.
+
+**Built**
+
+- **`scripts/loading_screen.gd` (new):** a Control laid over the TV picture.
+  - **States:** search (0.45 s of calm two-colour bands), load (random 3-18 px stripes
+    of 16 colours, changing every 45 ms), done (`READY.`), error (`?LOAD ERROR`) and
+    report (the QR code on white).
+  - **Pace:** `shown` moves towards `min(real, pace)`, where `pace` reaches 1 at
+    `MIN_TIME` (1.5 s) and `real` is the download's fraction, or 0.9 when the size is
+    unknown. `finish()` waits for the screen to reach 100%, shows `READY.` for 0.4 s,
+    then returns.
+  - **Text:** about 24 letters a line at a whole-number scale, so it stays sharp on the
+    small TV and the big one. The text image is only remade when the words change.
+  - **Fixed during the preview:** the QR caption was made as a texture inside `_draw`
+    and freed before the frame was drawn, so it showed as a blank box. It is now kept on
+    the screen, like the loading text.
+- **`scripts/pixel_font.gd` (new):** a 5 x 7 dot font drawn for Homebrew Shelf (A-Z,
+  0-9 and 25 signs) in 6 x 8 cells, accents folded (É to E), unknown signs as `?`,
+  word wrap, and reversed lines for the progress bar.
+- **`scripts/floppy_sound.gd` (new):** the drive, made in code from a fixed seed, so
+  it is the same every time (about 0.1 s at start-up, on a thread).
+  - **Start (0.6 s):** a clunk, the motor spinning up, the head stepping back to track 0.
+  - **Working (6 s, repeats):** the motor (low-passed noise, a 100 Hz hum and its
+    harmonics, swelling five times a second as the disk turns) and head moves of 1-2,
+    4-12 or 18-36 tracks. The end joins the start: the noise is cross-faded, and the hum
+    and the turn finish whole cycles.
+  - **Stop (0.55 s):** the motor running down in pitch, and a softer clunk. Also a
+    short click for the sound toggle.
+  - **Volume:** one gain for every part, so the loudest moment is 70% of full scale.
+- **`scripts/qr.gd` (new):** QR codes (ISO/IEC 18004): byte mode, levels L/M/Q/H,
+  versions 1-40, Reed-Solomon over GF(256), block interleaving, format and version
+  bits, and the mask with the lowest penalty (all four rules).
+- **`scripts/hub_client.gd`, `scripts/installer.gd`:** downloads return `report`. It
+  is true when the download itself looks broken: an error code of 400 or more, a
+  download over its size limit, an empty download, a fingerprint mismatch, or a Port
+  package that can't be opened or is unsafe. It is false for no connection, a time-out
+  or a file that can't be written. `transfer(done, total)` reports the bytes for the
+  loading screen.
+- **`scripts/installer.gd`:** `locations(record)` lists each install's files with size
+  (-1 when gone) and whether removing the game removes them; a Port's game folder and
+  artwork are each counted as one. `is_missing(slug)` and `size_text(bytes)`.
+- **`scripts/catalog.gd`:** `report_url()`: the Broken download form, filled in with
+  the title (up to 60 letters), the game and its id, the console and source, the error
+  (up to 140 letters) and the version. A typical report is a version 12 QR code (the
+  one in the preview was read back from the recorded TV picture); the longest allowed
+  is about version 17.
+- **`scripts/settings.gd`:** `sound_on()` / `set_sound_on()` (`[sound] on` in
+  `settings.cfg`, on by default; `--mute` for one run), and `share_path()`.
+- **`scripts/main.gd`:** the loading screen on both TVs, the drive sound while
+  installing, the QR code 1 s after a broken download, X on the shelf for the sound
+  (with a click), and the new Installed games screen (list with console or MISSING
+  tags, a panel with the files, sizes, dates, source and network path, and a message
+  saying how much was freed).
+- **`.github/ISSUE_TEMPLATE/broken-download.yml` (new):** the form, labelled
+  **broken link**, with boxes `game`, `console`, `error` and `version` (filled in from
+  the QR address), and two optional questions.
+- **`.github/workflows/check-downloads.yml` (new):** every Monday at 05:17 UTC (and by
+  hand): runs `tools/check_github_list.py`; on failure it comments on the open
+  "Weekly check: broken downloads" issue, or opens one labelled **broken link**.
+- **`tools/check_github_list.py`:** fixed: every download was capped at 16 MB, so Rush
+  of Power (29.8 MB) could never pass. Each file is now allowed the size on the list.
+- **The "broken link" label** was added to the repository.
+
+**Test files**
+
+- **`tools/make_qr_fixtures.py` (new):** makes `tests/fixtures/qr_expected.json`: 53
+  codes from python-qrcode (an independent library) for five texts (short, accented,
+  a report address, 300 letters and 1,000 letters), across all levels and masks,
+  versions 1 to 36. It also draws a report address and reads it back with OpenCV.
+
+**Checked**
+
+- **QR codes:** the app's codes matched python-qrcode module for module in 320 of 320
+  forced-mask tests while building, and 53 of 53 in `unit_checks.gd`. A code recorded
+  from the TV in the preview video scans back to the full report address.
+- **`unit_checks.gd`:** 137 checks, all passing.
+- **`port_check.gd`:** 17 checks, all passing, including the new report checks (a
+  wrong fingerprint and a "not found" download offer a report; no connection doesn't).
+- **`patch_check.gd`** and **`intro_check.gd`:** passing.
+- **`tools/check_github_list.py`:** 9 of 10 pass. Rush of Power is "not found" until
+  its repository is renamed to `rush-of-power` and made public. Its package passes
+  when served locally.
+- **Tour:** 32 screenshots, now including the sound toggle, the loading screen
+  searching and loading, a broken download's QR code, and Installed games with a
+  missing game removed.
+- **Package:** `HomebrewShelf-v0.5.0-batocera.zip`, with all 15 scripts and no tests
+  or test files. The exported app starts and runs. In the test machine there is no
+  sound card, so Godot uses its silent driver; nothing else is reported.
+
 
 **Requested by Yiddifliddi:** fan patches for games people already own, if Batocera
 allows it and handles it well, with no music patches. Patches come from the user's own

@@ -1,0 +1,59 @@
+# Homebrew Shelf v0.5.0 - report form: a download that doesn't work. The QR code shown
+# after a failed download opens this form with the boxes filled in (game, console,
+# error, version); nothing is sent unless the person submits it.
+name: Broken download
+description: A game won't download or install. The QR code on the TV after a failed download opens this form, filled in.
+title: "Broken download: "
+labels: ["broken link"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Disclaimer:** Homebrew Shelf doesn't host any games. Every game belongs to its creator / developer and downloads straight from where they publish it.
+
+        Thanks for reporting it. If you scanned the code on the TV, the boxes below are already filled in: check them and press **Create**. Homebrew Shelf itself sends nothing; this report only exists if you submit it.
+
+        Games on the GitHub list (Super Nintendo, Mega Drive, Master System and Ports) are fixed here: the link is updated, or the game is taken off, in the next version. Game Boy, Game Boy Color, Game Boy Advance and NES games come from Homebrew Hub; if the problem is there, it is passed on to them.
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: Its name, and its id in brackets if the form was filled in for you.
+    validations:
+      required: true
+  - type: input
+    id: console
+    attributes:
+      label: Console
+      description: Which console, and where the game comes from.
+      placeholder: Mega Drive, from the GitHub list
+    validations:
+      required: true
+  - type: input
+    id: error
+    attributes:
+      label: What Homebrew Shelf said
+      placeholder: GitHub answered with error 404.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Homebrew Shelf version
+      description: Shown at the bottom right of every screen.
+      placeholder: 0.5.0
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Did it fail again when you tried once more?
+      options:
+        - Yes, every time
+        - It worked the second time
+        - I haven't tried again
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else
+      description: Optional. Please don't include personal details.

@@ -7,7 +7,7 @@
 > or the developer's own GitHub project. Homebrew Shelf never provides BIOS files or
 > commercial games.
 
-Version 0.4.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.5.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -18,7 +18,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.4.0:**
+- **Consoles in 0.5.0:**
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -35,6 +35,16 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
   games you already own in Batocera's `patches` folder, and Homebrew Shelf makes a
   separate patched copy. Your original is never changed. See
   [Fan patches](#fan-patches).
+- **A loading screen and a floppy drive:** while a game downloads, the TV shows an
+  80s home computer loading screen with its progress, and a floppy drive whirs and
+  clicks. **X** on the shelf turns the sound off or on.
+- **Where every install went:** Installed games shows each game's files, where they
+  are and how big, and marks a game whose file has gone as **MISSING**, so removing it
+  is one press of A, twice.
+- **Report a broken download:** when a download is broken, the TV shows a QR code.
+  Scan it with your phone to open a report that's already filled in. Every download on
+  the GitHub list is also checked once a week. See
+  [Report a broken download](#report-a-broken-download).
 - **Nothing is hosted by Homebrew Shelf.** Each game downloads from where its source
   publishes it.
 - **Checked downloads.** Every game from the GitHub list must match the exact size and
@@ -48,13 +58,15 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | | |
 |---|---|
 | ![The shelf](docs/screenshots/shelf.png) | ![A console's games](docs/screenshots/list.png) |
-| ![A game's details](docs/screenshots/details.png) | ![Mega Drive games from GitHub](docs/screenshots/github.png) |
-| ![Installed](docs/screenshots/installed.png) | ![The start-up screen](docs/screenshots/startup.png) |
+| ![A game's details](docs/screenshots/details.png) | ![A game loading on the TV](docs/screenshots/loading.png) |
+| ![A broken download, with a QR code to report it](docs/screenshots/report.png) | ![Mega Drive games from GitHub](docs/screenshots/github.png) |
+| ![Installed games: where a game's files are](docs/screenshots/installed.png) | ![Installed games: a game whose file has gone](docs/screenshots/missing.png) |
 | ![Fan patches: a patch ready to make](docs/screenshots/patches-ready.png) | ![Fan patches: a patched copy made](docs/screenshots/patches.png) |
+| ![The start-up screen](docs/screenshots/startup.png) | |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.4.0-batocera.zip` and unzip it. It contains
+1. **Download** `HomebrewShelf-v0.5.0-batocera.zip` and unzip it. It contains
    `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
    network, or `/userdata/roms/ports/` on the machine. This is the layout Batocera's wiki
@@ -71,7 +83,8 @@ Batocera needs an internet connection for browsing and downloading.
   **A**, so the disclaimer is read once.
 - **The shelf:** each console is a cartridge, on two shelves. The **D-pad** picks one
   and **A** opens it. Each cartridge shows how many games it has and how many you have
-  installed.
+  installed. **X** turns the floppy drive sound off or on (the hint at the bottom
+  shows which); it is on at first, and remembered.
 - **A console's games:** 10 to a page. The game you're on shows on the TV, with its
   author, type and licence underneath. The heading shows how many games there are and
   the console's BIOS status.
@@ -84,16 +97,45 @@ Batocera needs an internet connection for browsing and downloading.
   - **B:** back to the shelf.
 - **A game:**
   - **Install:** downloads it into `/userdata/roms/<console>/`, saves a screenshot to
-    `images/`, and adds it to Batocera's game list straight away.
+    `images/`, and adds it to Batocera's game list straight away. While it downloads,
+    the TV shows the loading screen (below).
   - **Uninstall:** removes the game again. For a Port, its own saves and settings are
     kept.
 - **Fan patches:** the plum cartridge at the end of the top shelf. See
   [Fan patches](#fan-patches).
 - **Installed games:** the green cartridge at the end of the bottom shelf. Every game Homebrew
-  Shelf has installed, and every patched copy it has made; press A twice to remove one.
+  Shelf has installed, and every patched copy it has made, with how much space they use
+  in all. Pick one to see:
+  - **its files:** the game file and screenshot, a Port's launcher, game folder and
+    artwork, or a patched copy, each with where it is and how big;
+  - **for a patched copy:** your own game it was made from, and the patch, marked
+    **kept** (removing the copy never touches them);
+  - **where to find it from a PC:** such as `\\BATOCERA\share\roms\gbc`;
+  - **MISSING:** a red tag when the game's file isn't there any more (deleted or moved
+    outside Homebrew Shelf). The list says how many are missing.
+
+  Press **A** twice to remove one. A missing game is just tidied off the list, and
+  whatever was left of it (such as its screenshot) is removed.
 - **Quit:** Hotkey (Select) + Start.
 
 The buttons each screen uses are always shown along the bottom.
+
+### The loading screen
+
+While a game downloads, the little TV turns into an 80s home computer loading a game:
+stripes flicker round the border, and a blue screen in blocky letters says
+`LOAD "<game>"`, `SEARCHING FOR`, `FOUND`, and `LOADING` with a percentage and a bar,
+then `READY.` A floppy drive plays along: the motor whirring, the head clicking across
+the disk, and a clunk as it stops.
+
+- **It follows the real download.** It never shows more than has really arrived, and
+  waits at 90% when the site doesn't say how big the file is.
+- **At least 1.5 seconds,** so even a tiny game gets its moment. A big game takes as
+  long as it takes.
+- **The sound and the letters were made for Homebrew Shelf:** the sound is made in code
+  when the app starts (no recording is used), and the letters are its own 5 x 7 dot
+  font.
+- **No sound:** press **X** on the shelf.
 
 | Console | Folder |
 |---|---|
@@ -221,6 +263,31 @@ The list is `game/data/github_games.json`. To add a game, give it the same field
 others, then run `python3 tools/check_github_list.py`: it downloads every file and
 checks it against the list.
 
+## Report a broken download
+
+When a download is broken, the TV shows `?LOAD ERROR`, then a **QR code**, and the
+message under the game says what went wrong.
+
+- **When it is shown:** the site answered with an error (such as 404, not found), the
+  download was empty or bigger than it should be, a GitHub-list game didn't match its
+  fingerprint, or a Port's package was damaged. It isn't shown when the problem is at
+  your end, such as no internet connection or a full disk.
+- **Scan it with your phone:** it opens the **Broken download** form on
+  [this project's Issues page](https://github.com/yiddifliddo/homebrew-shelf/issues/new/choose),
+  already filled in with the game, its console, the error and your Homebrew Shelf
+  version. Check it and submit it (you need a GitHub account). It is labelled
+  **broken link**.
+- **Homebrew Shelf sends nothing.** The QR code is only a picture on the screen. A
+  report exists only if you submit the form yourself.
+- **No phone?** Go to `github.com/yiddifliddo/homebrew-shelf/issues` and choose
+  **Broken download**.
+- **What happens next:** a game on the GitHub list gets a new link, or comes off the
+  list, in the next version. A Homebrew Hub game's problem is passed on to Homebrew Hub.
+- **Checked every week:** every download on the GitHub list is downloaded and checked
+  against its size and fingerprint once a week, on GitHub
+  (`.github/workflows/check-downloads.yml`). If one fails, an issue labelled
+  **broken link** is opened (or the open one is updated), often before anyone hits it.
+
 ## Request a game, or remove yours
 
 Requests go through the forms on
@@ -258,6 +325,10 @@ Requests go through the forms on
   `/userdata/bios`. Nothing about it is sent anywhere.
 - **Fan patches:** only reads the patches folder and your ROM folders on the machine,
   and writes the patched copy. Nothing is downloaded or sent.
+- **Broken download reports:** the QR code is only shown on the screen; nothing is
+  sent. If you scan it, your phone opens the form on GitHub, and nothing is reported
+  unless you submit it.
+- **Sound:** made by the app itself; nothing is downloaded for it.
 - **Nothing else:** no accounts, no tracking, no analytics.
 
 ## Troubleshooting
@@ -267,6 +338,14 @@ Requests go through the forms on
   since the list was made, so it was not installed. A newer Homebrew Shelf will have an
   updated list.
 - **A game doesn't appear in Batocera:** run **Game Settings > Update Gamelists**.
+- **A game says MISSING in Installed games:** its file was deleted or moved outside
+  Homebrew Shelf. Press A twice to tidy it off the list, then install it again if you
+  want it back.
+- **No floppy drive sound:** press **X** on the shelf (the hint shows `Sound: on`), and
+  check Batocera's volume.
+- **The QR code won't scan:** move your phone closer to the TV so the code fills most
+  of the camera, or go to `github.com/yiddifliddo/homebrew-shelf/issues` and choose
+  **Broken download**.
 - **"… is already in your Ports folder":** a Port with that name was installed some
   other way. Homebrew Shelf leaves it alone; remove it yourself first if you want
   Homebrew Shelf to manage it.
@@ -279,7 +358,7 @@ Requests go through the forms on
   there, so it was left alone. Rename or remove it first.
 - **The app doesn't start:** Batocera writes the reason to
   `/userdata/system/logs/es_launch_stderr.log`.
-- **Its own files:** settings, the cache and the list of installed games are in
+- **Its own files:** settings (including the sound), the cache and the list of installed games are in
   `/userdata/roms/ports/.data/HomebrewShelf/userdata/`.
 
 ## For developers
@@ -292,15 +371,18 @@ godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/r
 godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
 godot --headless --path game --script res://tests/intro_check.gd -- --roms=/tmp/roms --es=http://127.0.0.1:9  # the start-up screen
 godot --headless --path game --script res://tests/patch_check.gd -- --roms=/tmp/roms --patches=/tmp/patches --es=<mock url>  # fan patches, end to end
-godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch  # screenshot tour
+godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch --broken-url=<url>  # screenshot tour
 python3 tools/make_patch_fixtures.py [path/to/bps-diff]                                             # remake the fan patch test files
+python3 tools/make_qr_fixtures.py                                                                   # remake the QR code test file
 ```
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
 `--bios-check=<script>` runs another script in place of `batocera-systems`.
 `--port-url=` fetches a Port's package from another address, which must still match
 the list's fingerprint. `--first-launch` shows the start-up screen as on the very first
-launch. `--patches=` uses another fan patches folder.
+launch. `--patches=` uses another fan patches folder. `--mute` turns the sound off
+for that run. `--broken-url=` (tour only) fetches the Port from an address that answers
+"not found", to show the broken download screen.
 
 The fan patch test files in `game/tests/fixtures/patches/` are made-up "Example" bytes,
 not real games. For the tour, copy its `roms/` into the ROM folder and its `patches/`
@@ -308,6 +390,12 @@ into the patches folder. `make_patch_fixtures.py` uses
 [python-bps](https://pypi.org/project/python-bps/) (`pip install python-bps`) to make one
 test patch and to check two of them, so the app's BPS code is tested against an
 independent tool. It is only used to make the test files; nothing from it is shipped.
+`make_qr_fixtures.py` does the same for QR codes: it uses
+[qrcode](https://pypi.org/project/qrcode/) (`pip install qrcode opencv-python-headless
+numpy`) to make 53 codes, versions 1 to 36, which the app's own QR code maker must match
+module for module, and reads a report address back with OpenCV's QR reader.
+The weekly download check (`.github/workflows/check-downloads.yml`) can also be run by
+hand from the **Actions** tab.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
 each version is in [docs/DEVLOG.md](docs/DEVLOG.md). The messages asking Homebrew Hub and
 authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
@@ -325,6 +413,9 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 - **Fan patches:** belong to their authors. The BPS and UPS patch formats were
   designed by Near (byuu). Homebrew Shelf's own code applies them; no patching program
   is run.
+- **Loading screen, floppy drive sound, dot font and QR code maker:** made for Homebrew
+  Shelf, in its own code (MIT licence). QR Code is a registered trademark of DENSO WAVE
+  INCORPORATED.
 - **Engine:** [Godot Engine](https://godotengine.org) 4.7.1, MIT licence (see
   `licenses/`).
 - **Fonts:** [Shrikhand](https://fonts.google.com/specimen/Shrikhand) by Jonny Pinhorn,
@@ -333,6 +424,60 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.5.0
+
+- **A loading screen on the TV** while a game downloads, in the style of an 80s home
+  computer: flickering border stripes, and a blue screen with `LOAD "<game>"`,
+  `SEARCHING FOR`, `FOUND`, `LOADING` with a percentage and a bar, then `READY.`
+  (`scripts/loading_screen.gd`, with its own dot font, `scripts/pixel_font.gd`).
+  - It follows the real download, never shows more than has arrived, and waits at 90%
+    when the size isn't known.
+  - It lasts at least 1.5 seconds, so small games show it too.
+  - A failed download shows `?LOAD ERROR`.
+- **A floppy drive sound** while it loads: the drive starting, the motor whirring and
+  the head clicking for as long as the download takes, then a clunk as it stops. It is
+  made in code when the app starts (`scripts/floppy_sound.gd`; no recording is used).
+  It is on at first; **X** on the shelf turns it off or on, the hint shows which, and
+  the choice is remembered. `--mute` turns it off for one run.
+- **Installed games shows where everything went:**
+  - **Each game's files:** the game file and screenshot, a Port's launcher, game folder
+    (its files counted together) and artwork, or a patched copy with your own game and
+    the patch marked **kept**. Each has its full path and size.
+  - **How much space** all the installs use, and the path from a PC on your network.
+  - **MISSING:** a red tag on a game whose file has been deleted or moved since. Removing
+    it tidies it off the list and removes whatever was left of it.
+  - **After removing,** it says how much space was freed, and stays where you were in
+    the list.
+- **Report a broken download:**
+  - **A QR code on the TV** when a download is broken: an error from the site (such as
+    404), an empty or oversized download, a fingerprint that doesn't match, or a
+    damaged Port package. Not for problems at your end, such as no internet.
+  - **It opens the new Broken download form** (`.github/ISSUE_TEMPLATE/broken-download.yml`)
+    on your phone, filled in with the game, its console, the error and the version.
+    The QR code is only a picture: Homebrew Shelf sends nothing.
+  - **The QR code maker is Homebrew Shelf's own** (`scripts/qr.gd`): byte mode, all
+    four error correction levels, versions 1 to 40, and the best of the eight masks.
+  - **A weekly check** (`.github/workflows/check-downloads.yml`) downloads everything
+    on the GitHub list every Monday and opens (or updates) a **broken link** issue if
+    anything fails. It can also be run by hand from the Actions tab.
+- **Fixed:** `tools/check_github_list.py` refused any download over 16 MB, so it could
+  never pass Rush of Power (29.8 MB). It now allows each file the size on the list.
+- **Changed:** the network path on the empty Fan patches screen now comes from a shared
+  helper (`Settings.share_path`), also used by Installed games.
+- **Tests:**
+  - `unit_checks.gd`: 137 checks (26 new). QR codes match 53 codes made by an
+    independent library module for module (versions 1 to 36, all levels and masks); the
+    report address and its form's boxes; the dot font's wrapping and reversed bar; the
+    loading screen's pace (a tiny game takes 1.5 s, it never runs ahead of the download,
+    and waits at 90% with no size); the drive sound (the same every time, loop points,
+    never clipping, the loop joining without a click); install locations and sizes; and
+    the network path.
+  - `port_check.gd`: a fingerprint mismatch and a "not found" download offer the report;
+    being offline doesn't.
+  - `tour.gd`: the sound hint, the loading screen, a broken download's QR code, and
+    Installed games with a missing game.
+  - `tools/make_qr_fixtures.py` (new) makes the QR test file.
 
 ### 0.4.0
 

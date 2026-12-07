@@ -1,10 +1,15 @@
 extends Control
-## Homebrew Shelf v0.4.0 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.5.0 - the app, dressed as a 1970s wood-grain games console:
 ## two shelves of console cartridges, a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
-## Install / Uninstall, your fan patches, and the games you have installed.
+## Install / Uninstall, your fan patches, and the games you have installed with
+## where their files are.
 ## Controller-first: D-pad to move, A to choose, B to go back.
 ## It opens with a short start-up screen (scripts/intro.gd) that carries the disclaimer.
+## While a game downloads, the TV shows an 80s-style loading screen
+## (scripts/loading_screen.gd) and a floppy drive whirs (scripts/floppy_sound.gd; X on
+## the shelf turns the sound off or on). A broken download shows a QR code
+## (scripts/qr.gd) that opens a filled-in report form on the phone that scans it.
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Catalog = preload("res://scripts/catalog.gd")
@@ -14,6 +19,9 @@ const Installer = preload("res://scripts/installer.gd")
 const Bios = preload("res://scripts/bios.gd")
 const Intro = preload("res://scripts/intro.gd")
 const Patcher = preload("res://scripts/patcher.gd")
+const LoadingScreen = preload("res://scripts/loading_screen.gd")
+const FloppySound = preload("res://scripts/floppy_sound.gd")
+const Qr = preload("res://scripts/qr.gd")
 
 const GOOD := UiTheme.AVOCADO
 const BAD := Color("ef6a4a")
@@ -67,6 +75,9 @@ var _busy := false
 # installed
 var _inst_box: VBoxContainer
 var _inst_status: Label
+var _inst_info: VBoxContainer
+var _inst_msg: Label
+var _inst_focus := 0
 var _armed := ""
 # BIOS status, from Batocera's own check (run once, in the background)
 var _bios_report := {}
@@ -84,6 +95,13 @@ var _pat_armed := ""
 var _pat_busy := false
 var _pat_thread: Thread
 
+var _sound_on := true
+var _floppy := {}               # the drive sounds, made at start-up (floppy_sound.gd)
+var _floppy_thread: Thread
+var _sfx_drive: AudioStreamPlayer
+var _sfx_once: AudioStreamPlayer
+var _last_report := ""          # the report address shown after a failed download
+
 
 func _ready() -> void:
 	theme = UiTheme.build()
@@ -98,6 +116,16 @@ func _ready() -> void:
 	installer.hub = hub
 	add_child(installer)
 	installer.progress.connect(_on_progress)
+	installer.transfer.connect(_on_transfer)
+	_sound_on = Settings.sound_on()
+	_sfx_drive = AudioStreamPlayer.new()
+	_sfx_drive.volume_db = -3.0
+	add_child(_sfx_drive)
+	_sfx_once = AudioStreamPlayer.new()
+	_sfx_once.volume_db = -3.0
+	add_child(_sfx_once)
+	_floppy_thread = Thread.new()
+	_floppy_thread.start(func(): _floppy_made.call_deferred(FloppySound.make()))
 	_build_home()
 	_build_list()
 	_build_detail()
@@ -265,12 +293,14 @@ func _make_tv(min_size: Vector2) -> Dictionary:
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	screen.add_child(msg)
+	var loading: Control = LoadingScreen.new()      # shown over the picture while a game downloads
+	screen.add_child(loading)
 	var deco := Control.new()
 	deco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	deco.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	deco.draw.connect(_draw_tv_knobs.bind(deco))
 	root.add_child(deco)
-	return {"root": root, "tex": tex, "msg": msg}
+	return {"root": root, "tex": tex, "msg": msg, "load": loading}
 
 
 func _draw_tv_knobs(c: Control) -> void:
@@ -450,7 +480,7 @@ func _refresh_home() -> void:
 
 func show_home() -> void:
 	_show("home")
-	_case("THE SHELF", [["D-pad", "Choose"], ["A", "Open"], ["Select + Start", "Quit"]])
+	_case("THE SHELF", [["D-pad", "Choose"], ["A", "Open"], ["X", "Sound: on" if _sound_on else "Sound: off"], ["Select + Start", "Quit"]])
 	_refresh_home()
 	(_carts.get(_home_key, _carts["GB"]).button as Button).grab_focus.call_deferred()
 
@@ -481,6 +511,8 @@ func _bios_done(report: String) -> void:
 func _exit_tree() -> void:
 	if _bios_thread != null and _bios_thread.is_started():
 		_bios_thread.wait_to_finish()
+	if _floppy_thread != null and _floppy_thread.is_started():
+		_floppy_thread.wait_to_finish()
 	if _pat_thread != null and _pat_thread.is_started():
 		_pat_thread.wait_to_finish()
 
@@ -686,6 +718,8 @@ func _build_detail() -> void:
 func open_detail(e: Dictionary) -> void:
 	entry = e
 	_show("detail")
+	_det_tv.load.stop()
+	_last_report = ""
 	_case(Catalog.NAMES.get(str(e.get("platform", "")), "GAME").to_upper(), [["D-pad", "Choose"], ["A", "OK"], ["B", "Back"]])
 	_det_bar.visible = false
 	_det_status.text = ""
@@ -763,18 +797,76 @@ func _install_or_remove() -> void:
 	else:
 		_det_bar.visible = true
 		_det_bar.value = 0.0
+		var screen: Control = _det_tv.load
+		screen.start(str(entry.get("title", "")))
+		_drive_start()
 		r = await installer.install(entry)
 		if r.ok:
+			await screen.finish()                  # the loading screen catches up, says READY
+			_drive_stop()
+			screen.stop()
 			_det_status.text = ("Installed! Find it under %s in Batocera." if r.registered
 				else "Installed. Batocera will list it after Game Settings > Update Gamelists.") % Catalog.NAMES.get(str(entry.get("platform", "")), "its console")
 		else:
+			screen.fail()
+			_drive_stop()
 			_det_status.text = r.error
+			if r.get("report", false):
+				await get_tree().create_timer(1.0).timeout
+				_show_report(str(r.error))
 	_det_status.add_theme_color_override("font_color", GOOD if r.ok else BAD)
 	_det_bar.visible = false
 	_busy = false
 	_det_back.disabled = false
 	_refresh_detail()
 	_det_install.grab_focus.call_deferred()
+
+
+## The download looks broken: a QR code on the TV opens the report form on a phone,
+## already filled in. Nothing is sent by Homebrew Shelf.
+func _show_report(error: String) -> void:
+	if _screen != "detail":
+		return
+	_last_report = Catalog.report_url(entry, error, Settings.VERSION)
+	var code := Qr.encode(_last_report, Qr.ECL_M)
+	if not code.ok:
+		return
+	_det_tv.load.show_report(code, "BROKEN DOWNLOAD?\nSCAN TO REPORT IT")
+	_det_status.text = "%s\nThis download looks broken. Scan the code on the TV with your phone to report it, or go to github.com/yiddifliddo/homebrew-shelf/issues." % error
+
+
+func _on_transfer(done: int, total: int) -> void:
+	if _screen == "detail":
+		_det_tv.load.set_bytes(done, total)
+
+
+# --- sound: a floppy drive while a game downloads ----------------------------------------
+func _floppy_made(sounds: Dictionary) -> void:
+	_floppy_thread.wait_to_finish()
+	_floppy = sounds
+
+
+func _drive_start() -> void:
+	if _sound_on and _floppy.has("start"):
+		_sfx_drive.stream = _floppy.start
+		_sfx_drive.play()
+
+
+func _drive_stop() -> void:
+	if _sfx_drive.playing:
+		_sfx_drive.stop()
+		if _floppy.has("stop"):
+			_sfx_once.stream = _floppy.stop
+			_sfx_once.play()
+
+
+func _toggle_sound() -> void:
+	_sound_on = not _sound_on
+	Settings.set_sound_on(_sound_on)
+	if _sound_on and _floppy.has("click"):
+		_sfx_once.stream = _floppy.click
+		_sfx_once.play()
+	show_home()
 
 
 func _on_progress(text: String, fraction: float) -> void:
@@ -872,8 +964,8 @@ func _fill_patches() -> void:
 		_pat_info.add_child(_wrap("Put BPS or UPS patch files (fan translations, fixes, improvements) for games you already own in the patches folder:", 28, UiTheme.CREAM))
 		var dir := Settings.patches_dir()
 		var where := dir
-		if dir.begins_with("/userdata/"):                # Batocera shares /userdata as \\BATOCERA\share
-			where = "%s over the network, or %s on the machine." % ["\\\\BATOCERA\\share\\" + dir.trim_prefix("/userdata/").replace("/", "\\"), dir]
+		if Settings.share_path(dir) != "":
+			where = "%s over the network, or %s on the machine." % [Settings.share_path(dir), dir]
 		_pat_info.add_child(_wrap(where, 26, UiTheme.MUSTARD))
 		_pat_info.add_child(_wrap("Your game must be in its usual ROM folder, as a file or in a zip. Homebrew Shelf makes a separate patched copy with its own saves, and never changes your original. Then press Y to look again.", 24, UiTheme.TAN))
 		_pat_info.add_child(_wrap("IPS patches can't be checked, so they aren't used. MSU-1 music patches aren't supported. Homebrew Shelf doesn't host or download games or patches.", 22, UiTheme.DIM))
@@ -986,18 +1078,36 @@ func _patch_pressed(i: int, b: Button) -> void:
 # --- installed games -------------------------------------------------------------------
 func _build_installed() -> void:
 	var v := _screen_root("installed")
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 16)
+	v.add_child(top)
+	top.add_child(UiTheme.heading("Installed games", 56, UiTheme.CREAM))
 	_inst_status = UiTheme.label("", 26, UiTheme.TAN)
-	var t := UiTheme.heading("Installed games", 56, UiTheme.CREAM)
-	v.add_child(t)
-	v.add_child(_inst_status)
+	_inst_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inst_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_inst_status)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 40)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
 	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(920, 0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	v.add_child(scroll)
+	row.add_child(scroll)
 	_inst_box = VBoxContainer.new()
 	_inst_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inst_box.add_theme_constant_override("separation", 8)
 	scroll.add_child(_inst_box)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 12)
+	row.add_child(right)
+	_inst_info = VBoxContainer.new()
+	_inst_info.add_theme_constant_override("separation", 8)
+	_inst_info.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(_inst_info)
+	_inst_msg = _wrap("", 24, UiTheme.TAN)
+	right.add_child(_inst_msg)
 
 
 func show_installed() -> void:
@@ -1005,26 +1115,117 @@ func show_installed() -> void:
 	_show("installed")
 	_case("INSTALLED GAMES", [["D-pad", "Choose"], ["A", "Remove (press twice)"], ["B", "Back"]])
 	_armed = ""
+	_inst_focus = 0
+	_inst_msg.text = ""
 	_fill_installed()
+
+
+func _installed_slugs() -> Array:
+	var all: Dictionary = installer.installed()
+	var slugs := all.keys()
+	slugs.sort_custom(func(a, b): return str(all[a].title).nocasecmp_to(str(all[b].title)) < 0)
+	return slugs
 
 
 func _fill_installed() -> void:
 	_clear(_inst_box)
+	_clear(_inst_info)
 	var all: Dictionary = installer.installed()
-	_inst_status.text = "%d game%s installed by Homebrew Shelf" % [all.size(), "" if all.size() == 1 else "s"] if not all.is_empty() else "Nothing installed yet. Pick a cartridge on the shelf."
-	var slugs := all.keys()
-	slugs.sort_custom(func(a, b): return str(all[a].title).nocasecmp_to(str(all[b].title)) < 0)
-	for slug in slugs:
+	if all.is_empty():
+		_inst_status.text = ""
+		_inst_info.add_child(_wrap("Nothing installed yet. Pick a cartridge on the shelf.", 30, UiTheme.CREAM))
+		_inst_info.add_child(_wrap("Every game Homebrew Shelf installs is listed here, with where its files went and how much space they use, so it can be removed cleanly.", 24, UiTheme.TAN))
+		return
+	var total := 0
+	var missing := 0
+	for slug in all:
+		if installer.is_missing(slug):
+			missing += 1
+		for l in Installer.locations(all[slug]):
+			if l.removes and l.size > 0:
+				total += l.size
+	_inst_status.text = "%d game%s  ·  %s in all%s" % [all.size(), "" if all.size() == 1 else "s",
+		Installer.size_text(total), ("  ·  %d missing" % missing) if missing > 0 else ""]
+	var slugs := _installed_slugs()
+	for i in slugs.size():
+		var slug: String = slugs[i]
 		var e: Dictionary = all[slug]
 		var b := Button.new()
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 62)
-		b.add_theme_font_size_override("font_size", 28)
-		b.text = "%s   ·   %s   ·   %s" % [e.title, Catalog.system_name(str(e.system)), e.get("developer", "")]
+		b.custom_minimum_size = Vector2(0, 60)
+		b.add_theme_font_size_override("font_size", 26)
+		b.clip_text = true
+		b.text = str(e.title)
+		var badge: PanelContainer
+		if installer.is_missing(slug):
+			badge = UiTheme.chip("MISSING", BAD, UiTheme.ESPRESSO, 18, 10, 2)
+		else:
+			badge = UiTheme.chip(Catalog.system_name(str(e.system)).to_upper(), UiTheme.TAN, UiTheme.ESPRESSO, 18, 10, 2)
+		badge.anchor_left = 1.0
+		badge.anchor_right = 1.0
+		badge.anchor_top = 0.5
+		badge.anchor_bottom = 0.5
+		badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		badge.grow_vertical = Control.GROW_DIRECTION_BOTH
+		badge.offset_right = -16
+		b.add_child(badge)
+		b.focus_entered.connect(_installed_preview.bind(slug, i))
 		b.pressed.connect(_remove_installed.bind(slug, b))
 		_inst_box.add_child(b)
-	if _inst_box.get_child_count() > 0:
-		(_inst_box.get_child(0) as Button).grab_focus.call_deferred()
+	_inst_focus = clampi(_inst_focus, 0, _inst_box.get_child_count() - 1)    # stays put after a removal
+	(_inst_box.get_child(_inst_focus) as Button).grab_focus.call_deferred()
+
+
+## The focused game: where each of its files is, and how big.
+func _installed_preview(slug: String, i: int) -> void:
+	if i != _inst_focus:
+		_armed = ""
+		_inst_msg.text = ""
+		if _inst_box.get_child_count() > _inst_focus:      # put back the other button's name
+			var other := _inst_box.get_child(_inst_focus) as Button
+			var slugs := _installed_slugs()
+			if _inst_focus < slugs.size():
+				other.text = str(installer.installed()[slugs[_inst_focus]].title)
+	_inst_focus = i
+	_clear(_inst_info)
+	var e: Dictionary = installer.installed()[slug]
+	var t := _wrap(str(e.title), 40, UiTheme.CREAM)
+	t.add_theme_font_override("font", UiTheme.DISPLAY_FONT)
+	_inst_info.add_child(t)
+	var source := {"homebrew-hub": "from Homebrew Hub", "github": "from the GitHub list", "patch": "fan patch you made"}
+	var when := _date_text(e.get("installed", ""))
+	_inst_info.add_child(UiTheme.label("%s  ·  %s%s" % [Catalog.system_name(str(e.system)),
+		source.get(str(e.get("source", "")), "installed"), ("  ·  " + when) if when != "" else ""], 24, UiTheme.TAN))
+	var missing: bool = installer.is_missing(slug)
+	if missing:
+		_inst_info.add_child(_wrap("MISSING: the game's file isn't there any more. It may have been deleted or moved outside Homebrew Shelf. Press A twice to tidy it off this list.", 26, BAD))
+	for l in Installer.locations(e):
+		if str(l.path) == "":
+			continue
+		var head := "%s:  %s" % [l.what, Installer.size_text(l.size) if l.size >= 0 else "gone"]
+		if l.files > 1:
+			head += "  (%d files)" % l.files
+		if not l.removes:
+			head += "  ·  kept"
+		_inst_info.add_child(UiTheme.label(head, 26, UiTheme.MUSTARD if l.size >= 0 else BAD))
+		_inst_info.add_child(_wrap(str(l.path), 24, UiTheme.CREAM if l.size >= 0 else UiTheme.DIM))
+	var share := Settings.share_path(str(e.get("rom", "")).get_base_dir())
+	if share != "" and not missing:
+		_inst_info.add_child(_wrap("From a PC on your network: " + share, 24, UiTheme.TAN))
+	var note := "Removing it deletes the files above"
+	if str(e.get("port_dir", "")) != "":
+		note += ", and keeps any saves or settings the game made in its folder."
+	elif str(e.get("source", "")) == "patch":
+		note = "Removing it deletes only the patched copy. Your own game and the patch are kept."
+	else:
+		note += " and takes it off Batocera's list."
+	_inst_info.add_child(_wrap(note, 22, UiTheme.TAN))
+
+
+static func _date_text(v) -> String:
+	if v is float or v is int:
+		return Time.get_datetime_string_from_unix_time(int(v)).split("T")[0] if int(v) > 0 else ""
+	return str(v).split("T")[0]
 
 
 func _remove_installed(slug: String, b: Button) -> void:
@@ -1033,9 +1234,23 @@ func _remove_installed(slug: String, b: Button) -> void:
 		b.text = "Press A again to remove %s" % installer.installed()[slug].title
 		return
 	_armed = ""
+	var e: Dictionary = installer.installed()[slug]
+	var was_missing: bool = installer.is_missing(slug)
+	var freed := 0
+	for l in Installer.locations(e):
+		if l.removes and l.size > 0:
+			freed += l.size
 	var r: Dictionary = await installer.uninstall(slug)
 	_fill_installed()
-	_inst_status.text = "Removed." if r.ok else r.error
+	if not r.ok:
+		_inst_msg.text = r.error
+		_inst_msg.add_theme_color_override("font_color", BAD)
+		return
+	_inst_msg.add_theme_color_override("font_color", GOOD)
+	if was_missing:
+		_inst_msg.text = "%s is off the list. Its game file was already gone." % e.title
+	else:
+		_inst_msg.text = "Removed %s (%s freed)." % [e.title, Installer.size_text(freed)]
 
 
 # --- navigation ---------------------------------------------------------------------------
@@ -1059,6 +1274,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _screen != "home":
 			get_viewport().set_input_as_handled()
 			_back()
+		return
+	if _screen == "home" and event.is_action_pressed("filter"):
+		get_viewport().set_input_as_handled()
+		_toggle_sound()
 		return
 	if _screen == "patches" and event.is_action_pressed("sort"):
 		get_viewport().set_input_as_handled()

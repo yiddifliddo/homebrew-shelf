@@ -1,0 +1,426 @@
+[
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 0,
+  "mask": 0,
+  "version": 1,
+  "size": 21,
+  "sha256": "6d710678478ded9dba963dc14fb1e9fab013c57d1226194cccd2ee00db714de1"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 0,
+  "mask": 3,
+  "version": 1,
+  "size": 21,
+  "sha256": "b21e4f95d603792443ac4ca58f672f9927f70bcfda0da1f169606bdad9d43263"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 0,
+  "mask": 6,
+  "version": 1,
+  "size": 21,
+  "sha256": "6d4b393c16cda37f9c2792925eaeec9d2bcd582a880cad7a1af1e2f4609c9df3"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 1,
+  "mask": 2,
+  "version": 1,
+  "size": 21,
+  "sha256": "dde9809ace9f8ec7d356dde601fbd2eff1692404708e1a0ab3eb42964f2f4d4a"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 1,
+  "mask": 5,
+  "version": 1,
+  "size": 21,
+  "sha256": "0c5c2c8487ab19c5f79acbbeb655bc1885d8c326ba2a2a2a12acae45c7625796"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 2,
+  "mask": 1,
+  "version": 2,
+  "size": 25,
+  "sha256": "ac23b18ab4b7e6dd717addccebe16be6993a185b779c1fed8aed5fb8ac40a6cf"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 2,
+  "mask": 4,
+  "version": 2,
+  "size": 25,
+  "sha256": "40359051ad03489e0705ca0f883a7e2f22181fae2ef5737aae996b918d51d50c"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 2,
+  "mask": 7,
+  "version": 2,
+  "size": 25,
+  "sha256": "65d88aa724fa361bfcd5eadc9cf94ed02da4b125fb9cc3595a99e16cb663e433"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 3,
+  "mask": 0,
+  "version": 2,
+  "size": 25,
+  "sha256": "cb6cb8e009ab797542fd6852708d2e7d91748601c282db98b107d2206757f86b"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 3,
+  "mask": 3,
+  "version": 2,
+  "size": 25,
+  "sha256": "8127166bbd0b1a16c115011b678e96916d72e45fa169d52e70bcecbca0e50baf"
+ },
+ {
+  "text": "HOMEBREW SHELF",
+  "ecl": 3,
+  "mask": 6,
+  "version": 2,
+  "size": 25,
+  "sha256": "41b44c2db6e2d2d4dd8320c01d7874e904d52adcb866dce2e09a16df524add74"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 0,
+  "mask": 2,
+  "version": 1,
+  "size": 21,
+  "sha256": "5a6975099ab1846e8615137364d2106aa5a2271dbd34e49cd6581ac3821b65b4"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 0,
+  "mask": 5,
+  "version": 1,
+  "size": 21,
+  "sha256": "d6584833236046964d444555bfed761733167effb95a189c386d3e83ff9d61d1"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 1,
+  "mask": 1,
+  "version": 1,
+  "size": 21,
+  "sha256": "251d83759c7105934815e37a9ca55aec370fcca3924698008aa46e54957f267b"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 1,
+  "mask": 4,
+  "version": 1,
+  "size": 21,
+  "sha256": "3dc5b6266a7092448e04a56d44564dd132d046d07e60d9e6adb6c0a2296ec312"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 1,
+  "mask": 7,
+  "version": 1,
+  "size": 21,
+  "sha256": "5635ef8b3a761358dc500ddd91a2db9aafe989da3541df0288038dc7513cf297"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 2,
+  "mask": 0,
+  "version": 2,
+  "size": 25,
+  "sha256": "884e071b415c3fd9b51a38bc02878da7c99aa6e33d968d425f4fd3a575e087f7"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 2,
+  "mask": 3,
+  "version": 2,
+  "size": 25,
+  "sha256": "976cab20b64406f43b28217c7778dfc12a2ac5ca1b8faf42012e4f2f228ff5cd"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 2,
+  "mask": 6,
+  "version": 2,
+  "size": 25,
+  "sha256": "6012dd4712d3830794e0e29e71e29fdd7eaf56009043f12d633d2d3bcb994ea0"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 3,
+  "mask": 2,
+  "version": 2,
+  "size": 25,
+  "sha256": "b9974a8301ca4dbd6be4030f3210a2f9b26a848d63eef01fb5ca0a20292ed971"
+ },
+ {
+  "text": "Café ✓ 2048",
+  "ecl": 3,
+  "mask": 5,
+  "version": 2,
+  "size": 25,
+  "sha256": "428d08f33089f3ee4b452aa2af186faad6c51b47deda3388cbcd51eccbeea7b8"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 0,
+  "mask": 1,
+  "version": 9,
+  "size": 53,
+  "sha256": "99c8217852bf3fa85f35940401233bdd7eb04f568106569bc001299e42ca9495"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 0,
+  "mask": 4,
+  "version": 9,
+  "size": 53,
+  "sha256": "2b7441fd317d5adac59046579e0b564281c8e3a47faf5b26c89966680cf35550"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 0,
+  "mask": 7,
+  "version": 9,
+  "size": 53,
+  "sha256": "40c22578fd7b5a2b5cfaa4ef5657334ca1c5bbd27b0eb231f097660c00033629"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 1,
+  "mask": 0,
+  "version": 11,
+  "size": 61,
+  "sha256": "7ce170f5efa7cf818ee6a8fedd87e51ef372f905d5083d8aade2c3501c2fc1e1"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 1,
+  "mask": 3,
+  "version": 11,
+  "size": 61,
+  "sha256": "60993c30854bd98fc5879c2582aa9a2c12ece3a8616e4ef2faaf6ae8c4680ec0"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 1,
+  "mask": 6,
+  "version": 11,
+  "size": 61,
+  "sha256": "67ea310bc9fb66a583955eef772c8fe885af5ce34016d66ea367f00fe6ce2dcc"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 2,
+  "mask": 2,
+  "version": 13,
+  "size": 69,
+  "sha256": "3b4cad9de20d784c73b7a2bb36bde954fcb423205748092577cc23c94d06291c"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 2,
+  "mask": 5,
+  "version": 13,
+  "size": 69,
+  "sha256": "518da3be1ca2452eeda35ba458b3891635b978a860e3d50e4ac89e1677da574e"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 3,
+  "mask": 1,
+  "version": 16,
+  "size": 81,
+  "sha256": "d905fe3b2a0707b7dbd04f184d68a4228b05680e69e27bde3b57331a119ab1dd"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 3,
+  "mask": 4,
+  "version": 16,
+  "size": 81,
+  "sha256": "9038b152a1481fb3a2629271eb1ac83783d99cf2d3f714bdd380181ee1cdcf72"
+ },
+ {
+  "text": "https://github.com/yiddifliddo/homebrew-shelf/issues/new?template=broken-download.yml&title=Broken%20download%3A%20Example%20Game&game=Example%20Game&console=Game%20Boy&error=GitHub%20answered%20with%20error%20404.&version=0.5.0",
+  "ecl": 3,
+  "mask": 7,
+  "version": 16,
+  "size": 81,
+  "sha256": "d953e01097960338976be1ff8d4ef88a2bec605935841a55c4a3c1195ac9371d"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 0,
+  "mask": 0,
+  "version": 11,
+  "size": 61,
+  "sha256": "d0e99d48c1aa34f5c390f2c63a707bac6f4137ba3bfc2ecf73ea5631a1f3680b"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 0,
+  "mask": 3,
+  "version": 11,
+  "size": 61,
+  "sha256": "6de1e69c83b8a9e0ded20b1ea0d3123bde09085407d5432f4a0a971af910927c"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 0,
+  "mask": 6,
+  "version": 11,
+  "size": 61,
+  "sha256": "27e7e704b73017e370e1835f49bc0e75fa595f4e85f18a36dd9490e0169a1fc6"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 1,
+  "mask": 2,
+  "version": 13,
+  "size": 69,
+  "sha256": "bd29089467110a5f81a0cabb5d6366692415fc4aebdfc92b52d5fc3e234943a4"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 1,
+  "mask": 5,
+  "version": 13,
+  "size": 69,
+  "sha256": "083a752f3c787dc2c30cfa4c491f064b5cdfa4299f98f4f5f5e7fbaabbbd7fcd"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 2,
+  "mask": 1,
+  "version": 16,
+  "size": 81,
+  "sha256": "b08878ac776dd478d015681a3d120614fc2832a035c15579a34c851da9fe7c77"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 2,
+  "mask": 4,
+  "version": 16,
+  "size": 81,
+  "sha256": "1d2cc691e364d7f0446d18a34b8e3d15121cdc7f3ba1905c986ebca1490c6d8d"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 2,
+  "mask": 7,
+  "version": 16,
+  "size": 81,
+  "sha256": "4e655676494b6ae31b3f4e6498fe905d892cf9c497e0d791e0bf3fe49d83ef0a"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 3,
+  "mask": 0,
+  "version": 18,
+  "size": 89,
+  "sha256": "6f382ac00f628529d1918e8832cc484d42f17ec95f9944c83f8de6958f7ce08f"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 3,
+  "mask": 3,
+  "version": 18,
+  "size": 89,
+  "sha256": "9838cdce1ca2b6142c374039cc43b654ab0e2ad7e2fbc6589e30ec07b3ca5b59"
+ },
+ {
+  "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "ecl": 3,
+  "mask": 6,
+  "version": 18,
+  "size": 89,
+  "sha256": "a59c798a98106b02ac3dfc162e09250da8e6a2df5a2bb549ee4ebfa80873124f"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 0,
+  "mask": 2,
+  "version": 22,
+  "size": 105,
+  "sha256": "a35f96e0219134c8727d51661052378b5b7de769fb772ab3f2c16946aec92487"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 0,
+  "mask": 5,
+  "version": 22,
+  "size": 105,
+  "sha256": "5ed1672dc7f02c35ba00163d5033522ceb7eed8878f515cf2dfe8835b298ad2a"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 1,
+  "mask": 1,
+  "version": 26,
+  "size": 121,
+  "sha256": "b23380ab640655b10876aa55c827da6ca593cdc8407ba44831a8dfb94bb62dbc"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 1,
+  "mask": 4,
+  "version": 26,
+  "size": 121,
+  "sha256": "48fc422f4ffe66efa43013c8595a183307a397a8c962147047294fd6839ba718"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 1,
+  "mask": 7,
+  "version": 26,
+  "size": 121,
+  "sha256": "68176943ca8605d5f64e220fd578adab165999f6b0db2cb674116f6456de1a2f"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 2,
+  "mask": 0,
+  "version": 31,
+  "size": 141,
+  "sha256": "dde29f4fa88effd9f4d2605cc31f49906ced9babe470e523dc759d8fbc2d2c70"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 2,
+  "mask": 3,
+  "version": 31,
+  "size": 141,
+  "sha256": "41520cf4898d8a35d503c23b9def0e29e931d8201f5e0d1035eaf4e0278c9add"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 2,
+  "mask": 6,
+  "version": 31,
+  "size": 141,
+  "sha256": "cfbeb67ea232e9c52bb10ea292d0aee3bd9a1fc74f37e03e08bb96a52d2bae78"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 3,
+  "mask": 2,
+  "version": 36,
+  "size": 161,
+  "sha256": "0784526d84904a9a38ca591dfc8307eafa181a3ce18805a3d9cda4085b6b48c7"
+ },
+ {
+  "text": "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz!\"#$%&'()*",
+  "ecl": 3,
+  "mask": 5,
+  "version": 36,
+  "size": 161,
+  "sha256": "2aa6cb6f82467ad906cd1850e833fa0ac3a544eb0b0517de45e6b6d36f854808"
+ }
+]

@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.4.0 - finds games and downloads files.
+## Homebrew Shelf v0.5.0 - finds games and downloads files.
 ##
 ## Game Boy, Game Boy Color, Game Boy Advance and NES pages come from Homebrew Hub
 ## (https://hh3.gbdev.io): one request at a time, pages of 10 (the API's limit), and
@@ -56,7 +56,9 @@ static func _page(data: Dictionary) -> Dictionary:
 		"page_total": int(data.get("page_total", 1)), "page_current": int(data.get("page_current", 1)), "error": ""}
 
 
-## Download a URL to a file (written as <path>.part, then renamed). {ok, error, bytes}.
+## Download a URL to a file (written as <path>.part, then renamed). {ok, error, bytes,
+## report}. report is true when the download itself looks broken (the site said the
+## file isn't there, or sent nothing or too much), not when the internet is down.
 ## max_bytes > 0 stops a download that grows past that size.
 func download(url: String, path: String, max_bytes: int = 0) -> Dictionary:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
@@ -83,7 +85,8 @@ func download(url: String, path: String, max_bytes: int = 0) -> Dictionary:
 	var code: int = res[1]
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		DirAccess.remove_absolute(part)
-		return {"ok": false, "error": _why(result, code, _site(url))}
+		var broken := (result == HTTPRequest.RESULT_SUCCESS and code >= 400) or result == HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED
+		return {"ok": false, "error": _why(result, code, _site(url)), "report": broken}
 	var size := 0
 	var fa := FileAccess.open(part, FileAccess.READ)
 	if fa:
@@ -91,7 +94,7 @@ func download(url: String, path: String, max_bytes: int = 0) -> Dictionary:
 		fa.close()
 	if size == 0:
 		DirAccess.remove_absolute(part)
-		return {"ok": false, "error": "The download was empty."}
+		return {"ok": false, "error": "The download was empty.", "report": true}
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
 	DirAccess.rename_absolute(part, path)

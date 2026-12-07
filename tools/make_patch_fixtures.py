@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.4.0 - makes the fan-patch test files in game/tests/fixtures/patches/.
+"""Homebrew Shelf v0.5.0 - makes the fan-patch test files in game/tests/fixtures/patches/.
 
     python3 tools/make_patch_fixtures.py [path/to/bps-diff]
 

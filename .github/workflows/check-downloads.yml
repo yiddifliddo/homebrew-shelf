@@ -1,0 +1,54 @@
+# Homebrew Shelf v0.5.0 - checks every download on the GitHub list once a week.
+# Each game's file is downloaded from its pinned address and checked against the
+# size and SHA-256 fingerprint on the list (tools/check_github_list.py); nothing is
+# kept. If anything fails, an issue labelled "broken link" is opened, or the open one
+# is updated, so a moved or changed download is found before players hit it.
+name: Check downloads
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"          # Mondays, 05:17 UTC
+  workflow_dispatch:               # or by hand, from the Actions tab
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check every download on the GitHub list
+        id: check
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/check_github_list.py | tee check.txt
+
+      - name: Open or update the "broken link" issue
+        if: failure() && steps.check.outcome == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Weekly check: broken downloads"
+        run: |
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          {
+            echo "The weekly check of the GitHub list found downloads that failed ($(date -u +%Y-%m-%d))."
+            echo
+            echo '```'
+            cat check.txt
+            echo '```'
+            echo
+            echo "Check run: ${run_url}"
+          } > body.md
+          number=$(gh api "repos/${GITHUB_REPOSITORY}/issues?state=open&labels=broken%20link&per_page=100" \
+            --jq "[.[] | select(.title == \"${TITLE}\")][0].number // empty")
+          if [ -n "${number}" ]; then
+            gh api "repos/${GITHUB_REPOSITORY}/issues/${number}/comments" -F body=@body.md > /dev/null
+            echo "Updated issue #${number}"
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/issues" -f title="${TITLE}" -F body=@body.md -f "labels[]=broken link" --jq '"Opened issue #\(.number)"'
+          fi
