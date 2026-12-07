@@ -331,7 +331,43 @@ licence stated, leaving out games that use other companies' characters or names)
 | TIM&MIT | HomineLudens | https://tic80.com/play?cart=140 | not yet | - |
 | Flock Block | trelemar | https://tic80.com/play?cart=3 | not yet | - |
 
-## 6. Record of answers
+## 6. TIC-80 makers on tic80.com (a courtesy note, from version 0.8)
+
+**Why:** eight TIC-80 games download from their makers' own uploads on tic80.com, not
+from a GitHub project. Each maker states a licence that allows sharing (in their own
+project or on the game's page), so no permission is needed, but they didn't publish
+the game on GitHub, so it's polite to tell them.
+
+**Where to send it:** the contact in the table below.
+
+> **Subject: Homebrew Shelf lists <GAME> from your tic80.com upload - is that OK?**
+>
+> Hi <MAKER>! I'm Yiddifliddi, and I make **Homebrew Shelf**, a free, open-source (MIT)
+> app for [Batocera](https://batocera.org) that helps people find and install homebrew
+> games on their TV with a controller. Version 0.8 adds a TIC-80 shelf, with <GAME>.
+>
+> - **Download:** the cartridge comes straight from your own upload on tic80.com
+>   (<PAGE>), only when someone chooses Install, and is checked against its SHA-256
+>   fingerprint. Homebrew Shelf never hosts or mirrors it.
+> - **Licence:** I've listed it as <LICENCE>, as you state at <WHERE>.
+> - **Credit:** it shows your name, the licence and a link to your tic80.com page, in
+>   the app and in Batocera's game list, with the cover saved in your cartridge as its
+>   picture.
+>
+> If you'd rather it wasn't listed, or would like its credit or description changed,
+> tell me and I'll change it in the next version. Thank you for making <GAME>!
+>
+> Yiddifliddi
+
+| Game | Maker | Licence (where it's stated) | Where to send it |
+|---|---|---|---|
+| Comets, MainFighter, Raycast Racer, Tanks (one message) | Nalquas | GPL-3.0 (their GitHub projects, such as github.com/nalquas/comets) | an issue on https://github.com/nalquas/comets |
+| Grow Quickly | congusbongus | MIT (github.com/cxong/GrowQuickly) | an issue on https://github.com/cxong/GrowQuickly |
+| Sam Hill | Tech3599, Wizbird, dinkst | GPL-3.0 code, CC BY-SA 4.0 art and sound (the game's itch.io page) | the game's itch.io page, or https://tic80.com/play?cart=3397 |
+| Shadow Over the Twelve Lands | Bruno Oliveira | Apache-2.0 (github.com/btco/so12l) | an issue on https://github.com/btco/so12l |
+| Ultimate Tic-tac-toe: New Rules! | Skeptim | GPL-3.0 code, CC BY-SA 4.0 art and sound (the game's itch.io page) | the game's itch.io page, or https://tic80.com/play?cart=2452 |
+
+## 7. Record of answers
 
 | Who | Asked | Answer | Notes |
 |---|---|---|---|
@@ -349,6 +385,12 @@ licence stated, leaving out games that use other companies' characters or names)
 | Erwin Ried (Arduboy Collection) | not yet | - | Message 3. 77 Arduboy games download from the collection, pinned to commit 42baf168 |
 | TEAM a.r.g. (13 Arduboy games) | not yet | - | Message 4. MIT code; asks about the pixel art and banners |
 | Other Arduboy authors (100 games on their own projects) | not yet | - | Message 2, as a courtesy. Each game's licence allows sharing; listed in docs/ARDUBOY.md |
+| Nalquas (Comets, MainFighter, Raycast Racer, Tanks; TIC-80) | not yet | - | Message 6. GPL-3.0; download from their tic80.com uploads |
+| congusbongus (Grow Quickly, TIC-80) | not yet | - | Message 6. MIT; downloads from their tic80.com upload |
+| Tech3599, Wizbird, dinkst (Sam Hill, TIC-80) | not yet | - | Message 6. GPL-3.0 code, CC BY-SA 4.0 art and sound; downloads from their tic80.com upload |
+| Bruno Oliveira (Shadow Over the Twelve Lands, TIC-80) | not yet | - | Message 6. Apache-2.0; downloads from their tic80.com upload |
+| Skeptim (Ultimate Tic-tac-toe: New Rules!, TIC-80) | not yet | - | Message 6. GPL-3.0 code, CC BY-SA 4.0 art and sound; downloads from their tic80.com upload |
+| Other TIC-80 makers (34 games on their own projects) | not yet | - | Message 2, as a courtesy. Each game's licence allows sharing; listed in docs/TIC80.md |
 
 Developers can also ask for their game to be removed or changed at any time with the
 **Remove my game** form on <https://github.com/yiddifliddo/homebrew-shelf/issues/new/choose>.
@@ -356,6 +398,7 @@ Those requests are handled first.
 
 Every game on the GitHub list has a licence that allows it to be shared, and
 Homebrew Shelf only downloads it from the author's own project or, for some Arduboy
-games, from Erwin Ried's Arduboy Collection. Asking is still the
+games, from Erwin Ried's Arduboy Collection, or, for some TIC-80 games, from the
+maker's own upload on tic80.com. Asking is still the
 courteous thing to do: if an author chooses B or C, remove their game from
 `game/data/github_games.json` in the next version.

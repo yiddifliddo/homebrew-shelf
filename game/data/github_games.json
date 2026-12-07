@@ -5300,6 +5300,1057 @@
     }
    ],
    "via": "arduboy-collection"
+  },
+  {
+   "slug": "gh-tic-entropipes",
+   "title": "EntroPipes",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "son-link/EntroPipes",
+   "developer": "Alfonso Saavedra \"Son Link\"",
+   "license": "GPL-3.0",
+   "date": "2017",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A puzzle game: turn the pieces to connect all the pipes. Based on an original idea by Z80St Software.",
+   "website": "https://github.com/son-link/EntroPipes",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "entropipes.tic",
+     "url": "https://raw.githubusercontent.com/son-link/EntroPipes/30e265c1039010d20440991eeae094c04de86feb/entropipes.tic",
+     "sha256": "b3842f63e3f1d0c0975160e035179bea705281b5cf82c67a7be045ffa8839443",
+     "size": 29525
+    }
+   ],
+   "commit": "30e265c1039010d20440991eeae094c04de86feb"
+  },
+  {
+   "slug": "gh-tic-dungeon-scape",
+   "title": "Dungeon Scape",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "luangrezende/dungeon-scape-lua",
+   "developer": "Luan Gomes",
+   "license": "MIT",
+   "date": "2018",
+   "tags": [
+    "action"
+   ],
+   "description": "A small dungeon crawler: grab the key, open the door and reach the exit at the top of the room. Four dungeon levels, and three hearts for the whole run.",
+   "website": "https://github.com/luangrezende/dungeon-scape-lua",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "game.tic",
+     "url": "https://raw.githubusercontent.com/luangrezende/dungeon-scape-lua/39b912a2f6a65f7dd81549253a1a553dd78f084a/game.tic",
+     "sha256": "62040ba3b4f8629ad8e5c1908dddb4e7a966ae3aecf6c24f9e1d0fd2b38516ac",
+     "size": 50594
+    }
+   ],
+   "commit": "39b912a2f6a65f7dd81549253a1a553dd78f084a"
+  },
+  {
+   "slug": "gh-tic-downhill",
+   "title": "Downhill",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "digitsensitive/fantasy-consoles-games",
+   "developer": "digitsensitive",
+   "license": "MIT",
+   "date": "2017",
+   "tags": [
+    "sports"
+   ],
+   "description": "Ski downhill as far as you can.",
+   "website": "https://github.com/digitsensitive/fantasy-consoles-games/tree/7a82ae36fd9fee1369cb3edf4dbd5ba268209c10/src/tic-80/downhill",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "downhill.tic",
+     "url": "https://raw.githubusercontent.com/digitsensitive/fantasy-consoles-games/7a82ae36fd9fee1369cb3edf4dbd5ba268209c10/src/tic-80/downhill/downhill.tic",
+     "sha256": "9682e70eb370b21345ccc9e306813a93061755988395294e4e1bfc6a351e5504",
+     "size": 8112
+    }
+   ],
+   "commit": "7a82ae36fd9fee1369cb3edf4dbd5ba268209c10"
+  },
+  {
+   "slug": "gh-tic-basic-platformer",
+   "title": "Basic Platformer",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "digitsensitive/fantasy-consoles-games",
+   "developer": "digitsensitive",
+   "license": "MIT",
+   "date": "2017",
+   "tags": [
+    "platformer"
+   ],
+   "description": "A small, simple platform game.",
+   "website": "https://github.com/digitsensitive/fantasy-consoles-games/tree/7a82ae36fd9fee1369cb3edf4dbd5ba268209c10/src/tic-80/platformer",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "platformer.tic",
+     "url": "https://raw.githubusercontent.com/digitsensitive/fantasy-consoles-games/7a82ae36fd9fee1369cb3edf4dbd5ba268209c10/src/tic-80/platformer/platformer.tic",
+     "sha256": "6049b3389424189636402b1773d43d2523ca94e6ee37dff11f2d7308c5bf7b6f",
+     "size": 8108
+    }
+   ],
+   "commit": "7a82ae36fd9fee1369cb3edf4dbd5ba268209c10"
+  },
+  {
+   "slug": "gh-tic-snake-clone",
+   "title": "Snake Clone",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "digitsensitive/fantasy-consoles-games",
+   "developer": "digitsensitive",
+   "license": "MIT",
+   "date": "2017",
+   "tags": [
+    "arcade"
+   ],
+   "description": "A short snake game: eat, grow, and don't run into yourself.",
+   "website": "https://github.com/digitsensitive/fantasy-consoles-games/tree/7a82ae36fd9fee1369cb3edf4dbd5ba268209c10/src/tic-80/snake",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "snake.tic",
+     "url": "https://raw.githubusercontent.com/digitsensitive/fantasy-consoles-games/7a82ae36fd9fee1369cb3edf4dbd5ba268209c10/src/tic-80/snake/snake.tic",
+     "sha256": "7faaf51c512e6d7710b03e0a00b9ef0852c51e036624d1816fe3cca39df19ad4",
+     "size": 19420
+    }
+   ],
+   "commit": "7a82ae36fd9fee1369cb3edf4dbd5ba268209c10"
+  },
+  {
+   "slug": "gh-tic-warm-wheels",
+   "title": "Warm Wheels",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "jeremy-miller/tic-80-tutorials",
+   "developer": "Jeremy Miller",
+   "license": "MIT",
+   "date": "2021",
+   "tags": [
+    "racing"
+   ],
+   "description": "A sandbox driving game: take the car for a drive. Made for the TIC-80 wiki's tutorials on vectors and driving.",
+   "website": "https://github.com/jeremy-miller/tic-80-tutorials/tree/d74389ccb33d7b0c212941a56dbd1c8d3c8eb0b2/warm-wheels",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "warm-wheels.tic",
+     "url": "https://raw.githubusercontent.com/jeremy-miller/tic-80-tutorials/d74389ccb33d7b0c212941a56dbd1c8d3c8eb0b2/warm-wheels/warm-wheels.tic",
+     "sha256": "7cb9f703e969ee8e8e5776ee1f26b37231e8421b4d876bdf6c49a46526cea2b2",
+     "size": 2557
+    }
+   ],
+   "commit": "d74389ccb33d7b0c212941a56dbd1c8d3c8eb0b2"
+  },
+  {
+   "slug": "gh-tic-smackdab",
+   "title": "Smackdab",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "KysonnDelaCerna/Smackdab",
+   "developer": "Kysonn Dela Cerna",
+   "license": "MIT",
+   "date": "2020",
+   "tags": [
+    "arcade"
+   ],
+   "description": "A silly arcade game: move left and right, and dab.",
+   "website": "https://github.com/KysonnDelaCerna/Smackdab",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "cart.tic",
+     "url": "https://raw.githubusercontent.com/KysonnDelaCerna/Smackdab/25c5a1364383fb5859c88b0ba725894aa66499c0/cart.tic",
+     "sha256": "69b891dd0ee8a9810c0880a777e8e8647d83ec2a1e9789dc08e2a6152c058015",
+     "size": 30681
+    }
+   ],
+   "commit": "25c5a1364383fb5859c88b0ba725894aa66499c0"
+  },
+  {
+   "slug": "gh-tic-spacebox",
+   "title": "SpaceBox",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "cat-in-the-dark/ludum_42_spb",
+   "developer": "cat-in-the-dark",
+   "license": "Apache-2.0",
+   "date": "2018",
+   "tags": [
+    "platformer"
+   ],
+   "description": "A Ludum Dare 42 platformer: run away from the spiky walls eating up your space. Pick up space packs for extra room, and find the flag to finish.",
+   "website": "https://github.com/cat-in-the-dark/ludum_42_spb",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "cart.tic",
+     "url": "https://raw.githubusercontent.com/cat-in-the-dark/ludum_42_spb/2065f68f13a0c63540b63e82f43870de4300f09d/cart.tic",
+     "sha256": "df35617470737bfebc9c9baaddbe9adb01826c5b3e59442e62c1675eefe51459",
+     "size": 66775
+    }
+   ],
+   "commit": "2065f68f13a0c63540b63e82f43870de4300f09d"
+  },
+  {
+   "slug": "gh-tic-suqut",
+   "title": "Suqut",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "BodenMcHale/Suqut",
+   "developer": "LegoDinoMan, derpguy125",
+   "license": "MIT",
+   "date": "2023",
+   "tags": [
+    "action"
+   ],
+   "description": "A game about exploration and survival in the depths of a cave system, drawn in text characters.",
+   "website": "https://github.com/BodenMcHale/Suqut",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "suqut.tic",
+     "url": "https://raw.githubusercontent.com/BodenMcHale/Suqut/ff9c9f47860340b3493046626b612fa72711a416/src/game/suqut.tic",
+     "sha256": "0b346b655d71dde19a47d7febd7fa1210b883012247a4ca85ec36bc65aef8222",
+     "size": 30764
+    }
+   ],
+   "commit": "ff9c9f47860340b3493046626b612fa72711a416"
+  },
+  {
+   "slug": "gh-tic-wyrm",
+   "title": "Wyrm",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "ErmineII/games",
+   "developer": "Wezl",
+   "license": "Unlicense",
+   "date": "2020",
+   "tags": [
+    "arcade"
+   ],
+   "description": "A snake-like game with levels.",
+   "website": "https://github.com/ErmineII/games",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "wyrm.tic",
+     "url": "https://raw.githubusercontent.com/ErmineII/games/fb332018bd0ee28e4bbacc1438519521bb44c7c2/wyrm.tic",
+     "sha256": "e162d9f2eeb63640dbc6a6ebd8d83e1a563227840666afdfcd5972230c0ca5fe",
+     "size": 50047
+    }
+   ],
+   "commit": "fb332018bd0ee28e4bbacc1438519521bb44c7c2"
+  },
+  {
+   "slug": "gh-tic-chunky-tanks",
+   "title": "Chunky Tanks",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "SimplyTolex/chunky-tanks",
+   "developer": "to1ex",
+   "license": "MIT",
+   "date": "2024",
+   "tags": [
+    "shooter"
+   ],
+   "description": "An arcade tank shooter with 35 levels: play them in order in the campaign, or any level in free play. Co-op and versus modes for up to four players, and New Game Plus (hold B) for an extra challenge. Still being made.",
+   "website": "https://github.com/SimplyTolex/chunky-tanks",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "chunky-tanks-v73.5.tic",
+     "url": "https://raw.githubusercontent.com/SimplyTolex/chunky-tanks/4da43291441f1bd05bf61920599e69e57079b84f/bin/old/chunky-tanks-v73.5.tic",
+     "sha256": "693e32efe2f724620ad77295db7390f41fc78a5679c5a50c2e6b3175879b09b7",
+     "size": 85802
+    }
+   ],
+   "commit": "4da43291441f1bd05bf61920599e69e57079b84f"
+  },
+  {
+   "slug": "gh-tic-clean-snow",
+   "title": "Clean Snow",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "vstebunov/cleansnow",
+   "developer": "V. Stebunov",
+   "license": "MIT",
+   "date": "2017",
+   "tags": [
+    "action"
+   ],
+   "description": "Clear all the snow in winter. Still being made.",
+   "website": "https://github.com/vstebunov/cleansnow",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "cleansnow.tic",
+     "url": "https://raw.githubusercontent.com/vstebunov/cleansnow/02efaf9656c1bbc54fd6914283051efb43199818/cleansnow.tic",
+     "sha256": "fc4237cda0ec51563db4a4c4ec0aa25979f8e3e7c6f156a900eec068177e8121",
+     "size": 9278
+    }
+   ],
+   "commit": "02efaf9656c1bbc54fd6914283051efb43199818"
+  },
+  {
+   "slug": "gh-tic-princess-of-mars",
+   "title": "Princess of Mars",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "OmarK323/Princess-of-Mars",
+   "developer": "Omar Khan",
+   "license": "MIT",
+   "date": "2024",
+   "tags": [
+    "action"
+   ],
+   "description": "A retro-styled game about a Martian princess defending her home and protecting her citizens, with its own sprites and music. Still being made.",
+   "website": "https://github.com/OmarK323/Princess-of-Mars",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "cart.tic",
+     "url": "https://raw.githubusercontent.com/OmarK323/Princess-of-Mars/c94a1440c542f23991f234266c6f6040466aa461/Princess%20of%20Mars/cart.tic",
+     "sha256": "872b128f431ca77054a9fd99a26339bc593e20a3c7f9f2b11673b7553fc65e6a",
+     "size": 41635
+    }
+   ],
+   "commit": "c94a1440c542f23991f234266c6f6040466aa461"
+  },
+  {
+   "slug": "gh-tic-ant-racer",
+   "title": "Ant Racer",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "geomodular/tic80-antracer",
+   "developer": "zlatovlas",
+   "license": "MIT",
+   "date": "2017",
+   "tags": [
+    "racing"
+   ],
+   "description": "An endless runner made for the Slovak rally team Red Ants.",
+   "website": "https://github.com/geomodular/tic80-antracer",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "antracer.tic",
+     "url": "https://raw.githubusercontent.com/geomodular/tic80-antracer/76c380b8ba421e41694b19ec8538d4667d27d321/antracer.tic",
+     "sha256": "e39646838d07ac248ab662e9d42f2a00bbf5bda09a5222189abd5b5ad1b7a8d2",
+     "size": 45896
+    }
+   ],
+   "commit": "76c380b8ba421e41694b19ec8538d4667d27d321"
+  },
+  {
+   "slug": "gh-tic-zorp-goes-to-earth",
+   "title": "Zorp Goes to Earth",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "Gus-Kruz/projeto-tic80",
+   "developer": "Gus Kruz",
+   "license": "GPL-3.0",
+   "date": "2026",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A disguise guessing game made for the Livre Game Jam. Its text is in Portuguese.",
+   "website": "https://github.com/Gus-Kruz/projeto-tic80/tree/7d0adb61768f0f440e19ababd4d7fc813edb2bd0/projeto-alien",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "face-disguise.tic",
+     "url": "https://raw.githubusercontent.com/Gus-Kruz/projeto-tic80/7d0adb61768f0f440e19ababd4d7fc813edb2bd0/projeto-alien/face-disguise.tic",
+     "sha256": "00654923d006a877708e9224aea7b252717a03f909dcf9a79bb0abe9bc9e64b4",
+     "size": 23291
+    }
+   ],
+   "commit": "7d0adb61768f0f440e19ababd4d7fc813edb2bd0"
+  },
+  {
+   "slug": "gh-tic-colormix",
+   "title": "ColorMix",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "0xDC0DE/fantasy-console-games",
+   "developer": "0xDC0DE",
+   "license": "MIT (code); coin art and sounds CC-BY-NC-SA (from Rekenspelletje by Mathieu)",
+   "date": "2026",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A colour-mixing game for young children: two colours are shown, and you pick the colour they make together. Each right answer earns a coin, and wrong answers can be tried again.",
+   "website": "https://github.com/0xDC0DE/fantasy-console-games/tree/088f053fac7c705124e280f3a7928fd6db9217ed/ColorMix",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "ColorMix.tic",
+     "url": "https://raw.githubusercontent.com/0xDC0DE/fantasy-console-games/088f053fac7c705124e280f3a7928fd6db9217ed/website/public/downloads/ColorMix.tic",
+     "sha256": "5f1c567ec8387bc43901c57208fb7cd8a4a343d4a4d6bcee4126d435beb600b9",
+     "size": 76202
+    }
+   ],
+   "commit": "088f053fac7c705124e280f3a7928fd6db9217ed"
+  },
+  {
+   "slug": "gh-tic-countnumbers",
+   "title": "CountNumbers",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "0xDC0DE/fantasy-console-games",
+   "developer": "0xDC0DE",
+   "license": "MIT (code); coin art and sounds CC-BY-NC-SA (from Rekenspelletje by Mathieu)",
+   "date": "2026",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A counting game for young children: read the number, then add or remove objects until the count matches it.",
+   "website": "https://github.com/0xDC0DE/fantasy-console-games/tree/088f053fac7c705124e280f3a7928fd6db9217ed/CountNumbers",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "CountNumbers.tic",
+     "url": "https://raw.githubusercontent.com/0xDC0DE/fantasy-console-games/088f053fac7c705124e280f3a7928fd6db9217ed/website/public/downloads/CountNumbers.tic",
+     "sha256": "b4e103c13521b37f6f2e2504453d056accfb0af7b708425c882352efe237b435",
+     "size": 79680
+    }
+   ],
+   "commit": "088f053fac7c705124e280f3a7928fd6db9217ed",
+   "cover": false
+  },
+  {
+   "slug": "gh-tic-mathsplit",
+   "title": "MathSplit",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "0xDC0DE/fantasy-console-games",
+   "developer": "0xDC0DE",
+   "license": "MIT (code); coin art and sounds CC-BY-NC-SA (from Rekenspelletje by Mathieu)",
+   "date": "2026",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A number-split game for young children: fill in the missing number so the two bottom numbers add up to the top one.",
+   "website": "https://github.com/0xDC0DE/fantasy-console-games/tree/088f053fac7c705124e280f3a7928fd6db9217ed/MathSplit",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "MathSplit.tic",
+     "url": "https://raw.githubusercontent.com/0xDC0DE/fantasy-console-games/088f053fac7c705124e280f3a7928fd6db9217ed/website/public/downloads/MathSplit.tic",
+     "sha256": "c08b9d29c4f2fbc9bfd3f8350f9c205fa161a881c1eb8bd70ffd6a646790ea6f",
+     "size": 76372
+    }
+   ],
+   "commit": "088f053fac7c705124e280f3a7928fd6db9217ed"
+  },
+  {
+   "slug": "gh-tic-shapesum",
+   "title": "ShapeSum",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "0xDC0DE/fantasy-console-games",
+   "developer": "0xDC0DE",
+   "license": "MIT (code); coin art and sounds CC-BY-NC-SA (from Rekenspelletje by Mathieu)",
+   "date": "2026",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A game for young children about recognising shapes, counting the pieces and adding up their values.",
+   "website": "https://github.com/0xDC0DE/fantasy-console-games/tree/088f053fac7c705124e280f3a7928fd6db9217ed/ShapeSum",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "ShapeSum.tic",
+     "url": "https://raw.githubusercontent.com/0xDC0DE/fantasy-console-games/088f053fac7c705124e280f3a7928fd6db9217ed/website/public/downloads/ShapeSum.tic",
+     "sha256": "dcc44482e8b6f3f22ff86c0c05a3fb85d76af5ad39d6582460b481b8ec320924",
+     "size": 80586
+    }
+   ],
+   "commit": "088f053fac7c705124e280f3a7928fd6db9217ed"
+  },
+  {
+   "slug": "gh-tic-stringer",
+   "title": "Stringer",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "0xDC0DE/fantasy-console-games",
+   "developer": "0xDC0DE",
+   "license": "MIT (code); coin art and sounds CC-BY-NC-SA (from Rekenspelletje by Mathieu)",
+   "date": "2026",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A pattern game for young children: spot the pattern and continue the winding string of beads. Five levels of difficulty.",
+   "website": "https://github.com/0xDC0DE/fantasy-console-games/tree/088f053fac7c705124e280f3a7928fd6db9217ed/Stringer",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "Stringer.tic",
+     "url": "https://raw.githubusercontent.com/0xDC0DE/fantasy-console-games/088f053fac7c705124e280f3a7928fd6db9217ed/website/public/downloads/Stringer.tic",
+     "sha256": "95a353cd344415eaf47d7743bd52570dd63045817ee1b61d55920d813018c8e6",
+     "size": 80437
+    }
+   ],
+   "commit": "088f053fac7c705124e280f3a7928fd6db9217ed"
+  },
+  {
+   "slug": "gh-tic-space-heist",
+   "title": "Space Heist",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "mariohatrabajo/TIC-80-Games-and-Programs",
+   "developer": "Marioio333",
+   "license": "MIT",
+   "date": "2026",
+   "tags": [
+    "shooter"
+   ],
+   "description": "A simple shoot-'em-up.",
+   "website": "https://github.com/mariohatrabajo/TIC-80-Games-and-Programs",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "spaceHeist.tic",
+     "url": "https://raw.githubusercontent.com/mariohatrabajo/TIC-80-Games-and-Programs/c6b19d2dee15701dd5e1fc3f4c0a8ff54508684e/spaceHeist.tic",
+     "sha256": "fa5d48413f3ce7c2400fbdd4bdaae6b7caa6eb41e2dc41f3e5d56a68a7e01e34",
+     "size": 38492
+    }
+   ],
+   "commit": "c6b19d2dee15701dd5e1fc3f4c0a8ff54508684e"
+  },
+  {
+   "slug": "gh-tic-bug-knight",
+   "title": "Bug Knight",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "pisti72/bugknight",
+   "developer": "Istvan and Szabi",
+   "license": "GPL-3.0",
+   "date": "2021",
+   "tags": [
+    "platformer"
+   ],
+   "description": "The adventure of a little knight. Made for GitHub Game Off 2021.",
+   "website": "https://github.com/pisti72/bugknight",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "bugknight.tic",
+     "url": "https://raw.githubusercontent.com/pisti72/bugknight/c52869f6a9e5537417caae10b39dc81ef3071759/bugknight.tic",
+     "sha256": "798384d5053c016df407290f3b8b58edc041165e957ba29b9d82550f2a3d212e",
+     "size": 91059
+    }
+   ],
+   "commit": "c52869f6a9e5537417caae10b39dc81ef3071759"
+  },
+  {
+   "slug": "gh-tic-snake",
+   "title": "Snake",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "edassis/snake_game",
+   "developer": "edassis",
+   "license": "MIT",
+   "date": "2020",
+   "tags": [
+    "arcade"
+   ],
+   "description": "A snake game: eat to grow, and don't run into yourself.",
+   "website": "https://github.com/edassis/snake_game",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "snake.tic",
+     "url": "https://raw.githubusercontent.com/edassis/snake_game/87d12a6e451867a06416a029c45bbe36fef39522/snake.tic",
+     "sha256": "e59334326ed056e3d05823cae881357fb2f59cb0fc11cabe3ffb9c1b9dfdcaaa",
+     "size": 54506
+    }
+   ],
+   "commit": "87d12a6e451867a06416a029c45bbe36fef39522"
+  },
+  {
+   "slug": "gh-tic-slide-color",
+   "title": "Slide Color",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "wowods/tic80_projects",
+   "developer": "wowods",
+   "license": "MIT",
+   "date": "2018",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A sliding puzzle with colours you can choose.",
+   "website": "https://github.com/wowods/tic80_projects",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "slidecolor.tic",
+     "url": "https://raw.githubusercontent.com/wowods/tic80_projects/354300ebf4f7991781a222c76c2c92e1bc681ee9/slidecolor.tic",
+     "sha256": "9830f41fb27ea322837597abcc53a30c2c514c7ac9f503f00089ad015127c8b4",
+     "size": 69691
+    }
+   ],
+   "commit": "354300ebf4f7991781a222c76c2c92e1bc681ee9"
+  },
+  {
+   "slug": "gh-tic-toetac",
+   "title": "ToeTac",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "wowods/tic80_projects",
+   "developer": "wowods",
+   "license": "MIT",
+   "date": "2018",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A take on tic-tac-toe.",
+   "website": "https://github.com/wowods/tic80_projects",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "toetac.tic",
+     "url": "https://raw.githubusercontent.com/wowods/tic80_projects/354300ebf4f7991781a222c76c2c92e1bc681ee9/toetac.tic",
+     "sha256": "58e971c11596883fc944b1dfa65937526b3507cf3d20445bdd4cee64fc83b1d8",
+     "size": 13915
+    }
+   ],
+   "commit": "354300ebf4f7991781a222c76c2c92e1bc681ee9"
+  },
+  {
+   "slug": "gh-tic-untitled-knight-game",
+   "title": "Untitled Knight Game",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "Daniel-Hanrahan-Tools-and-Games/Untitled_Knight_Game_Compacted",
+   "developer": "Daniel Hanrahan",
+   "license": "GPL-3.0-or-later (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2026",
+   "tags": [
+    "action"
+   ],
+   "description": "A knight game, ported to TIC-80 by its maker from the full version.",
+   "website": "https://github.com/Daniel-Hanrahan-Tools-and-Games/Untitled_Knight_Game_Compacted",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "Untitled_Knight_Game_Compacted.tic",
+     "url": "https://raw.githubusercontent.com/Daniel-Hanrahan-Tools-and-Games/Untitled_Knight_Game_Compacted/78fa818c5ce35eb3842c900c10d9af27f176ae59/Untitled_Knight_Game_Compacted.tic",
+     "sha256": "295d17e9932e1f19e890b84c8eaf73c26a0561b88c97910c59c5174e83c55688",
+     "size": 8126
+    }
+   ],
+   "commit": "78fa818c5ce35eb3842c900c10d9af27f176ae59"
+  },
+  {
+   "slug": "gh-tic-bug-invasion",
+   "title": "Bug Invasion",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "Daniel-Hanrahan-Tools-and-Games/Bug_Invasion_Compacted",
+   "developer": "Daniel Hanrahan",
+   "license": "GPL-3.0-or-later (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2026",
+   "tags": [
+    "shooter"
+   ],
+   "description": "Stop the bug invasion with green, red, yellow and blue bullets. Ported to TIC-80 by its maker from the full version.",
+   "website": "https://github.com/Daniel-Hanrahan-Tools-and-Games/Bug_Invasion_Compacted",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "Bug_Invasion_Compacted.tic",
+     "url": "https://raw.githubusercontent.com/Daniel-Hanrahan-Tools-and-Games/Bug_Invasion_Compacted/407572b91c2d836ea93cd95c6030761243c27bcc/Bug_Invasion_Compacted.tic",
+     "sha256": "188e33217677a3cb73b64640de6cdb44343a0ebbc28e29b0b4e9f4e15bbb84a5",
+     "size": 15519
+    }
+   ],
+   "commit": "407572b91c2d836ea93cd95c6030761243c27bcc"
+  },
+  {
+   "slug": "gh-tic-superhero-tournament",
+   "title": "Superhero Tournament",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "Daniel-Hanrahan-Tools-and-Games/Superhero_Tournament_Compacted",
+   "developer": "Daniel Hanrahan",
+   "license": "GPL-3.0-or-later (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2026",
+   "tags": [
+    "action"
+   ],
+   "description": "A tournament of superhero fights: attack, or build up your attack power first. Ported to TIC-80 by its maker from the full version.",
+   "website": "https://github.com/Daniel-Hanrahan-Tools-and-Games/Superhero_Tournament_Compacted",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "Superhero_Tournament_Compacted.tic",
+     "url": "https://raw.githubusercontent.com/Daniel-Hanrahan-Tools-and-Games/Superhero_Tournament_Compacted/79dfb30e4e93afd396ab145deeb808e69fe045ad/Superhero_Tournament_Compacted.tic",
+     "sha256": "234f28a750fb63ac6c50adfd72d31c5fbd3be8d8d4d63568dbb7598dda577e97",
+     "size": 7262
+    }
+   ],
+   "commit": "79dfb30e4e93afd396ab145deeb808e69fe045ad"
+  },
+  {
+   "slug": "gh-tic-bowling-mega-mix",
+   "title": "Bowling Mega Mix",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "Daniel-Hanrahan-Tools-and-Games/Bowling_Mega_Mix_Compacted",
+   "developer": "Daniel Hanrahan",
+   "license": "GPL-3.0-or-later (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2026",
+   "tags": [
+    "sports"
+   ],
+   "description": "Bowling, with several kinds of bowling to switch between. Ported to TIC-80 by its maker from the full version.",
+   "website": "https://github.com/Daniel-Hanrahan-Tools-and-Games/Bowling_Mega_Mix_Compacted",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "Bowling_Mega_Mix_Compacted.tic",
+     "url": "https://raw.githubusercontent.com/Daniel-Hanrahan-Tools-and-Games/Bowling_Mega_Mix_Compacted/d8696004c946c06923dc4cf607e1814616fdc9c7/Bowling_Mega_Mix_Compacted.tic",
+     "sha256": "9095d685bd13c88c807e03b8aaa5a546755fe3bdfc4d2f88972fd91fc33aaa13",
+     "size": 11165
+    }
+   ],
+   "commit": "d8696004c946c06923dc4cf607e1814616fdc9c7"
+  },
+  {
+   "slug": "gh-tic-guide-the-marble",
+   "title": "Guide the Marble",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "Daniel-Hanrahan-Tools-and-Games/Guide_The_Marble_Compacted",
+   "developer": "Daniel Hanrahan",
+   "license": "GPL-3.0-or-later (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2025",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "Guide the marble. Ported to TIC-80 by its maker from the full version.",
+   "website": "https://github.com/Daniel-Hanrahan-Tools-and-Games/Guide_The_Marble_Compacted",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "Guide_The_Marble_Compacted.tic",
+     "url": "https://raw.githubusercontent.com/Daniel-Hanrahan-Tools-and-Games/Guide_The_Marble_Compacted/fcf157b46c84d8a1857d8e169db5de6525f4554b/Guide_The_Marble_Compacted.tic",
+     "sha256": "7b597257a3013cac720afae8048594b99ed1199a9e67dac6e374e636ed249595",
+     "size": 15427
+    }
+   ],
+   "commit": "fcf157b46c84d8a1857d8e169db5de6525f4554b"
+  },
+  {
+   "slug": "gh-tic-quest-for-chalice",
+   "title": "Quest for Chalice",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "Daniel-Hanrahan-Tools-and-Games/Quest_For_Chalice_Compacted",
+   "developer": "Daniel Hanrahan",
+   "license": "GPL-3.0-or-later (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2025",
+   "tags": [
+    "platformer"
+   ],
+   "description": "A platform game: run and jump on a quest for the chalice. Ported to TIC-80 by its maker from the full version.",
+   "website": "https://github.com/Daniel-Hanrahan-Tools-and-Games/Quest_For_Chalice_Compacted",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "Quest_For_Chalice_Compacted.tic",
+     "url": "https://raw.githubusercontent.com/Daniel-Hanrahan-Tools-and-Games/Quest_For_Chalice_Compacted/52b22c6d78196146acee36d3625d0267a907b060/Quest_For_Chalice_Compacted.tic",
+     "sha256": "97ed3e3e6b682052b11afd39976ef28a91abec3ca7e87218339a5bf2b0638c6b",
+     "size": 16419
+    }
+   ],
+   "commit": "52b22c6d78196146acee36d3625d0267a907b060"
+  },
+  {
+   "slug": "gh-tic-the-crusade-campaign-for-iberia",
+   "title": "The Crusade Campaign for Iberia",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "Daniel-Hanrahan-Tools-and-Games/The_Crusade_Campaign_For_Iberia_Video_Game_Adaptation_Compacted",
+   "developer": "Daniel Hanrahan",
+   "license": "GPL-3.0-or-later (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2026",
+   "tags": [
+    "strategy"
+   ],
+   "description": "A strategy game: choose which city to attack next and conquer them one by one. A video game version of the maker's own game.",
+   "website": "https://github.com/Daniel-Hanrahan-Tools-and-Games/The_Crusade_Campaign_For_Iberia_Video_Game_Adaptation_Compacted",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "The_Crusade_Campaign_For_Iberia_Video_Game_Compacted.tic",
+     "url": "https://raw.githubusercontent.com/Daniel-Hanrahan-Tools-and-Games/The_Crusade_Campaign_For_Iberia_Video_Game_Adaptation_Compacted/a4392dbe713294872447265c3901585074abde0f/The_Crusade_Campaign_For_Iberia_Video_Game_Compacted.tic",
+     "sha256": "3f6bd8ed2ffa090f4349b07e8d0c02ce91bfa153e19c80d2ea65d51cf7997c88",
+     "size": 6014
+    }
+   ],
+   "commit": "a4392dbe713294872447265c3901585074abde0f"
+  },
+  {
+   "slug": "gh-tic-comets",
+   "title": "Comets",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "",
+   "developer": "Nalquas",
+   "license": "GPL-3.0",
+   "date": "2017",
+   "tags": [
+    "shooter"
+   ],
+   "description": "A classic arcade shooter: steer your ship and blast the comets.",
+   "website": "https://tic80.com/play?cart=165",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "comets.tic",
+     "url": "https://tic80.com/cart/0eef219b097c6581f3854559ae357f73/comets.tic",
+     "sha256": "70a04b1da8361a8ba160979694b7d89528199c748e51f6046ed4db780d5e9d22",
+     "size": 38017
+    }
+   ],
+   "via": "tic80.com"
+  },
+  {
+   "slug": "gh-tic-mainfighter",
+   "title": "MainFighter",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "",
+   "developer": "Nalquas",
+   "license": "GPL-3.0",
+   "date": "2017",
+   "tags": [
+    "shooter"
+   ],
+   "description": "A rail shooter set in a fake-3D world, made for #FC_JAM.",
+   "website": "https://tic80.com/play?cart=287",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "mainfighter.tic",
+     "url": "https://tic80.com/cart/0125e2720695220fbe4a5be0cb7c6368/mainfighter.tic",
+     "sha256": "3c32513d1cb1ee9d184f4bd1d5a2d54e1bae1786408846a1d552cd94491a4e12",
+     "size": 102875
+    }
+   ],
+   "via": "tic80.com"
+  },
+  {
+   "slug": "gh-tic-raycast-racer",
+   "title": "Raycast Racer",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "",
+   "developer": "Nalquas",
+   "license": "GPL-3.0",
+   "date": "2018",
+   "tags": [
+    "racing"
+   ],
+   "description": "A racing game drawn with raycasting.",
+   "website": "https://tic80.com/play?cart=693",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "raycast_racer.tic",
+     "url": "https://tic80.com/cart/6ccd5363773e7c2dd3dba51343209c9d/raycast_racer.tic",
+     "sha256": "d4de625c812ff0a8d5c2d45501e41248361b9c581794f973ed824b7ea8af029c",
+     "size": 114376
+    }
+   ],
+   "via": "tic80.com"
+  },
+  {
+   "slug": "gh-tic-tanks",
+   "title": "Tanks",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "",
+   "developer": "Nalquas",
+   "license": "GPL-3.0",
+   "date": "2017",
+   "tags": [
+    "action"
+   ],
+   "description": "A two-player arcade battle between tanks.",
+   "website": "https://tic80.com/play?cart=192",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "tanks.tic",
+     "url": "https://tic80.com/cart/147a0e39bfcd5657dab9d908c806651c/tanks.tic",
+     "sha256": "cdc2248fa29658e4f05d7b8057b2245f0e8e1701ced3b5cf5e152fe788aa0dd9",
+     "size": 45245
+    }
+   ],
+   "via": "tic80.com"
+  },
+  {
+   "slug": "gh-tic-grow-quickly",
+   "title": "Grow Quickly",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "",
+   "developer": "congusbongus",
+   "license": "MIT",
+   "date": "2019",
+   "tags": [
+    "arcade"
+   ],
+   "description": "Grow plants and collect fruit! An arcade farming game.",
+   "website": "https://tic80.com/play?cart=964",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "grow_quickly.tic",
+     "url": "https://tic80.com/cart/c0d516a377ccdb26ac4b787832da57cb/grow_quickly.tic",
+     "sha256": "00f2a9c00c6894a12beac88da0857b33b5229acd6b2f385467e42497f9ddea74",
+     "size": 87682
+    }
+   ],
+   "via": "tic80.com"
+  },
+  {
+   "slug": "gh-tic-sam-hill",
+   "title": "Sam Hill",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "",
+   "developer": "Tech3599 (lead, programmer), Wizbird (artist), dinkst (composer)",
+   "license": "GPL-3.0 (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2023",
+   "tags": [
+    "platformer"
+   ],
+   "description": "A metroidvania with a \"cozy hell\" theme. Still being made.",
+   "website": "https://tic80.com/play?cart=3397",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "sam_hill.tic",
+     "url": "https://tic80.com/cart/e7932700931995ba47ac4c3ff4da446d/sam_hill.tic",
+     "sha256": "c14d7d8c53c443b643cf778bc58b3aaf8bdcf291c88a1ddcb88e0e0da4c27c1d",
+     "size": 78297
+    }
+   ],
+   "via": "tic80.com"
+  },
+  {
+   "slug": "gh-tic-plant-push",
+   "title": "Plant Push",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "fa-mi-lu-si/PlantPush",
+   "developer": "Samuel Familusi",
+   "license": "MIT",
+   "date": "2024",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "Help the garden, and the garden helps you: a puzzle game about pushing plants.",
+   "website": "https://github.com/fa-mi-lu-si/PlantPush",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "game.tic",
+     "url": "https://raw.githubusercontent.com/fa-mi-lu-si/PlantPush/50806c353945e731c1a219c3c37af07abe5c7fd9/game.tic",
+     "sha256": "8ae8b21b69bce6d35d07616e60b1db54d2d1794a2ca58457a67107ec376afc87",
+     "size": 98122
+    }
+   ],
+   "commit": "50806c353945e731c1a219c3c37af07abe5c7fd9"
+  },
+  {
+   "slug": "gh-tic-runner",
+   "title": "Runner",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "OMerkel/tic80_pico8",
+   "developer": "Oliver Merkel",
+   "license": "MIT",
+   "date": "2026",
+   "tags": [
+    "platformer"
+   ],
+   "description": "A platform game with ladders, bars, traps and treasure: dig holes to trap the guards chasing you, and collect every box to finish the level.",
+   "website": "https://github.com/OMerkel/tic80_pico8/tree/474e48d4677d1a50271104d9e345945ce420d19e/tic80/runner",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "runner.tic",
+     "url": "https://raw.githubusercontent.com/OMerkel/tic80_pico8/474e48d4677d1a50271104d9e345945ce420d19e/tic80/runner/runner.tic",
+     "sha256": "268b1042a397b554060761965e03c107e56fc25ab59cda4721d2d697806e65c6",
+     "size": 44826
+    }
+   ],
+   "commit": "474e48d4677d1a50271104d9e345945ce420d19e"
+  },
+  {
+   "slug": "gh-tic-shadow-over-the-twelve-lands",
+   "title": "Shadow Over the Twelve Lands",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "",
+   "developer": "Bruno Oliveira",
+   "license": "Apache-2.0",
+   "date": "2019",
+   "tags": [
+    "rpg"
+   ],
+   "description": "A classic-style role-playing game.",
+   "website": "https://tic80.com/play?cart=873",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "shadow_over_the_twelve_lands.tic",
+     "url": "https://tic80.com/cart/6be8b893b406f5178eb7509906f71f3e/shadow_over_the_twelve_lands.tic",
+     "sha256": "bf072866b68962e517e367d2815d5bf25f1d181cc4d485076e390c37aec52280",
+     "size": 328826
+    }
+   ],
+   "via": "tic80.com"
+  },
+  {
+   "slug": "gh-tic-ultimate-tic-tac-toe-new-rules",
+   "title": "Ultimate Tic-tac-toe: New Rules!",
+   "platform": "TIC80",
+   "typetag": "game",
+   "repo": "",
+   "developer": "Skeptim",
+   "license": "GPL-3.0 (code), CC-BY-SA-4.0 (art and sound)",
+   "date": "2021",
+   "tags": [
+    "puzzle"
+   ],
+   "description": "A tic-tac-toe within a tic-tac-toe, for one or two players.",
+   "website": "https://tic80.com/play?cart=2452",
+   "screenshots": [],
+   "files": [
+    {
+     "filename": "ultimate_tic_tac_toe_new_rules.tic",
+     "url": "https://tic80.com/cart/2c37868cbb3c13b3b4785cd6d2bea74d/ultimate_tic_tac_toe_new_rules.tic",
+     "sha256": "e035b8fbdfa47085bc8246a71b60278293872a27ce1612493b31b8cd7bc8cb72",
+     "size": 156507
+    }
+   ],
+   "via": "tic80.com"
   }
  ]
 }

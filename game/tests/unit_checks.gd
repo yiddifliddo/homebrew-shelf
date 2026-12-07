@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.7.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.8.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -15,6 +15,8 @@ const PixelFont = preload("res://scripts/pixel_font.gd")
 const FloppySound = preload("res://scripts/floppy_sound.gd")
 const LoadingScreen = preload("res://scripts/loading_screen.gd")
 const Updater = preload("res://scripts/updater.gd")
+const Tic80Cart = preload("res://scripts/tic80_cart.gd")
+const Hub = preload("res://scripts/hub_client.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -232,6 +234,7 @@ func _initialize() -> void:
 	_v050_checks()
 	_v060_checks()
 	_v070_checks()
+	_v080_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -562,6 +565,117 @@ func _v070_checks() -> void:
 	all.sort()
 	check(seen == all, "the shelf wall shows every console once")
 	check(Catalog.NAMES.has("ARDUBOY") and Catalog.ACCEPTED.has("arduboy"), "the Arduboy has a name and a Batocera folder")
+
+
+## v0.8.0: TIC-80 games from their makers' projects and their makers' own uploads on
+## tic80.com, with the cover read from inside each cartridge.
+func _v080_checks() -> void:
+	var tic := {"filename": "Game.tic"}
+	check(Catalog.target_for({"platform": "TIC80"}, tic) == {"system": "tic80", "ext": "tic"},
+		"a TIC-80 cartridge (.tic) goes in Batocera's tic80 folder")
+	check(Catalog.target_for({"platform": "GB"}, tic).is_empty() and Catalog.target_for({"platform": "ARDUBOY"}, tic).is_empty(),
+		"a .tic file for any other console is refused")
+	check(Catalog.target_for({"platform": "TIC80"}, {"filename": "game.png"}).is_empty()
+		and Catalog.target_for({"platform": "TIC80"}, {"filename": "game.lua"}).is_empty(),
+		"a TIC-80 game that isn't a .tic cartridge is refused (Batocera only lists .tic)")
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Curated.LIST_PATH))
+	var listed := (raw.games as Array).filter(func(e): return str(e.get("platform", "")) == "TIC80")
+	var tics := Curated.load_list().filter(func(e): return str(e.platform) == "TIC80")
+	check(listed.size() >= 40 and tics.size() == listed.size(), "every TIC-80 game in the list is valid (%d of %d)" % [tics.size(), listed.size()])
+	var slugs := {}
+	var pinned := true
+	var licences := true
+	var names_ok := true
+	for e in tics:
+		slugs[e.slug] = true
+		var f: Dictionary = e.files[0]
+		if Catalog.from_tic80_site(e):
+			var hash := str(f.url).trim_prefix(Catalog.TIC80_CART).get_slice("/", 0)
+			if hash.length() != 32 or not hash.is_valid_hex_number():
+				pinned = false
+		else:
+			var base := "https://raw.githubusercontent.com/%s/" % str(e.repo)
+			var commit := str(f.url).trim_prefix(base).get_slice("/", 0)
+			if not str(f.url).begins_with(base) or commit.length() != 40 or not commit.is_valid_hex_number():
+				pinned = false
+		if ["", "Proprietary", "<null>"].has(str(e.get("license", ""))):
+			licences = false
+		if not str(e.slug).begins_with("gh-tic-") or Catalog.ext_of(Catalog.rom_name(f)) != "tic" or int(f.size) > Curated.MAX_TIC_BYTES:
+			names_ok = false
+	check(slugs.size() == tics.size(), "no two TIC-80 games share a slug")
+	check(pinned, "every TIC-80 file is pinned: to a commit of its maker's project, or to a tic80.com upload's fingerprint address")
+	check(licences, "every TIC-80 game has a licence that allows sharing it")
+	check(names_ok, "every TIC-80 game is a .tic under 1 MB, with a gh-tic- slug")
+	var site: Dictionary = (listed.filter(func(e): return Catalog.from_tic80_site(e))[0] as Dictionary).duplicate(true)
+	check(Curated.valid(site) and str(site.get("repo", "")) == "", "a game from its maker's tic80.com upload is accepted, with no GitHub project")
+	var other := site.duplicate(true)
+	other.platform = "ARDUBOY"
+	check(not Curated.valid(other), "only TIC-80 games can come from tic80.com")
+	other = site.duplicate(true)
+	other.files[0].url = "https://example.com/cart/game.tic"
+	check(not Curated.valid(other), "a tic80.com game must download from tic80.com's cartridge addresses")
+	other = site.duplicate(true)
+	other.erase("via")
+	check(not Curated.valid(other), "a tic80.com address isn't accepted for a game not marked as from tic80.com")
+	other = site.duplicate(true)
+	other.via = Catalog.COLLECTION_VIA
+	check(not Curated.valid(other), "a TIC-80 game can't be marked as from the Arduboy Collection")
+	other = site.duplicate(true)
+	other.files[0].size = Curated.MAX_TIC_BYTES + 1
+	check(not Curated.valid(other), "a TIC-80 file over 1 MB is refused")
+	site["source"] = "github"
+	check(Catalog.source_credit(site).begins_with("From its maker's own upload on tic80.com (tic80.com/")
+		and Catalog.source_line(site).begins_with("Downloaded from its maker's own upload on tic80.com"), "a tic80.com game credits its maker's upload")
+	check(Catalog.report_url(site, "x", "0.8.0").contains("from%20tic80.com"), "a broken tic80.com download is reported as tic80.com's")
+	check(Installer.source_of(site) == "tic80.com", "Installed games says a tic80.com game came from tic80.com")
+	check(Hub._site("https://tic80.com/cart/0123/x.tic") == "tic80.com" and Hub._site("https://raw.githubusercontent.com/a/b") == "GitHub",
+		"download errors name tic80.com when it is tic80.com that failed")
+	var gh: Dictionary = tics.filter(func(e): return not Catalog.from_tic80_site(e))[0]
+	check(Catalog.source_credit(gh).begins_with("From the author's GitHub project"), "a TIC-80 game on its maker's project credits the project")
+	check(Catalog.rom_base({"title": "Surf", "slug": "s"}, "tic80") == "Surf (game)"
+		and Catalog.rom_base({"title": "CONSOLE", "slug": "s"}, "tic80") == "CONSOLE (game)",
+		"a TIC-80 game is never saved as surf.tic or console.tic (they open TIC-80's cartridge browser)")
+	check(Catalog.rom_base({"title": "Surf", "slug": "s"}, "gb") == "Surf" and Catalog.rom_base({"title": "Surfing", "slug": "s"}, "tic80") == "Surfing",
+		"other names are left as they are")
+	var expected: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/tic80/expected.json"))
+	var covers_ok := 0
+	for name in expected:
+		var img := Tic80Cart.cover(FileAccess.get_file_as_bytes("res://tests/fixtures/tic80/" + name))
+		var got = null
+		if img != null:
+			var h := HashingContext.new()
+			h.start(HashingContext.HASH_SHA256)
+			h.update(img.get_data())
+			got = h.finish().hex_encode()
+		if got == expected[name]:
+			covers_ok += 1
+	check(covers_ok == expected.size() and expected.size() == 9,
+		"TIC-80 covers read the same as Pillow reads them: screens with and without a palette, one saved without its trailing zeros, plain, interlaced and busy GIFs, none (%d of %d)" % [covers_ok, expected.size()])
+	check(Tic80Cart.blocks(FileAccess.get_file_as_bytes("res://tests/fixtures/tic80/broken.tic")).is_empty()
+		and Tic80Cart.blocks(FileAccess.get_file_as_bytes("res://tests/fixtures/tic80/screen.tic")).size() == 3,
+		"a damaged cartridge is recognised, and a good one's blocks are found")
+	var tmp := OS.get_temp_dir().path_join("hbs_tic_cover.png")
+	check(Tic80Cart.save_cover(ProjectSettings.globalize_path("res://tests/fixtures/tic80/gif.tic"), tmp) and Image.load_from_file(tmp).get_size() == Vector2i(240, 136)
+		and not Tic80Cart.save_cover(ProjectSettings.globalize_path("res://tests/fixtures/tic80/nocover.tic"), tmp + ".none"),
+		"a cover is saved as a 240 x 136 PNG for Batocera's list, and a cartridge without one saves nothing")
+	DirAccess.remove_absolute(tmp)
+	var count: Array = tics.filter(func(e): return str(e.title) == "CountNumbers")
+	var split: Array = tics.filter(func(e): return str(e.title) == "MathSplit")
+	check(count.size() == 1 and split.size() == 1 and not Catalog.uses_cart_cover(count[0]) and Catalog.uses_cart_cover(split[0]),
+		"CountNumbers shows no picture (its cartridge carries MathSplit's cover); MathSplit shows its own")
+	check(tics.filter(func(e): return not Catalog.uses_cart_cover(e)).size() == 1 and not Catalog.uses_cart_cover({"platform": "ARDUBOY"}),
+		"every other TIC-80 game uses the cover inside its cartridge")
+	other = site.duplicate(true)
+	other.erase("source")
+	other.cover = "no"
+	check(not Curated.valid(other), "the cover switch must be true or false")
+	var ardu: Dictionary = (raw.games as Array).filter(func(e): return str(e.get("platform", "")) == "ARDUBOY")[0].duplicate(true)
+	ardu.cover = false
+	check(not Curated.valid(ardu), "only TIC-80 games have a cover switch")
+	var third: Array = Catalog.SHELVES[2]
+	check(third.has("ARDUBOY") and third.has("TIC80"), "the TIC-80 sits on the third shelf, beside the Arduboy")
+	check(Catalog.NAMES.get("TIC80", "") == "TIC-80" and Catalog.ACCEPTED.get("tic80", []) == ["tic"]
+		and Bios.status("tic80", {}, true).text == "No BIOS needed", "the TIC-80 has a name, a Batocera folder that takes .tic, and needs no BIOS")
 
 
 func _make_zip(path: String, files: Dictionary) -> void:

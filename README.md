@@ -4,10 +4,11 @@
 
 > **Disclaimer:** Homebrew Shelf doesn't host any games. Every game belongs to its
 > creator / developer and downloads straight from where they publish it: Homebrew Hub,
-> the developer's own GitHub project, or (for some Arduboy games) Erwin Ried's Arduboy
-> Collection. Homebrew Shelf never provides BIOS files or commercial games.
+> the developer's own GitHub project, Erwin Ried's Arduboy Collection (for some Arduboy
+> games), or the maker's own upload on tic80.com (for some TIC-80 games). Homebrew Shelf
+> never provides BIOS files or commercial games.
 
-Version 0.7.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.8.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -18,7 +19,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.7.0,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.8.0,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -29,7 +30,10 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
   - **Third shelf:** Arduboy, the credit-card-sized games console, 190 hand-checked
     games from their authors' GitHub projects or from
     [Erwin Ried's Arduboy Collection](https://github.com/eried/ArduboyCollection), the
-    community archive of Arduboy games (see [Arduboy games](#arduboy-games)).
+    community archive of Arduboy games (see [Arduboy games](#arduboy-games)). Beside it,
+    TIC-80, the fantasy console, with 42 hand-checked games from their makers' GitHub
+    projects or their makers' own uploads on [tic80.com](https://tic80.com) (see
+    [TIC-80 games](#tic-80-games)).
 - **Ports:** whole PC games that run natively on Batocera, installed into its Ports
   folder the way Batocera's wiki lays them out. The first is **Rush of Power**, a Cold
   War strategy game.
@@ -73,7 +77,8 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![Fan patches: a patch ready to make](docs/screenshots/patches-ready.png) | ![Fan patches: a patched copy made](docs/screenshots/patches.png) |
 | ![Updates: a newer version is ready](docs/screenshots/update.png) | ![Updates: the new version downloading on the TV](docs/screenshots/updating.png) |
 | ![A Port already put in Ports another way](docs/screenshots/already-there.png) | ![The start-up screen](docs/screenshots/startup.png) |
-| ![The shelf wall scrolled down to the Arduboy](docs/screenshots/shelf-wall.png) | ![An Arduboy game from the Arduboy Collection](docs/screenshots/arduboy.png) |
+| ![The shelf wall scrolled down to the Arduboy and TIC-80](docs/screenshots/shelf-wall.png) | ![An Arduboy game from the Arduboy Collection](docs/screenshots/arduboy.png) |
+| ![TIC-80 games, with the cover from inside the cartridge](docs/screenshots/tic80-list.png) | ![A TIC-80 game from its maker's upload on tic80.com](docs/screenshots/tic80.png) |
 
 ## Install on Batocera
 
@@ -193,6 +198,7 @@ the disk, and a clunk as it stops.
 | Master System | `/userdata/roms/mastersystem` |
 | Ports | `/userdata/roms/ports` (the launcher `<Name>.sh`, and the game in `.data/<Name>/`) |
 | Arduboy | `/userdata/roms/arduboy` (a `.hex` file) |
+| TIC-80 | `/userdata/roms/tic80` (a `.tic` cartridge) |
 
 Games that come in a zip file are taken out of it, so Batocera gets just the game.
 
@@ -334,6 +340,40 @@ The choice is `tools/arduboy_games.json`, and `python3 tools/make_arduboy_list.p
 downloads each file, checks it, and writes it into the list with its size and
 fingerprint (and writes `docs/ARDUBOY.md`).
 
+### TIC-80 games
+
+TIC-80 is a fantasy console: a made-up games machine with a 240 x 136 screen and 16
+colours, for which people make small games as cartridges (`.tic` files). Batocera plays
+them with its TIC-80 emulator, with no BIOS needed. Its 42 games are on the same list,
+checked the same way, plus:
+
+- **Where they come from:** the maker's own GitHub project, pinned to an exact commit,
+  or the maker's own upload on [tic80.com](https://tic80.com), TIC-80's cartridge site,
+  when the maker states a licence that allows sharing it (on the game's page, in the
+  cartridge or in their own project). A tic80.com download address includes the
+  cartridge's fingerprint, so the file can't change. The game's details say which
+  source, and so does Batocera's game list.
+- **Written in Lua:** TIC-80 games can be written in several languages, but Batocera's
+  TIC-80 only runs Lua, so games in other languages aren't included.
+- **Plays with a controller:** games that need a mouse or keyboard aren't included. A
+  few games that use the keyboard only as an extra (to type an optional code, say) were
+  checked by hand and are.
+- **Plays on its own:** a maker's work copy that loads its program from other files
+  isn't included.
+- **The cover is inside the cartridge:** a TIC-80 cartridge carries the picture its
+  maker saved with it, and that is the game's picture on the details screen and in
+  Batocera's game list. Homebrew Shelf reads the picture itself; nothing in the
+  cartridge is run. 25 of the 42 games have one; the rest show no picture (and so does
+  CountNumbers, whose cartridge carries MathSplit's cover by mistake).
+- **Never saved as `surf.tic` or `console.tic`:** TIC-80 treats those names specially
+  (they open its cartridge browser), so a game with such a name gets another.
+- **No other companies' characters or game names,** as for every game on the list.
+
+Every game, its maker, licence and source are in [docs/TIC80.md](docs/TIC80.md). The
+choice is `tools/tic80_games.json`, and `python3 tools/make_tic80_list.py` downloads each
+cartridge, checks it, and writes it into the list with its size and fingerprint (and
+writes `docs/TIC80.md`).
+
 ## Report a broken download
 
 When a download is broken, the TV shows `?LOAD ERROR`, then a **QR code**, and the
@@ -364,12 +404,13 @@ message under the game says what went wrong.
 Requests go through the forms on
 [this project's Issues page](https://github.com/yiddifliddo/homebrew-shelf/issues/new/choose):
 
-- **Add a game:** for a Super Nintendo, Mega Drive, Master System, Ports or Arduboy
-  game on GitHub. Every request is labelled **needs review**, and **nothing is added until it
+- **Add a game:** for a Super Nintendo, Mega Drive, Master System, Ports, Arduboy or
+  TIC-80 game on GitHub (or, for TIC-80, on tic80.com). Every request is labelled **needs review**, and **nothing is added until it
   has been checked:**
   1. **The rules above:** original work, a licence that allows sharing, finished, and
      no BIOS or commercial game data needed.
-  2. **The download:** one fixed file (a release, or a file at a fixed commit). Its size
+  2. **The download:** one fixed file (a release, a file at a fixed commit, or a
+     tic80.com cartridge address, which includes its fingerprint). Its size
      and SHA-256 fingerprint are recorded, and `tools/check_github_list.py` checks it.
   3. **It runs on Batocera.**
   4. **Approved by Yiddifliddi.** Approved games arrive with the next version, and the
@@ -377,7 +418,8 @@ Requests go through the forms on
      reason.
 - **Remove my game:** for developers. It's labelled **removal request** and handled
   first: the game comes off the list in the next version. That includes an Arduboy
-  game that downloads from Erwin Ried's Arduboy Collection.
+  game that downloads from Erwin Ried's Arduboy Collection, and a TIC-80 game that
+  downloads from its maker's upload on tic80.com (the upload itself stays as it is).
 - **Game Boy, Game Boy Color, Game Boy Advance and NES games** come from Homebrew Hub.
   Add them to Homebrew Hub's databases (linked on the Issues page) and they appear in
   Homebrew Shelf by themselves.
@@ -389,10 +431,14 @@ Requests go through the forms on
   Requests identify themselves as `HomebrewShelf/<version>`.
 - **GitHub** (`raw.githubusercontent.com`, and `github.com`, which sends release
   downloads on to `release-assets.githubusercontent.com`): only when you look at a
-  Super Nintendo, Mega Drive, Master System, Ports or Arduboy game's picture, or choose
-  Install. The list of these games comes with the app, so browsing them needs no
+  Super Nintendo, Mega Drive, Master System, Ports, Arduboy or TIC-80 game's picture,
+  or choose Install. The list of these games comes with the app, so browsing them needs no
   internet. Arduboy games and pictures from Erwin Ried's Arduboy Collection come from
   `raw.githubusercontent.com` too.
+- **tic80.com** (`tic80.com`): only when you look at a TIC-80 game from tic80.com, or
+  choose Install. A TIC-80 game's picture is inside its cartridge, so looking at one
+  downloads the cartridge (tens of KB, from tic80.com or GitHub) once; it is checked
+  against its fingerprint, kept in the cache, and never run.
 - **EmulationStation's local service** (`127.0.0.1:1234`): used to add and remove
   games. It never leaves the machine.
 - **Batocera's BIOS check** (`batocera-systems`): runs on the machine and only reads
@@ -422,6 +468,11 @@ Requests go through the forms on
 - **An Arduboy game I know isn't on the shelf:** it may need the Arduboy FX chip,
   which Batocera's emulator doesn't have, or its author hasn't stated a licence that
   allows sharing it. You can ask for it with the **Add a game** form.
+- **A TIC-80 game I know isn't on the shelf:** it may be written in a language other
+  than Lua (Batocera's TIC-80 only runs Lua), need a mouse or keyboard, or its maker
+  hasn't stated a licence that allows sharing it. You can ask for it with the **Add a
+  game** form.
+- **A TIC-80 game shows no picture:** its maker didn't save a cover in the cartridge.
 - **An Arduboy game won't start:** check that Batocera's Arduboy system uses the
   Arduous emulator (its default).
 - **A game says MISSING in Installed games:** its file was deleted or moved outside
@@ -460,8 +511,9 @@ Requests go through the forms on
 tools/build_linux.sh            # checks, export, package -> build/HomebrewShelf-v<version>-batocera.zip
 python3 tools/check_github_list.py                                                                   # every GitHub-list download
 python3 tools/make_arduboy_list.py                                                                   # remake the Arduboy games from tools/arduboy_games.json
+python3 tools/make_tic80_list.py                                                                     # remake the TIC-80 games from tools/tic80_games.json
 godot --headless --path game --script res://tests/unit_checks.gd                                    # catalogue rules (offline)
-godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/roms --es=<mock url>  # real Homebrew Hub and GitHub
+godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/roms --es=<mock url>  # real Homebrew Hub, GitHub and tic80.com
 godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
 godot --headless --path game --script res://tests/intro_check.gd -- --roms=/tmp/roms --es=http://127.0.0.1:9  # the start-up screen
 godot --headless --path game --script res://tests/patch_check.gd -- --roms=/tmp/roms --patches=/tmp/patches --es=<mock url>  # fan patches, end to end
@@ -472,6 +524,7 @@ python3 tools/release_notes.py <version>                                        
 godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch --broken-url=<url> --release-dir=<folder> --release-url=<test server> --update-url=<test server>/latest.json --app-dir=/tmp/ports/.data/HomebrewShelf  # screenshot tour
 python3 tools/make_patch_fixtures.py [path/to/bps-diff]                                             # remake the fan patch test files
 python3 tools/make_qr_fixtures.py                                                                   # remake the QR code test file
+python3 tools/make_tic80_fixtures.py                                                                # remake the TIC-80 cover test cartridges
 ```
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
@@ -508,6 +561,10 @@ independent tool. It is only used to make the test files; nothing from it is shi
 [qrcode](https://pypi.org/project/qrcode/) (`pip install qrcode opencv-python-headless
 numpy`) to make 53 codes, versions 1 to 36, which the app's own QR code maker must match
 module for module, and reads a report address back with OpenCV's QR reader.
+`make_tic80_fixtures.py` uses [Pillow](https://pypi.org/project/pillow/) (`pip install
+pillow`) to make nine small test cartridges (made-up pictures, no real games) and to
+read their covers, so the app's own TIC-80 cover reader, GIF pictures included, is
+tested against an independent image library. Nothing from it is shipped.
 The weekly download check (`.github/workflows/check-downloads.yml`) can also be run by
 hand from the **Actions** tab.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
@@ -519,11 +576,17 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 - **Homebrew Shelf:** © 2026 Yiddifliddi, under the MIT licence (see `LICENSE`).
 - **Games and screenshots:** belong to their creators / developers. Homebrew Shelf
   doesn't host them: it only fetches them from Homebrew Hub, from the developers' own
-  GitHub projects, or from Erwin Ried's Arduboy Collection, on your behalf.
+  GitHub projects, from Erwin Ried's Arduboy Collection, or from the makers' own
+  uploads on tic80.com, on your behalf.
 - **[Arduboy Collection](https://github.com/eried/ArduboyCollection):** kept by Erwin
   Ried and the Arduboy community. Each game in it is under its own licence and belongs
   to its author. Arduboy is a trademark of its owner; Homebrew Shelf isn't connected
   with it.
+- **[TIC-80](https://tic80.com):** the fantasy console by Vadim Grigoruk (nesbox) and
+  its contributors. Each cartridge belongs to its maker. To draw the covers of older
+  cartridges, Homebrew Shelf knows TIC-80's two standard palettes, Sweetie 16 by
+  GrafxKid and DB16 by DawnBringer. Homebrew Shelf isn't connected with TIC-80 or
+  tic80.com.
 - **[Homebrew Hub](https://github.com/gbdev/homebrewhub):** run by the gbdev community.
   Its databases are [gbdev/database](https://github.com/gbdev/database),
   [gbadev-org/games](https://github.com/gbadev-org/games) and
@@ -542,6 +605,41 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.8.0
+
+- **A new console: TIC-80, with 42 games.** TIC-80 is a fantasy console, a made-up
+  games machine that people make small games for, and Batocera plays its cartridges
+  with its TIC-80 emulator, with no BIOS needed. Its cartridge stands beside the
+  Arduboy on the third shelf. Games install into `/userdata/roms/tic80` as `.tic` files,
+  with their picture and credit in Batocera's game list, like every other console.
+- **Where they come from:** the maker's own GitHub project, or the maker's own upload on
+  [tic80.com](https://tic80.com), TIC-80's cartridge site, when the maker states a
+  licence that allows sharing it. The details screen and Batocera's game list say
+  which, and so do Installed games and a broken download's report.
+- **Covers from inside the cartridge:** a TIC-80 cartridge carries the picture its
+  maker saved with it, and Homebrew Shelf reads it (a screen of colours, or a GIF
+  picture in older cartridges) for the details screen and Batocera's game list. Nothing
+  in the cartridge is run. 25 of the 42 games have one.
+- **Checked like the rest of the list:** every game has a licence that allows sharing,
+  every file is pinned (to an exact commit, or to a tic80.com address that includes its
+  fingerprint) and must match its size and SHA-256 fingerprint. Every game is written in
+  Lua (the only language Batocera's TIC-80 runs), plays with a controller, and plays on
+  its own. Games that need a mouse or keyboard aren't included, nor are games that use
+  other companies' characters or game names. Every game is listed in
+  [docs/TIC80.md](docs/TIC80.md).
+- **Never `surf.tic` or `console.tic`:** TIC-80 opens its cartridge browser for files
+  with those names, so a game is never saved under them.
+- **Request forms:** **Add a game** has TIC-80 as a console (from GitHub or tic80.com),
+  and **Remove my game** covers games from tic80.com.
+- **For developers:** `tools/make_tic80_list.py` makes the TIC-80 games from the
+  hand-checked choice in `tools/tic80_games.json` (it downloads and checks each
+  cartridge, and writes `docs/TIC80.md`). `tools/make_tic80_fixtures.py` makes nine
+  test cartridges whose covers the app must read the same as Pillow does. 30 more unit
+  checks; the live check installs a TIC-80 game from tic80.com with its cover; the
+  screenshot tour visits the TIC-80 shelf and installs a TIC-80 game.
+- Screenshots retaken with 0.8.0, and two new ones: TIC-80 games with a cover, and a
+  TIC-80 game from tic80.com.
 
 ### 0.7.0
 

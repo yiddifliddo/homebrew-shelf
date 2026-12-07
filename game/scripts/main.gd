@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.7.0 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.8.0 - the app, dressed as a 1970s wood-grain games console:
 ## a wall of shelves of console cartridges (it scrolls), a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, your fan patches, and the games you have installed with
@@ -1514,7 +1514,7 @@ func _installed_preview(slug: String, i: int) -> void:
 	t.add_theme_font_override("font", UiTheme.DISPLAY_FONT)
 	_inst_info.add_child(t)
 	var source := {"homebrew-hub": "from Homebrew Hub", "github": "from the GitHub list",
-		"arduboy-collection": "from the Arduboy Collection", "patch": "fan patch you made"}
+		"arduboy-collection": "from the Arduboy Collection", "tic80.com": "from tic80.com", "patch": "fan patch you made"}
 	var when := _date_text(e.get("installed", ""))
 	_inst_info.add_child(UiTheme.label("%s  ·  %s%s" % [Catalog.system_name(str(e.system)),
 		source.get(str(e.get("source", "")), "installed"), ("  ·  " + when) if when != "" else ""], 24, UiTheme.TAN))

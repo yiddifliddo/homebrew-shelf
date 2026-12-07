@@ -1,8 +1,9 @@
 extends SceneTree
-## Homebrew Shelf v0.7.0 - end-to-end check against the real Homebrew Hub and GitHub.
+## Homebrew Shelf v0.8.0 - end-to-end check against the real Homebrew Hub and GitHub.
 ## Downloads one small NES game from Homebrew Hub, and one game from the GitHub
 ## list, into a temporary ROM folder, registers each with a stand-in
-## EmulationStation service, then removes them again.
+## EmulationStation service, then removes them again. A TIC-80 game is installed from
+## its maker's upload on tic80.com, with the cover read from inside the cartridge.
 ## Run:  godot --headless --path game --script res://tests/live_check.gd -- --roms=<tmp> --es=<url>
 
 const Catalog = preload("res://scripts/catalog.gd")
@@ -68,6 +69,7 @@ func _run() -> void:
 	var un: Dictionary = await inst.uninstall(str(pick.slug))
 	check(un.ok and not FileAccess.file_exists(rom) and not inst.is_installed(str(pick.slug)), "uninstalled: file and record removed")
 	await _github(hub, inst)
+	await _tic80(hub, inst)
 	_done()
 
 
@@ -110,6 +112,36 @@ func _github_one(inst: Node, pick: Dictionary) -> void:
 	check(leftovers.is_empty(), "no temporary download left behind")
 	var un: Dictionary = await inst.uninstall(str(pick.slug))
 	check(un.ok and not FileAccess.file_exists(rom), "uninstalled %s" % pick.title)
+
+
+## TIC-80 games: one from its maker's upload on tic80.com, installed with the cover
+## from inside its cartridge; the list's picture for one on its maker's project; and
+## no picture for a cartridge without a cover.
+func _tic80(hub: Node, inst: Node) -> void:
+	var tics: Array = hub.curated().filter(func(e): return str(e.platform) == "TIC80")
+	var site: Array = tics.filter(func(e): return Catalog.from_tic80_site(e) and str(e.title) == "Comets")
+	check(site.size() == 1, "Comets is on the list, from its maker's upload on tic80.com")
+	if site.is_empty():
+		return
+	var pick: Dictionary = site[0]
+	var res: Dictionary = await inst.install(pick)
+	check(res.ok, "installed %s from tic80.com -> %s (%s)" % [pick.title, res.get("rom", ""), res.get("error", "")])
+	var rom := str(res.get("rom", ""))
+	check(rom.begins_with(Settings.roms_root().path_join("tic80")) and rom.ends_with(".tic") and FileAccess.get_sha256(rom) == str(pick.files[0].sha256),
+		"the cartridge is saved in roms/tic80, and is the checked copy")
+	var image: String = inst.installed().get(str(pick.slug), {}).get("image", "")
+	var img := Image.load_from_file(image) if image != "" else null
+	check(img != null and img.get_size() == Vector2i(240, 136) and image.begins_with(Settings.roms_root().path_join("tic80").path_join("images")),
+		"its cover, from inside the cartridge, is saved for Batocera's list (%s)" % image.get_file())
+	check(res.get("registered", false), "EmulationStation's service accepted the game")
+	var un: Dictionary = await inst.uninstall(str(pick.slug))
+	check(un.ok and not FileAccess.file_exists(rom) and not FileAccess.file_exists(image), "uninstalled %s, with its cover" % pick.title)
+	var gh: Array = tics.filter(func(e): return str(e.title) == "Chunky Tanks")
+	var shot: String = await hub.screenshot(gh[0]) if gh.size() == 1 else ""
+	var pic := Image.load_from_file(shot) if shot != "" else null
+	check(pic != null and pic.get_size() == Vector2i(240, 136), "the list shows a picture for Chunky Tanks, read from its cartridge on its maker's project")
+	var none: Array = tics.filter(func(e): return str(e.title) == "Downhill")
+	check(none.size() == 1 and await hub.screenshot(none[0]) == "", "a cartridge without a cover shows no picture")
 
 
 func _done() -> void:

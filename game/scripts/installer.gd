@@ -1,8 +1,9 @@
 extends Node
-## Homebrew Shelf v0.7.0 - installs and removes games.
+## Homebrew Shelf v0.8.0 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
-## into <roms>/<system>/images/, and tell EmulationStation through its local
+## into <roms>/<system>/images/ (a TIC-80 game's picture is the cover inside its
+## cartridge, saved there as a PNG), and tell EmulationStation through its local
 ## service (/addgames/<system>), the way Batocera's own tools add games. Every
 ## install is recorded in installed.json so it can be removed cleanly.
 ## Games from the GitHub list are downloaded to a temporary file first and only
@@ -23,6 +24,7 @@ const Catalog = preload("res://scripts/catalog.gd")
 const Curated = preload("res://scripts/curated.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Patcher = preload("res://scripts/patcher.gd")
+const Tic80Cart = preload("res://scripts/tic80_cart.gd")
 
 signal progress(text: String, fraction: float)
 signal transfer(done: int, total: int)        ## bytes of the game's download so far
@@ -137,11 +139,13 @@ func install_patch(info: Dictionary) -> Dictionary:
 	return {"ok": true, "error": "", "rom": rom, "registered": reg}
 
 
-## Where an installed game came from, for Installed games: "homebrew-hub", "github"
-## or "arduboy-collection".
+## Where an installed game came from, for Installed games: "homebrew-hub", "github",
+## "arduboy-collection" or "tic80.com".
 static func source_of(entry: Dictionary) -> String:
 	if Catalog.from_collection(entry):
 		return "arduboy-collection"
+	if Catalog.from_tic80_site(entry):
+		return "tic80.com"
 	return "github" if Catalog.is_github(entry) else "homebrew-hub"
 
 
@@ -194,7 +198,7 @@ func install(entry: Dictionary) -> Dictionary:
 	if Catalog.is_port(entry):
 		return await _install_port(entry, file)
 	var folder := Settings.roms_root().path_join(target.system)
-	var base := Catalog.safe_name(str(entry.get("title", "")), slug)
+	var base := Catalog.rom_base(entry, target.system)       # never surf.tic or console.tic
 	var rom := folder.path_join("%s.%s" % [base, target.ext])
 	if FileAccess.file_exists(rom) and not is_installed(slug):
 		rom = folder.path_join("%s (%s).%s" % [base, slug, target.ext])     # someone else's file
@@ -220,6 +224,10 @@ func install(entry: Dictionary) -> Dictionary:
 		var ri: Dictionary = await hub.download(shot, img_path)
 		if ri.ok:
 			image = img_path
+	elif target.system == "tic80" and Catalog.uses_cart_cover(entry):   # the cover inside the cartridge
+		var cover := folder.path_join("images").path_join("%s-image.png" % rom.get_file().get_basename())
+		if Tic80Cart.save_cover(rom, cover):
+			image = cover
 	_installed[slug] = {"system": target.system, "rom": rom, "image": image, "title": str(entry.get("title", "")),
 		"developer": Catalog.developer_text(entry), "source": source_of(entry),
 		"installed": int(Time.get_unix_time_from_system())}

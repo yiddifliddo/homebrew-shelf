@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.7.0 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.8.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
@@ -122,8 +122,10 @@ func _run() -> void:
 	await _wait(1.0)
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
-	_press(JOY_BUTTON_DPAD_DOWN)                # down the wall to the Arduboy shelf
+	_press(JOY_BUTTON_DPAD_DOWN)                # down the wall to the third shelf
 	await _wait(0.6)                            # the wall scrolls
+	_press(JOY_BUTTON_DPAD_LEFT)                # the Arduboy, first on that shelf
+	await _wait(0.3)
 	await _shot("08k_shelf_arduboy")
 	_press(JOY_BUTTON_A)
 	await _wait(1.5)
@@ -149,13 +151,39 @@ func _run() -> void:
 	await _wait(1.5)
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
+	_press(JOY_BUTTON_DPAD_RIGHT)               # the TIC-80, beside the Arduboy
+	await _wait(0.4)
+	await _shot("08o_shelf_tic80")
+	_press(JOY_BUTTON_A)
+	await _wait(1.5)
+	pick = -1                                   # Comets (its maker's upload on tic80.com,
+	for i in main.entries.size():               # with a cover inside the cartridge), or
+		var e: Dictionary = main.entries[i]     # else the first game from tic80.com
+		if str(e.get("via", "")) == "tic80.com" and (pick < 0 or str(e.title) == "Comets"):
+			pick = i
+	pick = maxi(pick, 0)
+	for i in pick:
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.3)
+	await _wait(6.0)                            # the cover is read from the cartridge
+	await _shot("08p_list_tic80")
+	_press(JOY_BUTTON_A)                        # details: where it comes from
+	await _wait(3.0)
+	await _shot("08q_details_tic80")
+	_press(JOY_BUTTON_A)                        # install: a .tic, fingerprint checked
+	await _wait(6.0)
+	await _shot("08r_installed_tic80")
+	_press(JOY_BUTTON_B)                        # back to the list
+	await _wait(1.5)
+	_press(JOY_BUTTON_B)                        # shelf
+	await _wait(1.0)
 	_press(JOY_BUTTON_DPAD_UP)                  # back up the wall (to the Master System)
 	await _wait(0.6)
 	_press(JOY_BUTTON_DPAD_RIGHT)               # Ports
 	await _wait(0.25)
 	var gone := ""                              # delete the Mega Drive game by hand, as a
 	for slug in main.installer.installed():     # player might, so it shows as missing
-		if str(slug).begins_with("gh-") and not str(slug).begins_with("gh-ardu-"):
+		if str(slug).begins_with("gh-") and not str(slug).begins_with("gh-ardu-") and not str(slug).begins_with("gh-tic-"):
 			gone = slug
 			DirAccess.remove_absolute(str(main.installer.installed()[slug].rom))
 	_press(JOY_BUTTON_DPAD_RIGHT)               # "Installed games"

@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.7.0 - request form: add a game to the GitHub list.
+# Homebrew Shelf v0.8.0 - request form: add a game to the GitHub list.
 name: Add a game
 description: Ask for a homebrew game to be added to Homebrew Shelf. Every request is checked before anything is added.
 title: "Add a game: "
@@ -13,9 +13,10 @@ body:
         - **original work:** no copies or ports of commercial games, and no commercial characters, logos or music;
         - **shareable:** released under a licence that allows it to be shared;
         - **finished:** not an early test or a tech demo;
-        - **one fixed download on GitHub:** a release file, or a file at a fixed commit, so its fingerprint can be recorded;
+        - **one fixed download:** a release file or a file at a fixed commit on GitHub (or, for a TIC-80 game, its maker's own upload on tic80.com), so its fingerprint can be recorded;
         - **self-contained:** no BIOS files and no commercial game data needed;
-        - **for an Arduboy game:** a .hex file that plays without the Arduboy FX chip (Batocera doesn't emulate it).
+        - **for an Arduboy game:** a .hex file that plays without the Arduboy FX chip (Batocera doesn't emulate it);
+        - **for a TIC-80 game:** a .tic cartridge written in Lua (the only language Batocera's TIC-80 runs) that plays with a controller, not a mouse or keyboard.
 
         Approved games arrive with the next version of Homebrew Shelf. Game Boy, Game Boy Color, Game Boy Advance and NES games come from Homebrew Hub instead: see the links on the previous page.
   - type: input
@@ -35,6 +36,7 @@ body:
         - Master System
         - Ports (a PC game that runs on Batocera)
         - Arduboy
+        - TIC-80
     validations:
       required: true
   - type: input
@@ -48,6 +50,7 @@ body:
     id: project
     attributes:
       label: GitHub project
+      description: For a TIC-80 game uploaded to tic80.com, its page there instead.
       placeholder: https://github.com/owner/name
     validations:
       required: true
@@ -55,7 +58,7 @@ body:
     id: download
     attributes:
       label: Download link
-      description: A release file, or a file at a fixed commit. Not a link to a branch, which can change.
+      description: A release file, or a file at a fixed commit. Not a link to a branch, which can change. For a TIC-80 game on tic80.com, the cartridge's download link.
       placeholder: https://github.com/owner/name/releases/download/v1.0/game.sfc
     validations:
       required: true
@@ -63,6 +66,7 @@ body:
     id: licence
     attributes:
       label: Licence
+      description: Where the developer states it, for example in the project, or on the game's tic80.com page.
       placeholder: MIT, GPL-3.0, CC BY-SA 4.0 ...
     validations:
       required: true

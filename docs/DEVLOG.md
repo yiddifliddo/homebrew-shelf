@@ -1,5 +1,123 @@
 # Homebrew Shelf - development log
 
+## v0.8.0
+
+**Requested by Yiddifliddi:** the next console from the plan, TIC-80, after 0.7.0
+was "in and working" on Yiddifliddi's Batocera.
+
+**Agreed before building:**
+- **Start building TIC-80** as 0.8.0 (N64 follows as 0.9.0, after testing on
+  Yiddifliddi's Batocera).
+- **Both sources:** the makers' own GitHub projects, and the makers' own uploads on
+  tic80.com when they state a licence that allows sharing, with a courtesy note to
+  those makers in docs/PERMISSIONS.md.
+- **Leave out games that need a mouse or keyboard,** so every game plays with a
+  controller from the sofa.
+
+**Built**
+- **TIC-80 (`catalog.gd`, `curated.gd`):** a new console, `TIC80`, on the third shelf
+  beside the Arduboy, installing `.tic` cartridges into `/userdata/roms/tic80` (Batocera
+  only lists `.tic` there, and needs no BIOS). A `.tic` file goes by its game's console,
+  like a `.hex`, so one listed under any other console is refused. Entries marked
+  `"via": "tic80.com"` must be TIC-80 games whose file is a tic80.com cartridge address
+  (`https://tic80.com/cart/<fingerprint>/<name>.tic`, which can't change); they need no
+  GitHub project and credit the maker's upload on the details screen, in Batocera's game
+  list, in Installed games and in a broken download's report. TIC-80 files may be up to
+  1 MB.
+- **Never `surf.tic` or `console.tic`:** TIC-80 opens its cartridge browser for files
+  with those names, so a game that would be saved as one gets " (game)" added.
+- **Covers from inside the cartridge (`tic80_cart.gd`, new):** a TIC-80 cartridge is a
+  row of blocks; the cover is either a 240 x 136 screen of 4-bit colours drawn with the
+  cartridge's palette (TIC-80's Sweetie 16, or DB16 for cartridges older than 0.80, when
+  it saved none), or a GIF picture in older cartridges. Homebrew Shelf reads both itself,
+  with its own GIF decoder (interlaced pictures too); nothing in the cartridge is run.
+  The list shows it (`hub_client.gd` downloads the cartridge once into the cache,
+  checked against its fingerprint) and the installer saves it as the game's picture for
+  Batocera (`images/<name>-image.png`).
+- **TIC-80 saves blocks without their trailing zero bytes:** the first run over the 42
+  real cartridges found three covers (Suqut, Grow Quickly, Ultimate Tic-tac-toe) that
+  weren't shown, because their screens were shorter than 16,320 bytes. TIC-80 fills a
+  short block with zeros when it loads one, so now Homebrew Shelf does too (screen and
+  palette), and a test cartridge saved that way was added.
+- **CountNumbers' cover:** its cartridge carries MathSplit's cover (byte for byte the
+  same; both are by the same maker), so it would have shown the wrong picture. The list
+  marks it `"cover": false`, and it shows no picture instead. Only TIC-80 games may have
+  that switch, and it must be true or false.
+- **The games (`tools/tic80_games.json`, `tools/make_tic80_list.py`, new):** 42 games, 34
+  from their makers' GitHub projects (each pinned to a commit) and 8 from their makers'
+  own uploads on tic80.com. The tool downloads each cartridge and reads it: its program
+  (joining code banks, highest bank first, as TIC-80 does, and unpacking compressed
+  code), its language and which buttons, keys and mouse it reads. It refuses a cartridge
+  that isn't Lua, reads the mouse or keyboard (unless checked by hand and noted in
+  `controller_checked`), never reads the controller, or loads its program from other
+  files. It writes the list with sizes and SHA-256 fingerprints, plus `docs/TIC80.md`.
+  If any game fails, it writes nothing.
+- **Choosing the games:** from the research's 114 candidate cartridges, 72 were left
+  out:
+  - 26 are written in a language other than Lua (JavaScript 13, Fennel 8, Wren 2, Ruby,
+    MoonScript and WebAssembly 1 each). Batocera's TIC-80 is built with Lua only.
+  - 25 need a mouse or keyboard, including Nibiruman:2080 (it aims with the mouse) and
+    Fairy Ring Pinball (whose cartridge also credits an AI model as its co-author). Four
+    others read the keyboard only as an extra, and were checked by hand and kept: Plant
+    Push (its own controller mode), Runner (two keys copy the dig button), Shadow Over
+    the Twelve Lands (only to type an optional code) and Ultimate Tic-tac-toe: New Rules!
+    (the mouse is an alternative).
+  - 3 are makers' work copies that load their program from other files, so they can't
+    play on their own: 8 Bit Panda, CRUD and Bucket Defender.
+  - Another company's game or name: Wolf-80 (after Wolfenstein 3D), Ticoban (a play on
+    Sokoban), Hex (its own title calls it a remake of another company's game), Topdown
+    (its cartridge calls itself a copy of Vampire Survivors), MINIRALLY (a simulation of
+    a real toy, Mini Rally).
+  - Not finished, or not really a game yet: Dodge-80, Tank Defense and The Sode (tiny
+    programs; The Sode calls itself a beta test), Hack the System (TIC-80's blank
+    starter cartridge), Maze Game and the course project PIM (learning exercises with
+    the starter's placeholder title), Blocky ("need description here") and lilizoey's
+    2020 jam game (no title at all).
+  - Unclear who made it: FrogHopper and Dragon Fury (credited inside to other makers
+    than the project's, so whose art and licence they are is unknown; Dragon Fury also
+    describes itself by other companies' games), Newton's Cannon (credited to someone
+    other than the project's owner), Axayacalt's Tomb (the cartridge calls itself a port
+    of another game) and Zigoto Quest (the cartridge is a different game from the one
+    its page describes).
+- **Descriptions** come from the makers' own words, and don't name other companies'
+  games. Zorp Goes to Earth is in Portuguese, as its maker made it.
+- **Forms:** Add a game offers TIC-80 (from GitHub or tic80.com, written in Lua, played
+  with a controller); Remove my game covers games from tic80.com.
+- **docs/PERMISSIONS.md:** a courtesy note for the makers whose games come from their
+  tic80.com uploads, and their games in the record.
+- **Tour:** visits the TIC-80 shelf, opens Comets (from tic80.com, with a cover) and
+  installs it. With two cartridges on the third shelf, Down from Ports now lands on the
+  TIC-80 (the nearest), so the tour presses Left to reach the Arduboy first.
+- Version 0.8.0 everywhere; README (consoles, TIC-80 games, folders, requests, privacy,
+  troubleshooting, developers, credits, Changes) and this log.
+
+**Checked**
+- **0.7.0 on Batocera:** Yiddifliddi installed 0.7.0 and reported it "in and working".
+- **The v0.7.0 Release:** published by GitHub at 22:04:42 UTC (run 47929957030), about
+  30 seconds after the push. Its zip matches its `.sha256`, has no test scripts in the
+  program, and starts; GitHub's answer for the newest release reads as 0.7.0, which
+  Updates sees as newer than 0.6.1.
+- **Unit checks:** pass (210 checks, 30 new). Every one of the 42 TIC-80 games in the
+  list passes the catalogue rules, and all nine test cartridges' covers match Pillow's
+  reading pixel for pixel.
+- **Every real cover:** all 42 cartridges were read with the app's own code: 25 have a
+  cover (14 screens, 11 GIF pictures), every one 240 x 136, matching what the list tool
+  found in each cartridge, and each was looked at.
+- **`check_github_list.py`:** all 242 GitHub-list downloads (tic80.com included) were
+  fetched and match their fingerprints (0 failed).
+- **`download_check.gd`, `update_check.gd`:** pass (4 and 12 checks).
+- **`port_check.gd`:** passes (18 checks).
+- **`patch_check.gd`:** passes (24 checks).
+- **`intro_check.gd`:** passes (8 checks).
+- **`live_check.gd`:** passes against the real Homebrew Hub, GitHub and tic80.com (35
+  checks, 8 new): Comets installs from tic80.com into `tic80` with its cover, Chunky
+  Tanks' cover shows from its maker's project, and Downhill (no cover) shows no picture.
+- **Batocera's game list:** the stand-in for Batocera received Comets with its cover
+  (`/userdata/roms/tic80/images/Comets-image.png`) and a description ending "From its
+  maker's own upload on tic80.com (tic80.com/play?cart=165)".
+- **Tour:** 46 screenshots retaken with 0.8.0. The Arduboy installs Ardu Buggy; the
+  TIC-80 installs Comets, and Installed games lists it under TIC-80.
+
 ## v0.7.0
 
 **Requested by Yiddifliddi:** more consoles, with "as many resources as we can" so the

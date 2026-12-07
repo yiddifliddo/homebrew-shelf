@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.7.0 - request form: a developer asks for their game to be removed or changed.
+# Homebrew Shelf v0.8.0 - request form: a developer asks for their game to be removed or changed.
 name: Remove my game
 description: You made a game that's in Homebrew Shelf and want it taken off, or its listing changed.
 title: "Remove my game: "
@@ -13,6 +13,8 @@ body:
 
         Some Arduboy games download from Erwin Ried's Arduboy Collection, a community archive of Arduboy games. Ask here to take one off Homebrew Shelf; to take it out of the collection itself, ask there too (https://github.com/eried/ArduboyCollection/issues).
 
+        Some TIC-80 games download from their makers' own uploads on tic80.com. Ask here to take one off Homebrew Shelf; your upload on tic80.com stays as it is.
+
         Game Boy, Game Boy Color, Game Boy Advance and NES games come from Homebrew Hub, and Homebrew Shelf shows what Homebrew Hub lists. To take one of those off, ask Homebrew Hub (https://github.com/gbdev/homebrewhub/issues). Tell us here too and we'll help.
   - type: input
     id: game
@@ -25,7 +27,7 @@ body:
     attributes:
       label: Where it comes from
       options:
-        - The GitHub list (Super Nintendo, Mega Drive, Master System, Ports or Arduboy)
+        - The GitHub list (Super Nintendo, Mega Drive, Master System, Ports, Arduboy or TIC-80)
         - Homebrew Hub (Game Boy, Game Boy Color, Game Boy Advance or NES)
     validations:
       required: true

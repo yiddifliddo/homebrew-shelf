@@ -1,15 +1,17 @@
 extends Node
-## Homebrew Shelf v0.7.0 - finds games and downloads files.
+## Homebrew Shelf v0.8.0 - finds games and downloads files.
 ##
 ## Game Boy, Game Boy Color, Game Boy Advance and NES pages come from Homebrew Hub
 ## (https://hh3.gbdev.io): one request at a time, pages of 10 (the API's limit), and
 ## a 24-hour cache on disk so the service isn't asked twice for the same page.
-## Super Nintendo, Mega Drive and Master System pages come from the hand-checked
-## list of games on their authors' GitHub projects (curated.gd), shipped with the app.
+## Super Nintendo, Mega Drive, Master System, Ports, Arduboy and TIC-80 pages come from
+## the hand-checked list of games on their authors' GitHub projects (curated.gd),
+## shipped with the app. A TIC-80 game's picture is the cover inside its cartridge.
 
 const Catalog = preload("res://scripts/catalog.gd")
 const Curated = preload("res://scripts/curated.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Tic80Cart = preload("res://scripts/tic80_cart.gd")
 const CACHE_HOURS := 24.0
 
 signal download_progress(done: int, total: int)
@@ -126,6 +128,8 @@ func download(url: String, path: String, max_bytes: int = 0) -> Dictionary:
 ## A cached screenshot for an entry (downloaded once), or "" if there is none.
 func screenshot(entry: Dictionary) -> String:
 	var url := Catalog.screenshot_url(entry)
+	if url == "" and Catalog.uses_cart_cover(entry):
+		return await cart_cover(entry)
 	if url == "":
 		return ""
 	var path := Settings.cache_dir().path_join("img").path_join("%s.%s" % [str(entry.get("slug", "x")), Catalog.ext_of(url)])
@@ -133,6 +137,38 @@ func screenshot(entry: Dictionary) -> String:
 		return path
 	var r := await download(url, path)
 	return path if r.ok else ""
+
+
+## A TIC-80 game's picture: the cover its maker saved inside the cartridge, as a PNG
+## in the cache, or "" if it has none. The cartridge (tens of KB) is downloaded once,
+## must match its fingerprint, and stays in the cache.
+func cart_cover(entry: Dictionary) -> String:
+	var file := Catalog.pick_rom(entry)
+	var sha := str(file.get("sha256", ""))
+	var size := int(file.get("size", 0))
+	if sha == "" or size <= 0:
+		return ""
+	var slug := str(entry.get("slug", "x"))
+	var png := Settings.cache_dir().path_join("img").path_join(slug + ".png")
+	if FileAccess.file_exists(png):
+		return png
+	var cart := Settings.cache_dir().path_join("carts").path_join(slug + ".tic")
+	if not _matches(cart, sha, size):
+		var r := await download(str(file.get("url", "")), cart, size)
+		if not r.ok or not _matches(cart, sha, size):
+			DirAccess.remove_absolute(cart)
+			return ""
+	return png if Tic80Cart.save_cover(cart, png) else ""
+
+
+static func _matches(path: String, sha256: String, size: int) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var f := FileAccess.open(path, FileAccess.READ)
+	var n := f.get_length() if f else -1
+	if f:
+		f.close()
+	return n == size and FileAccess.get_sha256(path) == sha256.to_lower()
 
 
 func _fetch(url: String) -> Dictionary:
@@ -153,6 +189,8 @@ func _fetch(url: String) -> Dictionary:
 
 ## Who a URL belongs to, for error messages.
 static func _site(url: String) -> String:
+	if url.begins_with("https://tic80.com/"):
+		return "tic80.com"
 	return "GitHub" if url.contains("github") else "Homebrew Hub"
 
 

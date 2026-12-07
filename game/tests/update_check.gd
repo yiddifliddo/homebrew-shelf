@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.7.0 - end-to-end check of Homebrew Shelf updating itself, against
+## Homebrew Shelf v0.8.0 - end-to-end check of Homebrew Shelf updating itself, against
 ## made-up releases served by tools/test_server.py on this machine (GitHub is never
 ## asked). The "installed" copy is a made-up Ports folder.
 ## Run:  python3 tools/test_server.py 18798 <dir> &

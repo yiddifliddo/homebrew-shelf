@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.7.0 - catalogue rules, kept free of networking so they can be tested.
+## Homebrew Shelf v0.8.0 - catalogue rules, kept free of networking so they can be tested.
 ##
 ## Turns an entry into what Batocera needs: which file to download, which ROM folder
 ## it goes in, what to call it, and the gamelist entry EmulationStation shows.
@@ -7,7 +7,8 @@ extends RefCounted
 ## list of games on their authors' GitHub projects (curated.gd), which uses the same
 ## shape plus "source": "github", "repo" and, per file, "url", "sha256" and "size".
 ## An Arduboy game kept in Erwin Ried's Arduboy Collection (a community archive, like
-## Homebrew Hub) has "via": "arduboy-collection".
+## Homebrew Hub) has "via": "arduboy-collection". A TIC-80 game downloaded from its
+## maker's own upload on tic80.com has "via": "tic80.com".
 ## A Port (a game with its own launcher, for Batocera's Ports list) also has "port":
 ## {"launcher", "folder", "unpacked_size"}.
 
@@ -17,13 +18,14 @@ const PAGE_SIZE := 10            ## the API's maximum page size
 
 ## Consoles: Homebrew Hub's, and the hand-checked list's (curated.gd).
 const HUB_PLATFORMS := ["GB", "GBC", "GBA", "NES"]
-const GITHUB_PLATFORMS := ["SNES", "MD", "SMS", "PORTS", "ARDUBOY"]
-const PLATFORMS := ["GB", "GBC", "GBA", "NES", "SNES", "MD", "SMS", "PORTS", "ARDUBOY"]
+const GITHUB_PLATFORMS := ["SNES", "MD", "SMS", "PORTS", "ARDUBOY", "TIC80"]
+const PLATFORMS := ["GB", "GBC", "GBA", "NES", "SNES", "MD", "SMS", "PORTS", "ARDUBOY", "TIC80"]
 ## The shelves, top to bottom (the shelf wall scrolls when they don't all fit).
 ## Fan patches and Installed games stand at the end of the first two.
-const SHELVES := [["GB", "GBC", "GBA", "NES"], ["SNES", "MD", "SMS", "PORTS"], ["ARDUBOY"]]
+const SHELVES := [["GB", "GBC", "GBA", "NES"], ["SNES", "MD", "SMS", "PORTS"], ["ARDUBOY", "TIC80"]]
 const NAMES := {"GB": "Game Boy", "GBC": "Game Boy Color", "GBA": "Game Boy Advance", "NES": "NES",
-	"SNES": "Super Nintendo", "MD": "Mega Drive", "SMS": "Master System", "PORTS": "Ports", "ARDUBOY": "Arduboy"}
+	"SNES": "Super Nintendo", "MD": "Mega Drive", "SMS": "Master System", "PORTS": "Ports", "ARDUBOY": "Arduboy",
+	"TIC80": "TIC-80"}
 
 ## Batocera ROM folders and the extensions their emulators accept (from Batocera's
 ## *.core.yml / *.emulator.yml definitions).
@@ -37,15 +39,17 @@ const ACCEPTED := {
 	"mastersystem": ["sms", "bin", "zip", "7z"],
 	"ports": ["sh"],
 	"arduboy": ["hex", "zip", "7z"],
+	"tic80": ["tic"],
 }
 const PLATFORM_SYSTEM := {"GB": "gb", "GBC": "gbc", "GBA": "gba", "NES": "nes",
-	"SNES": "snes", "MD": "megadrive", "SMS": "mastersystem", "PORTS": "ports", "ARDUBOY": "arduboy"}
+	"SNES": "snes", "MD": "megadrive", "SMS": "mastersystem", "PORTS": "ports", "ARDUBOY": "arduboy",
+	"TIC80": "tic80"}
 ## ROM extensions and the folder they belong in (.cgb is a Game Boy Color ROM that
-## Batocera doesn't list, so it is saved as .gbc). ".bin", ".zip", ".7z" and ".hex"
-## (an Arduboy program) go by the entry's platform.
+## Batocera doesn't list, so it is saved as .gbc). ".bin", ".zip", ".7z", ".hex" (an
+## Arduboy program) and ".tic" (a TIC-80 cartridge) go by the entry's platform.
 const EXT_SYSTEM := {"gb": "gb", "gbc": "gbc", "cgb": "gbc", "gba": "gba", "nes": "nes", "unf": "nes", "unif": "nes",
 	"sfc": "snes", "smc": "snes", "md": "megadrive", "gen": "megadrive", "smd": "megadrive", "sms": "mastersystem"}
-const BY_PLATFORM := ["zip", "bin", "7z", "hex"]
+const BY_PLATFORM := ["zip", "bin", "7z", "hex", "tic"]
 const EXT_RENAME := {"cgb": "gbc"}
 
 
@@ -104,6 +108,23 @@ const COLLECTION_VIA := "arduboy-collection"
 const COLLECTION_REPO := "eried/ArduboyCollection"
 
 
+## A TIC-80 game downloaded from its maker's own upload on tic80.com, the TIC-80
+## cartridge site (its address holds the file's fingerprint).
+static func from_tic80_site(entry: Dictionary) -> bool:
+	return str(entry.get("via", "")) == TIC80_VIA
+
+const TIC80_VIA := "tic80.com"
+
+## Whether a TIC-80 game's picture is the cover inside its cartridge: true unless the list
+## says the cartridge carries the wrong one ("cover": false), so no picture is shown.
+static func uses_cart_cover(entry: Dictionary) -> bool:
+	return str(entry.get("platform", "")) == "TIC80" and entry.get("cover", true) == true
+const TIC80_CART := "https://tic80.com/cart/"
+## Batocera's TIC-80 opens its online cartridge browser instead of a game when the
+## file is called surf.tic or console.tic, so a game is never saved under those names.
+const TIC80_RESERVED := ["surf", "console"]
+
+
 ## A Port: a whole game with its own launcher, installed into Batocera's Ports folder.
 static func is_port(entry: Dictionary) -> bool:
 	return entry.get("port", null) is Dictionary
@@ -153,6 +174,15 @@ static func target_for(entry: Dictionary, file: Dictionary) -> Dictionary:
 	if not (ACCEPTED[system] as Array).has(save_ext):
 		return {}
 	return {"system": system, "ext": save_ext}
+
+
+## The name a game's file is saved under (without its extension): its title, made
+## safe, and never one of the names that start TIC-80's cartridge browser.
+static func rom_base(entry: Dictionary, system: String) -> String:
+	var base := safe_name(str(entry.get("title", "")), str(entry.get("slug", "game")))
+	if system == "tic80" and TIC80_RESERVED.has(base.to_lower()):
+		base += " (game)"
+	return base
 
 
 ## A file name that is safe on any file system and readable in Batocera's list.
@@ -212,6 +242,8 @@ static func xml_escape(s: String) -> String:
 static func source_credit(entry: Dictionary) -> String:
 	if from_collection(entry):
 		return "From Erwin Ried's Arduboy Collection (github.com/%s)." % COLLECTION_REPO
+	if from_tic80_site(entry):
+		return "From its maker's own upload on tic80.com (%s)." % str(entry.get("website", "tic80.com")).trim_prefix("https://")
 	if is_github(entry):
 		return "From the author's GitHub project (github.com/%s)." % str(entry.get("repo", ""))
 	return "From Homebrew Hub (hh.gbdev.io)."
@@ -221,6 +253,8 @@ static func source_credit(entry: Dictionary) -> String:
 static func source_line(entry: Dictionary) -> String:
 	if from_collection(entry):
 		return "Downloaded from Erwin Ried's Arduboy Collection (github.com/%s), the community archive of Arduboy games, and checked against its SHA-256 fingerprint." % COLLECTION_REPO
+	if from_tic80_site(entry):
+		return "Downloaded from its maker's own upload on tic80.com, the TIC-80 cartridge site, and checked against its SHA-256 fingerprint."
 	if is_github(entry):
 		return "Downloaded from the author's GitHub project (github.com/%s) and checked against its SHA-256 fingerprint." % str(entry.get("repo", ""))
 	return "Downloaded from Homebrew Hub, from the %s database." % str(entry.get("basepath", "")).replace("database-", "").to_upper()
@@ -233,7 +267,13 @@ const REPORT_FORM := "https://github.com/yiddifliddo/homebrew-shelf/issues/new"
 
 static func report_url(entry: Dictionary, error: String, version: String) -> String:
 	var title := str(entry.get("title", "")).strip_edges().left(60)
-	var where := "the Arduboy Collection" if from_collection(entry) else ("the GitHub list" if is_github(entry) else "Homebrew Hub")
+	var where := "Homebrew Hub"
+	if from_collection(entry):
+		where = "the Arduboy Collection"
+	elif from_tic80_site(entry):
+		where = "tic80.com"
+	elif is_github(entry):
+		where = "the GitHub list"
 	var fields := [
 		["template", "broken-download.yml"],
 		["title", "Broken download: " + title],

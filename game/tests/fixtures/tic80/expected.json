@@ -1,0 +1,11 @@
+{
+ "broken.tic": null,
+ "gif.tic": "34ebfc7cd74395f4336e3af9b426ffc1874d21e208927dca5260ddee18179d12",
+ "gif_busy.tic": "c2d5cb5a1db534a59a729231e8978842a35173cbbcb0a83341d05e391d37da79",
+ "gif_interlaced.tic": "34ebfc7cd74395f4336e3af9b426ffc1874d21e208927dca5260ddee18179d12",
+ "nocover.tic": null,
+ "screen.tic": "283cc30be85cce92f50c49d2cea0db02f719d6a552445e470f11ccdb60583a7a",
+ "screen_default.tic": "34ebfc7cd74395f4336e3af9b426ffc1874d21e208927dca5260ddee18179d12",
+ "screen_old.tic": "24f0a99b2de7e07549f7e2b794ed6627ed510746999e3a6bcaee39813f1db4f1",
+ "screen_trimmed.tic": "f606ff67be3fa3f55e16a683e00ba0b5d4a1937eb897f926bb52150f9a261f66"
+}
