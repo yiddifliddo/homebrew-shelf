@@ -1,5 +1,82 @@
 # Homebrew Shelf - development log
 
+## v0.7.0
+
+**Requested by Yiddifliddi:** more consoles, with "as many resources as we can" so the
+new ones are worth it. N64, Arduboy and TIC-80 were researched (sources, licences,
+Batocera support), and the shelf needed room for them.
+
+**Agreed before building:**
+- **A shelf wall that scrolls** (chosen from the mock-ups), so more shelves fit.
+- **Arduboy first** (0.7.0), then TIC-80 (0.8.0), then N64 (0.9.0, after testing a few
+  games on Yiddifliddi's Batocera).
+- **Arduboy games may come from Erwin Ried's Arduboy Collection** when the author
+  doesn't publish the file, the way Game Boy games come from Homebrew Hub.
+- **Permission messages written** for Yiddifliddi to send (docs/PERMISSIONS.md).
+
+**Built**
+- **The shelf wall (`main.gd`):** the shelves sit on a wall that scrolls (0.25 s) to
+  keep the chosen cartridge's shelf in view, with **More shelves below** / **above** on
+  the top line. The shelves come from `Catalog.SHELVES`; Fan patches and Installed games
+  stay at the end of the first two. Up and down go to the nearest cartridge on the next
+  shelf, measured by position.
+- **Arduboy (`catalog.gd`, `curated.gd`):** a new console, `ARDUBOY`, installing `.hex`
+  files into `/userdata/roms/arduboy`. A `.hex` only goes to the Arduboy folder. Entries
+  marked `"via": "arduboy-collection"` must be Arduboy games on `eried/ArduboyCollection`;
+  they credit the collection on the details screen, in Batocera's game list and in a
+  broken download's report. Arduboy files may be up to 1 MB.
+- **Installed games (`installer.gd`, `main.gd`):** a game from the collection is
+  recorded as `"source": "arduboy-collection"`, so it says "from the Arduboy
+  Collection" (the first tour showed "from the GitHub list" for it).
+- **The games (`tools/arduboy_games.json`, `tools/make_arduboy_list.py`):** 190 games,
+  113 from their authors' GitHub projects and 77 from the collection, each pinned to a
+  commit. The tool downloads each file, checks it is a real Arduboy program (Intel HEX
+  checksums, an end record, nothing past 0x7400 where the bootloader starts), refuses
+  `.arduboy` packages made for the FX chip, checks each picture address answers with an
+  image, and writes the list with sizes and SHA-256 fingerprints, plus
+  `docs/ARDUBOY.md`. If any game fails, it writes nothing.
+- **Choosing the games:** from the research's 198 usable games, these were left out:
+  - Bananarama (it needs the FX chip) and Arena (online play);
+  - Rysk: its maker doesn't list it among their games, so it may be unfinished;
+  - Jezzball, PiCross, Pocket Fighter and Games'n Goblins: their names are, or play on,
+    other companies' game names;
+  - Cripple Mr Onion!: a card game from another author's novels.
+- **Descriptions:** 89 were rewritten from the makers' own pages and READMEs where the
+  original was only download links, build notes, credits or cut off, or named other
+  companies' games or systems. Where a maker gives nothing, it says "An Arduboy game by
+  <maker>." rather than guess. Gosencho is listed under obono's own title, "I want 5
+  quadrillion yen!". 25 games' links now go to the author's project instead of the
+  collection's copy.
+- **Forms:** Add a game offers Arduboy (and says FX games can't be added); Remove my
+  game covers games from the collection.
+- **docs/PERMISSIONS.md:** messages for Erwin Ried and TEAM a.r.g. (their pixel art can
+  have a different licence), a message for makers whose games state no licence, and the
+  makers to ask: 64 Arduboy, 44 N64 and 20 TIC-80 games.
+- **Tour:** visits the Arduboy shelf (the wall scrolls), opens a collection game with a
+  picture and installs it, then goes back up to Ports. Only the Mega Drive game is
+  deleted by hand for the MISSING screenshot.
+- Version 0.7.0 everywhere; README (consoles, wall, Arduboy games, folders, requests,
+  privacy, troubleshooting, credits, Changes) and this log.
+
+**Checked**
+- **Unit checks:** pass (180 checks, 15 new). Every one of the 190 Arduboy games in the
+  list passes the catalogue rules.
+- **`check_github_list.py`:** all 200 GitHub-list downloads were fetched and match their
+  fingerprints (0 failed).
+- **`download_check.gd`, `update_check.gd`:** pass (4 and 12 checks).
+- **`port_check.gd`:** passes (18 checks).
+- **`patch_check.gd`:** passes (24 checks).
+- **`intro_check.gd`:** passes (8 checks).
+- **`live_check.gd`:** passes against the real Homebrew Hub and GitHub (27 checks).
+- **Batocera's game list:** the stand-in for Batocera received the Arduboy game's entry,
+  and its description starts "From Erwin Ried's Arduboy Collection
+  (github.com/eried/ArduboyCollection)".
+- **Tour:** 42 screenshots retaken with 0.7.0. The wall scrolls down to the Arduboy
+  shelf; Ardu Buggy installs into `arduboy`, and Installed games says "from the Arduboy
+  Collection".
+- **Package:** the 0.7.0 zip matches its fingerprint, has no test scripts in the
+  program, and starts and runs.
+
 ## v0.6.1
 
 **Requested by Yiddifliddi:** the Releases page was still empty ("There aren't any

@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.6.1 - request form: add a game to the GitHub list.
+# Homebrew Shelf v0.7.0 - request form: add a game to the GitHub list.
 name: Add a game
 description: Ask for a homebrew game to be added to Homebrew Shelf. Every request is checked before anything is added.
 title: "Add a game: "
@@ -14,7 +14,8 @@ body:
         - **shareable:** released under a licence that allows it to be shared;
         - **finished:** not an early test or a tech demo;
         - **one fixed download on GitHub:** a release file, or a file at a fixed commit, so its fingerprint can be recorded;
-        - **self-contained:** no BIOS files and no commercial game data needed.
+        - **self-contained:** no BIOS files and no commercial game data needed;
+        - **for an Arduboy game:** a .hex file that plays without the Arduboy FX chip (Batocera doesn't emulate it).
 
         Approved games arrive with the next version of Homebrew Shelf. Game Boy, Game Boy Color, Game Boy Advance and NES games come from Homebrew Hub instead: see the links on the previous page.
   - type: input
@@ -33,6 +34,7 @@ body:
         - Mega Drive
         - Master System
         - Ports (a PC game that runs on Batocera)
+        - Arduboy
     validations:
       required: true
   - type: input

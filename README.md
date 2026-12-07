@@ -3,11 +3,11 @@
 **Free homebrew games for Batocera, downloaded straight from their makers.**
 
 > **Disclaimer:** Homebrew Shelf doesn't host any games. Every game belongs to its
-> creator / developer and downloads straight from where they publish it: Homebrew Hub
-> or the developer's own GitHub project. Homebrew Shelf never provides BIOS files or
-> commercial games.
+> creator / developer and downloads straight from where they publish it: Homebrew Hub,
+> the developer's own GitHub project, or (for some Arduboy games) Erwin Ried's Arduboy
+> Collection. Homebrew Shelf never provides BIOS files or commercial games.
 
-Version 0.6.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.7.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -18,14 +18,18 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.6.1:**
+- **Consoles in 0.7.0,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
     community.
-  - **Bottom shelf:** Super Nintendo, Mega Drive, Master System and Ports, 10
+  - **Second shelf:** Super Nintendo, Mega Drive, Master System and Ports, 10
     hand-checked games from their authors' own GitHub projects (see
     [the list](#the-github-list)).
+  - **Third shelf:** Arduboy, the credit-card-sized games console, 190 hand-checked
+    games from their authors' GitHub projects or from
+    [Erwin Ried's Arduboy Collection](https://github.com/eried/ArduboyCollection), the
+    community archive of Arduboy games (see [Arduboy games](#arduboy-games)).
 - **Ports:** whole PC games that run natively on Batocera, installed into its Ports
   folder the way Batocera's wiki lays them out. The first is **Rush of Power**, a Cold
   War strategy game.
@@ -69,10 +73,11 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![Fan patches: a patch ready to make](docs/screenshots/patches-ready.png) | ![Fan patches: a patched copy made](docs/screenshots/patches.png) |
 | ![Updates: a newer version is ready](docs/screenshots/update.png) | ![Updates: the new version downloading on the TV](docs/screenshots/updating.png) |
 | ![A Port already put in Ports another way](docs/screenshots/already-there.png) | ![The start-up screen](docs/screenshots/startup.png) |
+| ![The shelf wall scrolled down to the Arduboy](docs/screenshots/shelf-wall.png) | ![An Arduboy game from the Arduboy Collection](docs/screenshots/arduboy.png) |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.6.1-batocera.zip` from the
+1. **Download** `HomebrewShelf-v0.7.0-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -113,8 +118,9 @@ Shelf can install it for you:
 - **Start-up:** an old TV switches on, the logo drops in, and the disclaimer shows. It
   takes about 2.5 seconds, and any button skips it. The very first time, it waits for
   **A**, so the disclaimer is read once.
-- **The shelf:** each console is a cartridge, on two shelves. The **D-pad** picks one
-  and **A** opens it. Each cartridge shows how many games it has and how many you have
+- **The shelf:** each console is a cartridge, on a wall of shelves. The **D-pad** picks
+  one and **A** opens it. When the shelves don't all fit on the screen, the wall scrolls
+  as you move up and down, and the top line says **More shelves below** (or above). Each cartridge shows how many games it has and how many you have
   installed. **X** turns the floppy drive sound off or on (the hint at the bottom
   shows which); it is on at first, and remembered. **Y** opens
   [Updates](#updating-homebrew-shelf).
@@ -140,7 +146,7 @@ Shelf can install it for you:
     kept.
 - **Fan patches:** the plum cartridge at the end of the top shelf. See
   [Fan patches](#fan-patches).
-- **Installed games:** the green cartridge at the end of the bottom shelf. Every game Homebrew
+- **Installed games:** the green cartridge at the end of the second shelf. Every game Homebrew
   Shelf has installed, and every patched copy it has made, with how much space they use
   in all. Pick one to see:
   - **its files:** the game file and screenshot, a Port's launcher, game folder and
@@ -186,6 +192,7 @@ the disk, and a clunk as it stops.
 | Mega Drive | `/userdata/roms/megadrive` |
 | Master System | `/userdata/roms/mastersystem` |
 | Ports | `/userdata/roms/ports` (the launcher `<Name>.sh`, and the game in `.data/<Name>/`) |
+| Arduboy | `/userdata/roms/arduboy` (a `.hex` file) |
 
 Games that come in a zip file are taken out of it, so Batocera gets just the game.
 
@@ -304,6 +311,29 @@ The list is `game/data/github_games.json`. To add a game, give it the same field
 others, then run `python3 tools/check_github_list.py`: it downloads every file and
 checks it against the list.
 
+### Arduboy games
+
+The Arduboy is a credit-card-sized games console, and Batocera plays its games with
+the Arduous emulator. Its 190 games are on the same list, checked the same way, plus:
+
+- **Where they come from:** the author's own GitHub project when the author publishes
+  the game file there, and otherwise
+  [Erwin Ried's Arduboy Collection](https://github.com/eried/ArduboyCollection), the
+  community archive of Arduboy games (like Homebrew Hub for the Game Boy). The game's
+  details say which, and so does Batocera's game list.
+- **A licence that allows sharing,** stated by the author. Games in the collection
+  with no licence stated aren't included.
+- **A real Arduboy program:** each file is checked to be an Intel HEX file whose
+  checksums add up, with no bootloader in it.
+- **No Arduboy FX games:** the FX is a memory chip added to newer Arduboys, and
+  Batocera's emulator doesn't have one, so games that need it aren't included.
+- **No other companies' characters or game names,** as for every game on the list.
+
+Every game, its author, licence and source are in [docs/ARDUBOY.md](docs/ARDUBOY.md).
+The choice is `tools/arduboy_games.json`, and `python3 tools/make_arduboy_list.py`
+downloads each file, checks it, and writes it into the list with its size and
+fingerprint (and writes `docs/ARDUBOY.md`).
+
 ## Report a broken download
 
 When a download is broken, the TV shows `?LOAD ERROR`, then a **QR code**, and the
@@ -334,8 +364,8 @@ message under the game says what went wrong.
 Requests go through the forms on
 [this project's Issues page](https://github.com/yiddifliddo/homebrew-shelf/issues/new/choose):
 
-- **Add a game:** for a Super Nintendo, Mega Drive, Master System or Ports game on
-  GitHub. Every request is labelled **needs review**, and **nothing is added until it
+- **Add a game:** for a Super Nintendo, Mega Drive, Master System, Ports or Arduboy
+  game on GitHub. Every request is labelled **needs review**, and **nothing is added until it
   has been checked:**
   1. **The rules above:** original work, a licence that allows sharing, finished, and
      no BIOS or commercial game data needed.
@@ -346,7 +376,8 @@ Requests go through the forms on
      request is closed saying which one. A game that isn't added is closed with the
      reason.
 - **Remove my game:** for developers. It's labelled **removal request** and handled
-  first: the game comes off the list in the next version.
+  first: the game comes off the list in the next version. That includes an Arduboy
+  game that downloads from Erwin Ried's Arduboy Collection.
 - **Game Boy, Game Boy Color, Game Boy Advance and NES games** come from Homebrew Hub.
   Add them to Homebrew Hub's databases (linked on the Issues page) and they appear in
   Homebrew Shelf by themselves.
@@ -358,8 +389,10 @@ Requests go through the forms on
   Requests identify themselves as `HomebrewShelf/<version>`.
 - **GitHub** (`raw.githubusercontent.com`, and `github.com`, which sends release
   downloads on to `release-assets.githubusercontent.com`): only when you look at a
-  Super Nintendo, Mega Drive, Master System or Ports game's picture, or choose Install. The
-  list of these games comes with the app, so browsing them needs no internet.
+  Super Nintendo, Mega Drive, Master System, Ports or Arduboy game's picture, or choose
+  Install. The list of these games comes with the app, so browsing them needs no
+  internet. Arduboy games and pictures from Erwin Ried's Arduboy Collection come from
+  `raw.githubusercontent.com` too.
 - **EmulationStation's local service** (`127.0.0.1:1234`): used to add and remove
   games. It never leaves the machine.
 - **Batocera's BIOS check** (`batocera-systems`): runs on the machine and only reads
@@ -386,6 +419,11 @@ Requests go through the forms on
   since the list was made, so it was not installed. A newer Homebrew Shelf will have an
   updated list.
 - **A game doesn't appear in Batocera:** run **Game Settings > Update Gamelists**.
+- **An Arduboy game I know isn't on the shelf:** it may need the Arduboy FX chip,
+  which Batocera's emulator doesn't have, or its author hasn't stated a licence that
+  allows sharing it. You can ask for it with the **Add a game** form.
+- **An Arduboy game won't start:** check that Batocera's Arduboy system uses the
+  Arduous emulator (its default).
 - **A game says MISSING in Installed games:** its file was deleted or moved outside
   Homebrew Shelf. Press A twice to tidy it off the list, then install it again if you
   want it back.
@@ -421,6 +459,7 @@ Requests go through the forms on
 ```bash
 tools/build_linux.sh            # checks, export, package -> build/HomebrewShelf-v<version>-batocera.zip
 python3 tools/check_github_list.py                                                                   # every GitHub-list download
+python3 tools/make_arduboy_list.py                                                                   # remake the Arduboy games from tools/arduboy_games.json
 godot --headless --path game --script res://tests/unit_checks.gd                                    # catalogue rules (offline)
 godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/roms --es=<mock url>  # real Homebrew Hub and GitHub
 godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
@@ -479,8 +518,12 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 
 - **Homebrew Shelf:** © 2026 Yiddifliddi, under the MIT licence (see `LICENSE`).
 - **Games and screenshots:** belong to their creators / developers. Homebrew Shelf
-  doesn't host them: it only fetches them from Homebrew Hub, or from the developers'
-  own GitHub projects, on your behalf.
+  doesn't host them: it only fetches them from Homebrew Hub, from the developers' own
+  GitHub projects, or from Erwin Ried's Arduboy Collection, on your behalf.
+- **[Arduboy Collection](https://github.com/eried/ArduboyCollection):** kept by Erwin
+  Ried and the Arduboy community. Each game in it is under its own licence and belongs
+  to its author. Arduboy is a trademark of its owner; Homebrew Shelf isn't connected
+  with it.
 - **[Homebrew Hub](https://github.com/gbdev/homebrewhub):** run by the gbdev community.
   Its databases are [gbdev/database](https://github.com/gbdev/database),
   [gbadev-org/games](https://github.com/gbadev-org/games) and
@@ -499,6 +542,36 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.7.0
+
+- **A new console: Arduboy, with 190 games.** The Arduboy is a credit-card-sized games
+  console, and Batocera plays its games with the Arduous emulator. Its cartridge is on a
+  new third shelf. Games install into `/userdata/roms/arduboy` as `.hex` files, with
+  their picture and credit in Batocera's game list, like every other console.
+- **Where they come from:** the author's own GitHub project, or, when the author
+  doesn't publish the file there,
+  [Erwin Ried's Arduboy Collection](https://github.com/eried/ArduboyCollection), the
+  community archive of Arduboy games. The details screen and Batocera's game list say
+  which, and so do Installed games and a broken download's report.
+- **Checked like the rest of the list:** every game has a licence that allows sharing,
+  every file is pinned to an exact commit and must match its size and SHA-256
+  fingerprint, and each one was checked to be a real Arduboy program. Games that need
+  the Arduboy FX chip aren't included (Batocera's emulator doesn't have one), nor are
+  games that use other companies' characters or game names. Every game is listed in
+  [docs/ARDUBOY.md](docs/ARDUBOY.md).
+- **A shelf wall that scrolls.** The shelves now stand on a wall that scrolls up and
+  down as you move between them, so there's room for more consoles. The top line says
+  **More shelves below** (or above) when some are out of sight. The D-pad goes to the
+  nearest cartridge on the shelf above or below.
+- **Request forms:** **Add a game** has Arduboy as a console, and **Remove my game**
+  covers games from the Arduboy Collection.
+- **For developers:** `tools/make_arduboy_list.py` makes the Arduboy games from the
+  hand-checked choice in `tools/arduboy_games.json` (it downloads and checks each file,
+  and writes `docs/ARDUBOY.md`). 15 more unit checks, and the screenshot tour now visits
+  the Arduboy shelf and installs an Arduboy game.
+- Screenshots retaken with 0.7.0, and two new ones: the shelf wall scrolled down, and
+  an Arduboy game.
 
 ### 0.6.1
 

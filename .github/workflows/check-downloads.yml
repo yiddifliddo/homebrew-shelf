@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.6.1 - checks every download on the GitHub list once a week.
+# Homebrew Shelf v0.7.0 - checks every download on the GitHub list once a week.
 # Each game's file is downloaded from its pinned address and checked against the
 # size and SHA-256 fingerprint on the list (tools/check_github_list.py); nothing is
 # kept. If anything fails, an issue labelled "broken link" is opened, or the open one

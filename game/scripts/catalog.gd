@@ -1,11 +1,13 @@
 extends RefCounted
-## Homebrew Shelf v0.6.1 - catalogue rules, kept free of networking so they can be tested.
+## Homebrew Shelf v0.7.0 - catalogue rules, kept free of networking so they can be tested.
 ##
 ## Turns an entry into what Batocera needs: which file to download, which ROM folder
 ## it goes in, what to call it, and the gamelist entry EmulationStation shows.
 ## Entries come from Homebrew Hub (https://hh3.gbdev.io/api) or from the hand-checked
 ## list of games on their authors' GitHub projects (curated.gd), which uses the same
 ## shape plus "source": "github", "repo" and, per file, "url", "sha256" and "size".
+## An Arduboy game kept in Erwin Ried's Arduboy Collection (a community archive, like
+## Homebrew Hub) has "via": "arduboy-collection".
 ## A Port (a game with its own launcher, for Batocera's Ports list) also has "port":
 ## {"launcher", "folder", "unpacked_size"}.
 
@@ -13,13 +15,15 @@ const API_BASE := "https://hh3.gbdev.io/api"
 const STATIC_BASE := "https://hh3.gbdev.io/static"
 const PAGE_SIZE := 10            ## the API's maximum page size
 
-## Consoles, in the order the shelf shows them: Homebrew Hub's on the top shelf,
-## the GitHub list's on the second.
+## Consoles: Homebrew Hub's, and the hand-checked list's (curated.gd).
 const HUB_PLATFORMS := ["GB", "GBC", "GBA", "NES"]
-const GITHUB_PLATFORMS := ["SNES", "MD", "SMS", "PORTS"]
-const PLATFORMS := ["GB", "GBC", "GBA", "NES", "SNES", "MD", "SMS", "PORTS"]
+const GITHUB_PLATFORMS := ["SNES", "MD", "SMS", "PORTS", "ARDUBOY"]
+const PLATFORMS := ["GB", "GBC", "GBA", "NES", "SNES", "MD", "SMS", "PORTS", "ARDUBOY"]
+## The shelves, top to bottom (the shelf wall scrolls when they don't all fit).
+## Fan patches and Installed games stand at the end of the first two.
+const SHELVES := [["GB", "GBC", "GBA", "NES"], ["SNES", "MD", "SMS", "PORTS"], ["ARDUBOY"]]
 const NAMES := {"GB": "Game Boy", "GBC": "Game Boy Color", "GBA": "Game Boy Advance", "NES": "NES",
-	"SNES": "Super Nintendo", "MD": "Mega Drive", "SMS": "Master System", "PORTS": "Ports"}
+	"SNES": "Super Nintendo", "MD": "Mega Drive", "SMS": "Master System", "PORTS": "Ports", "ARDUBOY": "Arduboy"}
 
 ## Batocera ROM folders and the extensions their emulators accept (from Batocera's
 ## *.core.yml / *.emulator.yml definitions).
@@ -32,15 +36,16 @@ const ACCEPTED := {
 	"megadrive": ["md", "bin", "gen", "smd", "sg", "zip", "7z"],
 	"mastersystem": ["sms", "bin", "zip", "7z"],
 	"ports": ["sh"],
+	"arduboy": ["hex", "zip", "7z"],
 }
 const PLATFORM_SYSTEM := {"GB": "gb", "GBC": "gbc", "GBA": "gba", "NES": "nes",
-	"SNES": "snes", "MD": "megadrive", "SMS": "mastersystem", "PORTS": "ports"}
+	"SNES": "snes", "MD": "megadrive", "SMS": "mastersystem", "PORTS": "ports", "ARDUBOY": "arduboy"}
 ## ROM extensions and the folder they belong in (.cgb is a Game Boy Color ROM that
-## Batocera doesn't list, so it is saved as .gbc). ".bin", ".zip" and ".7z" could be
-## for several consoles, so those go by the entry's platform.
+## Batocera doesn't list, so it is saved as .gbc). ".bin", ".zip", ".7z" and ".hex"
+## (an Arduboy program) go by the entry's platform.
 const EXT_SYSTEM := {"gb": "gb", "gbc": "gbc", "cgb": "gbc", "gba": "gba", "nes": "nes", "unf": "nes", "unif": "nes",
 	"sfc": "snes", "smc": "snes", "md": "megadrive", "gen": "megadrive", "smd": "megadrive", "sms": "mastersystem"}
-const BY_PLATFORM := ["zip", "bin", "7z"]
+const BY_PLATFORM := ["zip", "bin", "7z", "hex"]
 const EXT_RENAME := {"cgb": "gbc"}
 
 
@@ -89,6 +94,14 @@ static func ext_of(filename: String) -> String:
 
 static func is_github(entry: Dictionary) -> bool:
 	return str(entry.get("source", "")) == "github"
+
+
+## An Arduboy game kept in Erwin Ried's Arduboy Collection, not on its author's project.
+static func from_collection(entry: Dictionary) -> bool:
+	return str(entry.get("via", "")) == COLLECTION_VIA
+
+const COLLECTION_VIA := "arduboy-collection"
+const COLLECTION_REPO := "eried/ArduboyCollection"
 
 
 ## A Port: a whole game with its own launcher, installed into Batocera's Ports folder.
@@ -197,6 +210,8 @@ static func xml_escape(s: String) -> String:
 
 ## Where a game comes from, for its credit in Batocera's list.
 static func source_credit(entry: Dictionary) -> String:
+	if from_collection(entry):
+		return "From Erwin Ried's Arduboy Collection (github.com/%s)." % COLLECTION_REPO
 	if is_github(entry):
 		return "From the author's GitHub project (github.com/%s)." % str(entry.get("repo", ""))
 	return "From Homebrew Hub (hh.gbdev.io)."
@@ -204,6 +219,8 @@ static func source_credit(entry: Dictionary) -> String:
 
 ## Where a game comes from, for the details screen.
 static func source_line(entry: Dictionary) -> String:
+	if from_collection(entry):
+		return "Downloaded from Erwin Ried's Arduboy Collection (github.com/%s), the community archive of Arduboy games, and checked against its SHA-256 fingerprint." % COLLECTION_REPO
 	if is_github(entry):
 		return "Downloaded from the author's GitHub project (github.com/%s) and checked against its SHA-256 fingerprint." % str(entry.get("repo", ""))
 	return "Downloaded from Homebrew Hub, from the %s database." % str(entry.get("basepath", "")).replace("database-", "").to_upper()
@@ -216,7 +233,7 @@ const REPORT_FORM := "https://github.com/yiddifliddo/homebrew-shelf/issues/new"
 
 static func report_url(entry: Dictionary, error: String, version: String) -> String:
 	var title := str(entry.get("title", "")).strip_edges().left(60)
-	var where := "the GitHub list" if is_github(entry) else "Homebrew Hub"
+	var where := "the Arduboy Collection" if from_collection(entry) else ("the GitHub list" if is_github(entry) else "Homebrew Hub")
 	var fields := [
 		["template", "broken-download.yml"],
 		["title", "Broken download: " + title],

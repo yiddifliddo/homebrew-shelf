@@ -1,6 +1,9 @@
 extends RefCounted
-## Homebrew Shelf v0.6.1 - the hand-checked list of games that live on their
-## authors' GitHub projects (Super Nintendo, Mega Drive, Master System and Ports).
+## Homebrew Shelf v0.7.0 - the hand-checked list of games that live on their
+## authors' GitHub projects (Super Nintendo, Mega Drive, Master System, Ports and
+## Arduboy). An Arduboy game whose author doesn't publish the file on their own
+## project comes from Erwin Ried's Arduboy Collection, the community archive of
+## Arduboy games on GitHub, and is marked "via": "arduboy-collection".
 ##
 ## The list ships with the app in data/github_games.json. Each game names one file,
 ## pinned to an exact commit or release, with its size and SHA-256 fingerprint, so
@@ -10,6 +13,7 @@ extends RefCounted
 ## A Port is a zip laid out like Batocera's Ports folder: "port" names its launcher
 ## (<name>.sh), its folder (.data/<folder>/) and how big it is once unpacked.
 ## Nothing is hosted by Homebrew Shelf: files are downloaded from GitHub.
+## The Arduboy games are made from tools/arduboy_games.json by tools/make_arduboy_list.py.
 ##
 ## Entries use Homebrew Hub's shape, plus "source": "github" and "repo", so the rest
 ## of the app treats both sources the same way.
@@ -18,6 +22,7 @@ const Catalog = preload("res://scripts/catalog.gd")
 const LIST_PATH := "res://data/github_games.json"
 const PAGE_SIZE := 10
 const MAX_BYTES := 16 * 1024 * 1024          # no SNES, Mega Drive or Master System game is bigger
+const MAX_HEX_BYTES := 1024 * 1024           # an Arduboy program (.hex) is under 100 KB
 const MAX_PORT_BYTES := 512 * 1024 * 1024    # a Port's download
 const MAX_PORT_UNPACKED := 2048 * 1024 * 1024  # and its files once unpacked
 const FILE_HOSTS := ["https://raw.githubusercontent.com/", "https://github.com/"]
@@ -51,6 +56,9 @@ static func valid(e: Dictionary) -> bool:
 	var repo := str(e.get("repo", ""))
 	if repo.count("/") != 1 or repo.begins_with("/") or repo.ends_with("/"):
 		return false
+	var via := str(e.get("via", ""))                    # only Arduboy games come from the collection
+	if via != "" and (via != Catalog.COLLECTION_VIA or repo != Catalog.COLLECTION_REPO or str(e.platform) != "ARDUBOY"):
+		return false
 	var files: Array = e.get("files", [])
 	if files.size() != 1 or not (files[0] is Dictionary):
 		return false
@@ -65,7 +73,7 @@ static func valid(e: Dictionary) -> bool:
 	var size := int(f.get("size", 0))
 	if Catalog.is_port(e):
 		return size > 0 and size <= MAX_PORT_BYTES and _valid_port(e.port, f) and _valid_screenshots(e)
-	if size <= 0 or size > MAX_BYTES:
+	if size <= 0 or size > (MAX_HEX_BYTES if str(e.platform) == "ARDUBOY" else MAX_BYTES):
 		return false
 	if Catalog.rom_name(f) != str(f.filename):          # a game inside a zip
 		var member_size := int(f.get("member_size", 0))

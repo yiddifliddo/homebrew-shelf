@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.6.1 - installs and removes games.
+## Homebrew Shelf v0.7.0 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/, and tell EmulationStation through its local
@@ -137,6 +137,14 @@ func install_patch(info: Dictionary) -> Dictionary:
 	return {"ok": true, "error": "", "rom": rom, "registered": reg}
 
 
+## Where an installed game came from, for Installed games: "homebrew-hub", "github"
+## or "arduboy-collection".
+static func source_of(entry: Dictionary) -> String:
+	if Catalog.from_collection(entry):
+		return "arduboy-collection"
+	return "github" if Catalog.is_github(entry) else "homebrew-hub"
+
+
 ## Why this game can't be installed right now, or "" if it can. Checked before
 ## anything is downloaded (and before the loading screen starts): no game file,
 ## no emulator, the folder can't be opened, not enough space, or a Port that is
@@ -213,7 +221,7 @@ func install(entry: Dictionary) -> Dictionary:
 		if ri.ok:
 			image = img_path
 	_installed[slug] = {"system": target.system, "rom": rom, "image": image, "title": str(entry.get("title", "")),
-		"developer": Catalog.developer_text(entry), "source": "github" if Catalog.is_github(entry) else "homebrew-hub",
+		"developer": Catalog.developer_text(entry), "source": source_of(entry),
 		"installed": int(Time.get_unix_time_from_system())}
 	_save()
 	progress.emit("Adding it to Batocera's game list ...", 1.0)

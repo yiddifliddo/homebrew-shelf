@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.6.1 - the loading screen on the TV while a game downloads.
+## Homebrew Shelf v0.7.0 - the loading screen on the TV while a game downloads.
 ##
 ## In the style of an 80s home computer loading a game: coloured stripes flicker
 ## round the border, and a blue screen in blocky letters says what is loading and how

@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.6.1 - fan patches for games you already own.
+## Homebrew Shelf v0.7.0 - fan patches for games you already own.
 ##
 ## You put BPS or UPS patch files (fan translations, bug fixes, improvements) in the
 ## patches folder. For each one, Homebrew Shelf looks through your own ROM folders for

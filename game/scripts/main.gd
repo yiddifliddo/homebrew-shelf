@@ -1,6 +1,6 @@
 extends Control
-## Homebrew Shelf v0.6.1 - the app, dressed as a 1970s wood-grain games console:
-## two shelves of console cartridges, a console's games (10 a page) with the
+## Homebrew Shelf v0.7.0 - the app, dressed as a 1970s wood-grain games console:
+## a wall of shelves of console cartridges (it scrolls), a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, your fan patches, and the games you have installed with
 ## where their files are.
@@ -52,7 +52,7 @@ var _screen := ""
 var _plate_label: Label
 var _hint_row: HBoxContainer
 # home: the shelf
-var _carts := {}            # "GB" ... "SMS" and "installed" -> {button, count, mine}
+var _carts := {}            # each console, "patches" and "installed" -> {button, count, mine}
 var _counts := {}
 var _home_key := "GB"
 # list
@@ -353,39 +353,118 @@ func _tv_show(tv: Dictionary, tex: Texture2D, msg: String) -> void:
 
 
 # --- home: the shelf of cartridges ------------------------------------------------------
+## The shelf wall: every shelf stands in it, and when they don't all fit on the screen
+## it slides up and down to show the shelf of the chosen cartridge.
+const WALL_PAD := 30.0          # room above a shelf for a chosen cartridge's glow
+var _wall: Control              # the part of the wall that shows
+var _shelves: VBoxContainer     # every shelf; slides up and down inside _wall
+var _wall_rows: Array = []      # the cartridges on each shelf, top to bottom
+var _wall_row := 0              # the shelf of the chosen cartridge
+var _wall_top := 0.0            # how far the wall has slid up
+var _wall_tween: Tween
+var _more: Label                # "More shelves below" / "More shelves above"
+
+
 func _build_home() -> void:
 	var v := _screen_root("home")
+	var top_line := HBoxContainer.new()
+	v.add_child(top_line)
 	_home_tag = UiTheme.label(HOME_TAG, 32, UiTheme.TAN)       # says when an update is ready
-	v.add_child(_home_tag)
-	# top shelf: Homebrew Hub's consoles; bottom shelf: the GitHub list's, and your games
-	var top_row := _shelf(v)
-	for p in Catalog.HUB_PLATFORMS:
-		top_row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
-	top_row.add_child(_make_cart("patches", "Fan patches", UiTheme.PLUM, show_patches))
-	var bottom_row := _shelf(v)
-	for p in Catalog.GITHUB_PLATFORMS:
-		bottom_row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
-	bottom_row.add_child(_make_cart("installed", "Installed games", UiTheme.MEADOW, show_installed))
-	_link_carts([Catalog.HUB_PLATFORMS + ["patches"], Catalog.GITHUB_PLATFORMS + ["installed"]])
-	var bottom_gap := Control.new()
-	bottom_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(bottom_gap)
+	_home_tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_line.add_child(_home_tag)
+	_more = UiTheme.label(" ", 26, UiTheme.TAN)                # "More shelves below"
+	_more.size_flags_vertical = Control.SIZE_SHRINK_END
+	top_line.add_child(_more)
+	_wall = Control.new()
+	_wall.clip_contents = true
+	_wall.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(_wall)
+	_shelves = VBoxContainer.new()
+	_shelves.add_theme_constant_override("separation", 0)
+	_shelves.position.y = WALL_PAD
+	_wall.add_child(_shelves)
+	_wall.resized.connect(_on_wall_resized)
+	# the consoles' shelves, with Fan patches and Installed games at the end of the first two
+	_wall_rows = []
+	for r in Catalog.SHELVES.size():
+		var keys: Array = (Catalog.SHELVES[r] as Array).duplicate()
+		var row := _shelf(_shelves)
+		for p in keys:
+			row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
+		if r == 0:
+			row.add_child(_make_cart("patches", "Fan patches", UiTheme.PLUM, show_patches))
+			keys.append("patches")
+		elif r == 1:
+			row.add_child(_make_cart("installed", "Installed games", UiTheme.MEADOW, show_installed))
+			keys.append("installed")
+		_wall_rows.append(keys)
+		for k in keys:
+			(_carts[k].button as Button).focus_entered.connect(_scroll_wall.bind(r))
+	_link_carts(_wall_rows)
 	v.add_child(_wrap("Homebrew Shelf doesn't host any games. Every game belongs to its creator / developer and downloads straight from where they publish it.", 24, UiTheme.CREAM))
 
 
-## The D-pad moves between cartridges like a grid, and stops at the edges. (Godot's own
-## guess can pick a cartridge on the same shelf, because the chosen one is raised.)
+func _on_wall_resized() -> void:
+	_shelves.size.x = _wall.size.x
+	_scroll_wall(_wall_row, false)
+
+
+## Slide the wall just enough to show the whole of this shelf (glow included).
+func _scroll_wall(row: int, animate: bool = true) -> void:
+	_wall_row = row
+	var view := _wall.size.y
+	if view <= 0.0 or row >= _shelves.get_child_count():
+		return
+	var top := 0.0
+	for i in row:
+		top += (_shelves.get_child(i) as Control).size.y
+	var bottom := top + (_shelves.get_child(row) as Control).size.y + WALL_PAD
+	var most := maxf(0.0, _shelves.size.y + WALL_PAD - view)
+	var o := _wall_top
+	if top < o:
+		o = top
+	elif bottom > o + view:
+		o = bottom - view
+	_wall_top = clampf(o, 0.0, most)
+	if _wall_tween:
+		_wall_tween.kill()
+	if animate:
+		_wall_tween = _shelves.create_tween()
+		_wall_tween.tween_property(_shelves, "position:y", WALL_PAD - _wall_top, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_shelves.position.y = WALL_PAD - _wall_top
+	if most <= 0.0:
+		_more.text = " "
+	else:
+		_more.text = "\u25BC  More shelves below" if _wall_top < most else "\u25B2  More shelves above"
+
+
+## The D-pad moves between cartridges like a grid, and stops at the edges. Up and down
+## go to the nearest cartridge on the next shelf: the shelves are centred, so a short
+## shelf's cartridges stand under the middle of a long one. (Godot's own guess can pick
+## a cartridge on the same shelf, because the chosen one is raised.)
 func _link_carts(rows: Array) -> void:
 	for r in rows.size():
 		var row: Array = rows[r]
 		for c in row.size():
 			var b: Button = _carts[row[c]].button
-			var up: Button = _carts[rows[r - 1][mini(c, rows[r - 1].size() - 1)]].button if r > 0 else b
-			var down: Button = _carts[rows[r + 1][mini(c, rows[r + 1].size() - 1)]].button if r < rows.size() - 1 else b
+			var up: Button = _nearest_cart(rows[r - 1], row.size(), c) if r > 0 else b
+			var down: Button = _nearest_cart(rows[r + 1], row.size(), c) if r < rows.size() - 1 else b
 			b.focus_neighbor_top = b.get_path_to(up)
 			b.focus_neighbor_bottom = b.get_path_to(down)
 			b.focus_neighbor_left = b.get_path_to(_carts[row[c - 1]].button if c > 0 else b)
 			b.focus_neighbor_right = b.get_path_to(_carts[row[c + 1]].button if c < row.size() - 1 else b)
+
+
+## The cartridge on another shelf that stands nearest to cartridge c of a shelf of n.
+func _nearest_cart(other: Array, n: int, c: int) -> Button:
+	var x := c - (n - 1) / 2.0
+	var mid := (other.size() - 1) / 2.0
+	var best := 0
+	for i in other.size():
+		if absf(i - mid - x) < absf(best - mid - x):
+			best = i
+	return _carts[other[best]].button
 
 
 ## One wooden shelf; returns the row its cartridges stand in.
@@ -1434,7 +1513,8 @@ func _installed_preview(slug: String, i: int) -> void:
 	var t := _wrap(str(e.title), 40, UiTheme.CREAM)
 	t.add_theme_font_override("font", UiTheme.DISPLAY_FONT)
 	_inst_info.add_child(t)
-	var source := {"homebrew-hub": "from Homebrew Hub", "github": "from the GitHub list", "patch": "fan patch you made"}
+	var source := {"homebrew-hub": "from Homebrew Hub", "github": "from the GitHub list",
+		"arduboy-collection": "from the Arduboy Collection", "patch": "fan patch you made"}
 	var when := _date_text(e.get("installed", ""))
 	_inst_info.add_child(UiTheme.label("%s  ·  %s%s" % [Catalog.system_name(str(e.system)),
 		source.get(str(e.get("source", "")), "installed"), ("  ·  " + when) if when != "" else ""], 24, UiTheme.TAN))

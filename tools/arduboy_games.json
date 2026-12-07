@@ -1,0 +1,3333 @@
+{
+ "about": "Hand-checked Arduboy games for Homebrew Shelf: each one's licence allows sharing, it runs without the Arduboy FX chip, and its file is pinned to an exact commit. tools/make_arduboy_list.py turns this into the app's list, with sizes and SHA-256 fingerprints.",
+ "collection": {
+  "repo": "eried/ArduboyCollection",
+  "commit": "42baf168715119bb450591e0e5739665f50e8b58"
+ },
+ "games": [
+  {
+   "title": "TinyDungeon",
+   "author": "Lorandil",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "RPG/TinyDungeon/TinyDungeon_v2.2.2_no_sound.hex",
+   "description": "An old-school dungeon crawler. Find the Water of Life to save your love from a mysterious disease: the fountain is said to lie in the depths of a dark and creepy dungeon.",
+   "tags": [
+    "rpg"
+   ],
+   "date": "2026-03-04",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/RPG/TinyDungeon/TinyDungeon.png"
+   ],
+   "website": "https://github.com/eried/ArduboyCollection/tree/42baf168715119bb450591e0e5739665f50e8b58/RPG/TinyDungeon"
+  },
+  {
+   "title": "Tiles",
+   "author": "FrankVanDeVen",
+   "license": "MIT",
+   "via": "author",
+   "repo": "FrankVanDeVen/Tiles",
+   "commit": "7dfa3c47285159f1010542da45de5fa33306d525",
+   "path": "Tiles.hex",
+   "description": "Tiles is a game where the goal is to place tiles on the playing field in such a way that they touch each other and form a fully filled column from left to right or from top to bottom. If such a column is completely filled, it disappears from the playing field. At the beginning of the game you get 3 tiles to choose from. If you press A, the selected tile moves to the playing field and you can place it in the desired place. You can do this by pressing A again. If a tile does not fit and is on top of a tile that has already been placed on the playing field, the tile will be placed back in the ...",
+   "tags": [],
+   "date": "2026",
+   "screenshots": [],
+   "website": "https://github.com/FrankVanDeVen/Tiles"
+  },
+  {
+   "title": "Why Did the Chicken Cross the Road",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-39-Why-Did-The-Chicken-Cross-The-Road",
+   "commit": "2344d8483b6b1d3e4928fc79cb7e328e808ca17d",
+   "path": "WCCR_AB/build/arduino.avr.leonardo/WCCR_AB.ino.hex",
+   "description": "An endless hopper. Your chicken hops forward one tile at a time through meadows, busy roads, rivers with floating logs and even a runway. Stay ahead of the scrolling edge and collect as much corn as you can.",
+   "tags": [],
+   "date": "2026",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-39-Why-Did-The-Chicken-Cross-The-Road/2344d8483b6b1d3e4928fc79cb7e328e808ca17d/art/banner-ID-39.png"
+   ],
+   "website": "https://github.com/T-arg/ID-39-Why-Did-The-Chicken-Cross-The-Road"
+  },
+  {
+   "title": "Word Riddle",
+   "author": "RetroBW",
+   "license": "MIT",
+   "via": "author",
+   "repo": "RetroBW/Arduboy",
+   "commit": "67dfa987c5cef74d207c14670ca8296a4fe5375d",
+   "path": "WordRiddle/WordRiddle.hex",
+   "description": "A five-letter word guessing game.",
+   "tags": [],
+   "date": "2026",
+   "screenshots": [
+    "https://raw.githubusercontent.com/RetroBW/Arduboy/67dfa987c5cef74d207c14670ca8296a4fe5375d/WordRiddle/images/CorrectLoc.png"
+   ],
+   "website": "https://github.com/RetroBW/Arduboy"
+  },
+  {
+   "title": "Yum Yum",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-22-YUM-YUM",
+   "commit": "fa5728e3388bce784647422fdaeb652f4972f0c1",
+   "path": "YUM_AB/build/arduino.avr.leonardo/YUM_AB.ino.hex",
+   "description": "A maze chase. Run through the corridors, eat the dots and keep away from the ghosts. Grab a big ball and, for a few seconds, you can eat the ghosts instead.",
+   "tags": [],
+   "date": "2026",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-22-YUM-YUM/fa5728e3388bce784647422fdaeb652f4972f0c1/art/banner-ID-22.png"
+   ],
+   "website": "https://github.com/T-arg/ID-22-YUM-YUM",
+   "checked_note": "README has no licence line; repo LICENSE is MIT"
+  },
+  {
+   "title": "Pipe Boy",
+   "author": "Glitschen",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/PipeBoy/PipeBoy.ino.hex",
+   "description": "A fast puzzle game: build a pipe network before the liquid starts flowing. Play alone or with a friend in two-player mode.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2025-03-14",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/PipeBoy/pipeboy_thumbnail.png"
+   ],
+   "website": "https://github.com/Glitsch3n/arduboy-game-collection/tree/main/PipeBoy",
+   "checked_note": "Pipe Mania-inspired"
+  },
+  {
+   "title": "Multiplication Table Game",
+   "author": "luxurydab",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Misc/MultiplicationTable/arduboy-multiplication-table-game-1.0.hex",
+   "description": "Game which helps to learn Multiplication Table for kids",
+   "tags": [
+    "misc"
+   ],
+   "date": "2025-01-10",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Misc/MultiplicationTable/screenshot.png"
+   ],
+   "website": "https://github.com/luxurydab/arduboy-multiplication-table-game"
+  },
+  {
+   "title": "Slide-XL",
+   "author": "FrankVanDeVen",
+   "license": "MIT",
+   "via": "author",
+   "repo": "FrankVanDeVen/Slide-XL",
+   "commit": "0b0b1606bdc1be45070ea8cd1b8d24c3089c8d7e",
+   "path": "Slide-XL.hex",
+   "description": "Slide-XL is a sliding puzzle for the Arduboy. In this game you can choose between 3 games. 8 digits (3x3), 15 digits (4x4) and a drawing (4x4). Just like in a real sliding puzzle, every game is solvable. The functions of the buttons are explained in the game itself. I hope you like it.",
+   "tags": [],
+   "date": "2025",
+   "screenshots": [],
+   "website": "https://github.com/FrankVanDeVen/Slide-XL"
+  },
+  {
+   "title": "Ardumania",
+   "author": "Daniel C (Electro L.I.B)",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Ardumania/ArduMania.ino.hex",
+   "description": "An arcade game by Electro L.I.B.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2024-10-31",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Ardumania/Ardumania.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license"
+  },
+  {
+   "title": "Nohzdyve",
+   "author": "Daniel C (Electro L.I.B)",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Platformer/Nohzdyve/Nohzdyve.ino.hex",
+   "description": "Nohzdyve is a platform game that involves catching all the eyeballs while avoiding walls and jaws!",
+   "tags": [
+    "platformer"
+   ],
+   "date": "2024-10-26",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Platformer/Nohzdyve/Nohzdyve.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license"
+  },
+  {
+   "title": "ARDecipher",
+   "author": "databhor",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/ARDecipher/ARDecipher.hex",
+   "description": "A password-guessing puzzle: find the password within 5 tries. Pick a wrong word and it shows how many letters match.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2024-06-15",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/ARDecipher/screenshot.png"
+   ],
+   "website": "https://github.com/databhor/ARDecipher",
+   "checked_note": "GitHub could not identify the licence file of databhor/ARDecipher; Fallout terminal-hack style"
+  },
+  {
+   "title": "PongHauKi",
+   "author": "databhor",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/PongHauKi/PongHauKi.hex",
+   "description": "A simple chess known in China and a few other Asian countries. Move 1 of 2 pieces by turn. Who gets blocked loses game.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2024-06-06",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/PongHauKi/screenshot.png"
+   ],
+   "website": "https://github.com/databhor/PongHauKi",
+   "checked_note": "GitHub could not identify the licence file of databhor/PongHauKi"
+  },
+  {
+   "title": "Row Farm",
+   "author": "Glitschen",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/RowFarm/RowFarm.hex",
+   "description": "Match adorable farm animals in this mini falling-column puzzle game.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2024-05-24",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/RowFarm/title_screen.png"
+   ],
+   "website": "https://community.arduboy.com/t/row-farm-a-puzzle-game-inspired-by-columns/12042",
+   "checked_note": "Columns-inspired"
+  },
+  {
+   "title": "TiMiNoo",
+   "author": "TME520",
+   "license": "GPL-3.0",
+   "via": "author",
+   "repo": "TME520/TiMiNoo-Arduboy",
+   "commit": "73ccd7fee1e675ca36f016cde2b317dc0bdb2a84",
+   "path": "packages/timinoo-v1.2.12/timinoo.hex",
+   "description": "Cute 1 bit VPet for Arduboy - Feed, cuddle, clean and educate your own unique cat",
+   "tags": [
+    "misc"
+   ],
+   "date": "2024-05-21",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Misc/TiMiNoo/timinoo.png"
+   ],
+   "website": "https://github.com/TME520/TiMiNoo-Arduboy"
+  },
+  {
+   "title": "Kunenhrayenhnenh",
+   "author": "Outgrabe",
+   "license": "CC0-1.0",
+   "via": "author",
+   "repo": "TylerBWright/Kunenhrayenhnenh",
+   "commit": "b910bb590dd28be8f8e1ac29217fd7a607f0a071",
+   "path": "Kunenhrayenhnenh.hex",
+   "description": "An encounter with the Kunenhrayenhnenh (Iroqouis floating head)",
+   "tags": [
+    "rpg"
+   ],
+   "date": "2024-01-09",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/RPG/Kunenhrayenhnenh/banner.png"
+   ],
+   "website": "https://github.com/TylerBWright/Kunenhrayenhnenh"
+  },
+  {
+   "title": "Any Kind of Car and Any Kind of Truck",
+   "author": "rocktronica",
+   "license": "MIT",
+   "via": "author",
+   "repo": "rocktronica/any-kind-of-car-and-any-kind-of-truck",
+   "commit": "911c6622373a4cd6e4cbdccbbfdbbe031acc24fc",
+   "path": "any-kind-of-car-and-any-kind-of-truck.ino.hex",
+   "description": "A toy for vehicle-loving toddlers: make randomly sized cars and trucks and move them around.",
+   "tags": [],
+   "date": "2024",
+   "screenshots": [
+    "https://raw.githubusercontent.com/rocktronica/any-kind-of-car-and-any-kind-of-truck/911c6622373a4cd6e4cbdccbbfdbbe031acc24fc/screenshots/title.png"
+   ],
+   "website": "https://github.com/rocktronica/any-kind-of-car-and-any-kind-of-truck"
+  },
+  {
+   "title": "DIGMAN",
+   "author": "Slugslinger",
+   "license": "MIT",
+   "via": "author",
+   "repo": "Slugslinger/digman",
+   "commit": "ab1ab0c4558321d28e2bece79168b06b7ecd12b7",
+   "path": "build/arduino.avr.leonardo/digman.hex",
+   "description": "Race against time, dig away and get rich.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2023-12-21",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/DIGMAN/digman.png"
+   ],
+   "website": "https://github.com/Slugslinger/digman"
+  },
+  {
+   "title": "Cursed Mansion 1300",
+   "author": "Claudio Belato",
+   "license": "AGPL-3.0-or-later",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Cursed Mansion 1300/cursedMansion1300.hex",
+   "description": "Find the three pieces of an ancient urn and escape the mansion, avoiding the ghost of its old owner, a giant spider and a flock of bats.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2023-06-29",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Cursed%20Mansion%201300/cursedMansion1300.png"
+   ],
+   "website": "https://github.com/ImMrShrike/Cursed-Mansion-1300",
+   "checked_note": "demake of Atari 2600 Haunted House (renamed)"
+  },
+  {
+   "title": "Tiny-Lander",
+   "author": "Roger Buehler",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Platformer/TinyLander/Tiny-Lander.hex",
+   "description": "An Arduboy game by Roger Buehler.",
+   "tags": [
+    "platformer"
+   ],
+   "date": "2023-06-05",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Platformer/TinyLander/tiny%20lander.png"
+   ],
+   "website": "https://github.com/tscha70/"
+  },
+  {
+   "title": "AI Arduboy",
+   "author": "Physics-Dude",
+   "license": "AGPL-3.0",
+   "via": "author",
+   "repo": "Physics-Dude/AI_Arduboy",
+   "commit": "29037d782cc67ef80387fa5a92ea566fc1bbf6b9",
+   "path": "ai_arduboy_v1.1.hex",
+   "description": "A dorky and fun game for Arduboy handhelds that will make you question the future of AI. The idea is that you have to teach an AI what 'modules' are constructive or destructive. There are over half-a-million possible modules. You have to hurry though, if it loads a module before you train it, you loose points. If you guess improperly, the AI will start to show signs of corruption! ooooOO! Features cool bleep bloop sounds too! (The typing sound is directly akin to the W.O.P.R.'s text stream in the opening of the 1983 film War Games!)",
+   "tags": [],
+   "date": "2023",
+   "screenshots": [],
+   "website": "https://github.com/Physics-Dude/AI_Arduboy",
+   "checked_note": "'a dorky game'"
+  },
+  {
+   "title": "Demon Core Girl",
+   "author": "poevoid",
+   "license": "MIT",
+   "via": "author",
+   "repo": "poevoid/DemonCoreGirl",
+   "commit": "e404ed00bf9692008ebc9c7f3efc6bb840956504",
+   "path": "DemonCore/DemonCore.ino.hex",
+   "description": "An arduboy game made for the 2023 meme jam, it's a direct reference to the demon core memes, but with a fun playable aspect to it! Use the LEFT button to raise and lower a screwdriver to move the lid over the radioactive core. The goal is to get very close to criticality, but not to actually achieve it. When approaching sub-critical conditions the score will be gradually increased, but the closer you get to going critical, the faster those points rack up. Keep an equilibrium/rhythm going in order to get higher scores. Going critical (closing the kid all the way) will end the game, and save ...",
+   "tags": [],
+   "date": "2023",
+   "screenshots": [],
+   "website": "https://github.com/poevoid/DemonCoreGirl",
+   "checked_note": "Meme Jam entry"
+  },
+  {
+   "title": "Street Racer",
+   "author": "marggines",
+   "license": "MIT",
+   "via": "author",
+   "repo": "marggines/Street-Racer",
+   "commit": "84e86e6ef0c3f2a150bf0df6c9abe7f2050d2b02",
+   "path": "hex/StreetRacer.ino.leonardo.hex",
+   "description": "Street Racer - Arduboy game 10 different types of vehicles.",
+   "tags": [],
+   "date": "2023",
+   "screenshots": [],
+   "website": "https://github.com/marggines/Street-Racer"
+  },
+  {
+   "title": "Defenduino",
+   "author": "Alex McChesney",
+   "license": "BSD-3-Clause",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Defenduino/Defenduino.hex",
+   "description": "A side-scrolling arcade shooter.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2022-12-27",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Defenduino/Defenduino.png"
+   ],
+   "website": "https://bitbucket.org/alexmcchessers/defenduino",
+   "checked_note": "Defender clone (name derived)"
+  },
+  {
+   "title": "Waternet",
+   "author": "Willems Davy aka Joyrider3774",
+   "license": "MIT",
+   "via": "author",
+   "repo": "joyrider3774/waternet_arduboy",
+   "commit": "2f5e8ce47f9bb292a8c30fdf04f91988f0c2a300",
+   "path": "distribution/waternet.hex",
+   "description": "A puzzle game based on the Net and Netslide games from Simon Tatham's puzzle collection.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2022-06-12",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Waternet/Waternet.png"
+   ],
+   "website": "https://github.com/joyrider3774/waternet_arduboy"
+  },
+  {
+   "title": "Orbs",
+   "author": "Jay Moskowitz",
+   "license": "OSL-3.0",
+   "via": "author",
+   "repo": "jmosk/orbs",
+   "commit": "2477e7defed8eb1e380c13087182b287434d9d5d",
+   "path": "Orbs-1309.hex",
+   "description": "Eat smaller orbs to grow before the larger ones eat you. Orbs bounce off the walls, and missiles break them apart.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2022-01-23",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Orbs/orbs.png"
+   ],
+   "website": "https://github.com/jmosk/orbs"
+  },
+  {
+   "title": "ArduGolf",
+   "author": "Peter Brown (tiberiusbrown)",
+   "license": "MPL-2.0",
+   "via": "author",
+   "repo": "tiberiusbrown/arduboy_minigolf",
+   "commit": "fc551f58a8d4e398fa283eb85d2aa92a4c4e4666",
+   "path": "ardugolf.hex",
+   "description": "Play 18-hole minigolf on the Arduboy.",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [],
+   "website": "https://github.com/tiberiusbrown/arduboy_minigolf",
+   "checked_note": "non-FX build; repo also has an FX build"
+  },
+  {
+   "title": "Ball Tour (crisp-game-lib)",
+   "author": "ABA Games / obono port",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/crisp-game-lib-arduboy",
+   "commit": "2ec8957f96512f5f628e08d8e514e33e284c6d1f",
+   "path": "_hexs/cglabBallTour.hex",
+   "description": "A small arcade game by ABA Games (Kenta Cho), from crisp-game-lib, ported to the Arduboy by obono.",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [
+    "https://raw.githubusercontent.com/obono/crisp-game-lib-arduboy/2ec8957f96512f5f628e08d8e514e33e284c6d1f/docs/img/picture.jpg"
+   ],
+   "website": "https://github.com/obono/crisp-game-lib-arduboy",
+   "checked_note": "crisp-game-lib mini game"
+  },
+  {
+   "title": "LeWord",
+   "author": "Press Play On Tape",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/LeWord",
+   "commit": "680f92c16937eb3c68a9c43178b6bbd4825520c1",
+   "path": "distributable/LeWord.hex",
+   "description": "A word guessing game: find the hidden word in a limited number of tries.",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [],
+   "website": "https://github.com/Press-Play-On-Tape/LeWord",
+   "checked_note": "Wordle-style word game (own name); repo also has FX/XL variants"
+  },
+  {
+   "title": "Longcat",
+   "author": "jaguile6",
+   "license": "MIT",
+   "via": "author",
+   "repo": "jaguile6/arduboy-longcat",
+   "commit": "5894110c825f1c351c3f1055779b9b109f917cd3",
+   "path": "longcat.arduboy.hex",
+   "description": "Fill the stage with your long cat body.",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [],
+   "website": "https://github.com/jaguile6/arduboy-longcat"
+  },
+  {
+   "title": "OBS",
+   "author": "Press Play On Tape",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/OBS",
+   "commit": "5279ced2173f8bfa0199672fea6174d59ccd31d0",
+   "path": "distributable/OBS.hex",
+   "description": "An Arduboy game by Press Play On Tape.",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Press-Play-On-Tape/OBS/5279ced2173f8bfa0199672fea6174d59ccd31d0/distributable/OBS.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/OBS",
+   "checked_note": "no README; game content not verified"
+  },
+  {
+   "title": "Pin Climb (crisp-game-lib)",
+   "author": "ABA Games / obono port",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/crisp-game-lib-arduboy",
+   "commit": "2ec8957f96512f5f628e08d8e514e33e284c6d1f",
+   "path": "_hexs/cglabPinClimb.hex",
+   "description": "A small arcade game by ABA Games (Kenta Cho), from crisp-game-lib, ported to the Arduboy by obono.",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [
+    "https://raw.githubusercontent.com/obono/crisp-game-lib-arduboy/2ec8957f96512f5f628e08d8e514e33e284c6d1f/docs/img/picture.jpg"
+   ],
+   "website": "https://github.com/obono/crisp-game-lib-arduboy",
+   "checked_note": "crisp-game-lib mini game"
+  },
+  {
+   "title": "Pixel Portal",
+   "author": "jaguile6",
+   "license": "MIT",
+   "via": "author",
+   "repo": "jaguile6/PixelPortal",
+   "commit": "cbfbbafadf4bbff4ce4df22f0d5ce3fb5b5aef93",
+   "path": "PixelPortal.ino.micro.hex",
+   "description": "A 2D portal game.",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [],
+   "website": "https://github.com/jaguile6/PixelPortal",
+   "checked_note": "built for 'micro' board: may not run correctly (not verified)"
+  },
+  {
+   "title": "Survivor (crisp-game-lib)",
+   "author": "ABA Games / obono port",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/crisp-game-lib-arduboy",
+   "commit": "2ec8957f96512f5f628e08d8e514e33e284c6d1f",
+   "path": "_hexs/cglabSurvivor.hex",
+   "description": "A small arcade game by ABA Games (Kenta Cho), from crisp-game-lib, ported to the Arduboy by obono.",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [
+    "https://raw.githubusercontent.com/obono/crisp-game-lib-arduboy/2ec8957f96512f5f628e08d8e514e33e284c6d1f/docs/img/picture.jpg"
+   ],
+   "website": "https://github.com/obono/crisp-game-lib-arduboy",
+   "checked_note": "crisp-game-lib mini game"
+  },
+  {
+   "title": "Trials of Astarok",
+   "author": "Press Play On Tape",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/TrialsOfAstarok",
+   "commit": "695d97fc3d1daa5bfe5b6717ef672aa5121e283b",
+   "path": "distributable/Astarok.hex",
+   "description": "An Arduboy game by Press Play On Tape (Vampirics and Filmote).",
+   "tags": [],
+   "date": "2022",
+   "screenshots": [],
+   "website": "https://github.com/Press-Play-On-Tape/TrialsOfAstarok"
+  },
+  {
+   "title": "Ravine Despoiler",
+   "author": "Ben Combee (@unwiredben)",
+   "license": "Apache-2.0",
+   "via": "author",
+   "repo": "unwiredben/arduboy-ravine-despoiler",
+   "commit": "c48915c69c92c1f2e070775558866d84cd70b91b",
+   "path": "RavineDespoiler.hex",
+   "description": "A loose take on a classic arcade bombing game.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2021-07-25",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Ravine%20Despoiler/RavineDespoiler.png"
+   ],
+   "website": "https://github.com/unwiredben/arduboy-ravine-despoiler",
+   "checked_note": "GitHub could not identify the licence file of unwiredben/arduboy-ravine-despoiler; Canyon Bomber-inspired"
+  },
+  {
+   "title": "1nvader",
+   "author": "Press Play on Tape, Filmote and Vampirics",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/1nvader",
+   "commit": "40e5e6088e71cf540f891c85eec0267dbf2ffb99",
+   "path": "distributable/Invader.hex",
+   "description": "A one-button classic.",
+   "tags": [
+    "shooter"
+   ],
+   "date": "2021-07-05",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/1nvader/1nvader_Banner.jpg"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/1nvader",
+   "checked_note": "author repo Press-Play-On-Tape/1nvader found by hand (no source link in index)"
+  },
+  {
+   "title": "CyberHack",
+   "author": "Press Play on Tape, Filmote and Vampirics",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/Cyberhack",
+   "commit": "e42db4f3b74f2c22ff3b816020426e30c6c4f243",
+   "path": "distributable/Cyberhack_V10.hex",
+   "description": "An Arduboy game by Press Play On Tape (Filmote and Vampirics).",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2021-07-05",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/CyberHack/Banner.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/Cyberhack",
+   "checked_note": "author repo Press-Play-On-Tape/Cyberhack found by hand (no source link in index)"
+  },
+  {
+   "title": "Road Trip",
+   "author": "Press Play on Tape, Filmote and Vampirics",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/RoadTrip",
+   "commit": "3247b166dba51ef66141c38f0b0f5fa3974f4b2b",
+   "path": "distributable/RoadTrip.hex",
+   "description": "A racing game by Press Play On Tape (Filmote and Vampirics).",
+   "tags": [
+    "racing"
+   ],
+   "date": "2021-07-05",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Racing/RoadTrip/RoadTrip_Banner.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/RoadTrip",
+   "checked_note": "author repo Press-Play-On-Tape/RoadTrip found by hand (no source link in index); Enduro-inspired"
+  },
+  {
+   "title": "ArduLO",
+   "author": "Jon Thysell",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/ArduLO/ArduLO.hex",
+   "description": "A version of the lights-off puzzle: switch every light off.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2021-06-01",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/ArduLO/ArduLO.png"
+   ],
+   "website": "https://github.com/jonthysell/ArduLO"
+  },
+  {
+   "title": "Tiny-Pipe",
+   "author": "Daniel C (Electro L.I.B)",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/TinyPipe/Tiny-Pipe.ino.hex",
+   "description": "A small arcade game by Electro L.I.B.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2021-05-10",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/TinyPipe/TINY_PIPE.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license",
+   "checked_note": "Pipeline (Atari 2600)-like"
+  },
+  {
+   "title": "3in1E",
+   "author": "Daniel C (Electro L.I.B)",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/3in1E/3in1E.ino.leonardo.hex",
+   "description": "(Tiny-Missile - Tiny-Morpion - Tiny-Pipe)",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2021-04-16",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/3in1E/3in1E_thumbnail.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license",
+   "checked_note": "Missile Command / Pipeline-like"
+  },
+  {
+   "title": "Buttons Trail",
+   "author": "Press Play On Tape",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/ButtonsTrail",
+   "commit": "6faab32a56cb97be95dff18f4a2695b4c4c3942f",
+   "path": "ButtonsTrail.hex",
+   "description": "An Arduboy game by Press Play On Tape.",
+   "tags": [],
+   "date": "2021",
+   "screenshots": [],
+   "website": "https://github.com/Press-Play-On-Tape/ButtonsTrail",
+   "checked_note": "no README; game content not verified"
+  },
+  {
+   "title": "HUNT!",
+   "author": "ladroid",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "ladroid/HUNT",
+   "commit": "03b27f8d9def587336c290cf91a851b720a3f3b4",
+   "path": "game/game.hex",
+   "description": "An adventure game for the Arduboy This is a simple game where the idea is to avoid enemies in a time.",
+   "tags": [],
+   "date": "2021",
+   "screenshots": [],
+   "website": "https://github.com/ladroid/HUNT",
+   "checked_note": "jam entry; README says 'under development'"
+  },
+  {
+   "title": "Pool",
+   "author": "robobluebird",
+   "license": "MIT",
+   "via": "author",
+   "repo": "robobluebird/arduboy_pool",
+   "commit": "da7b9fb6418d047ae610116a717340f898261ff6",
+   "path": "pool.ino-arduboy-leonardo-ssd1306.hex",
+   "description": "A small game of billiards.",
+   "tags": [],
+   "date": "2021",
+   "screenshots": [],
+   "website": "https://github.com/robobluebird/arduboy_pool",
+   "checked_note": "WIP by author's description"
+  },
+  {
+   "title": "robotfindskitten",
+   "author": "grzykiel",
+   "license": "MIT",
+   "via": "author",
+   "repo": "grzykiel/rfk-arduboy",
+   "commit": "19cc24f02e9ee646edfddc06993d3a95da59d58d",
+   "path": "rfk/rfk.hex",
+   "description": "A port of robotfindskitten: you are robot, and your job is to find kitten among the strange objects on the screen.",
+   "tags": [],
+   "date": "2021",
+   "screenshots": [],
+   "website": "https://github.com/grzykiel/rfk-arduboy",
+   "checked_note": "port of the free robotfindskitten"
+  },
+  {
+   "title": "TinyMinez",
+   "author": "Lorandil",
+   "license": "GPL-3.0",
+   "via": "author",
+   "repo": "Lorandil/TinyMinez",
+   "commit": "b9fece149d4b786c6c6fa890af1da184ce6473db",
+   "path": "TinyMinez.ino.hex",
+   "description": "A minesweeper-style game, made for the TinyJoypad and the Arduboy.",
+   "tags": [],
+   "date": "2021",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Lorandil/TinyMinez/b9fece149d4b786c6c6fa890af1da184ce6473db/pic/stack_overflow.png"
+   ],
+   "website": "https://github.com/Lorandil/TinyMinez",
+   "checked_note": "Minesweeper-ish; repo has 3 hex files, check which is the Arduboy build"
+  },
+  {
+   "title": "Tower of Pain",
+   "author": "franalvarez21",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "franalvarez21/TowerOfPain",
+   "commit": "3b34f9e104e9c7c625409c68279eb7e7020dfa10",
+   "path": "distributable/TowerOfPain.ino.leonardo.hex",
+   "description": "A simple roguelike, inspired by early classics like Hack and simplified to fit the Arduboy.",
+   "tags": [],
+   "date": "2021",
+   "screenshots": [],
+   "website": "https://github.com/franalvarez21/TowerOfPain"
+  },
+  {
+   "title": "Beam 'Em Up",
+   "author": "unwiredben",
+   "license": "Apache-2.0",
+   "via": "author",
+   "repo": "unwiredben/arduboy-beamemup",
+   "commit": "95a7fb6ccd73bc0d8b5803c9cdf02b606b1817dd",
+   "path": "BeamEmUp/BeamEmUp.hex",
+   "description": "Pilot your squid ship over a pastoral landscape, trying to bring all the cows together while dodging meteors. It's like herding cats, but with cows.",
+   "tags": [
+    "action"
+   ],
+   "date": "2020-09-01",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Beam%20Em%20Up/screenshot.png"
+   ],
+   "website": "https://github.com/unwiredben/arduboy-beamemup",
+   "checked_note": "GitHub could not identify the licence file of unwiredben/arduboy-beamemup"
+  },
+  {
+   "title": "Miss Snake",
+   "author": "Daniele Olmisani",
+   "license": "GPL-3.0-or-later",
+   "via": "author",
+   "repo": "mad4j/arduboy-misssnake",
+   "commit": "05de7ff8c4defcd4cdd2055432a4afedc9783571",
+   "path": "MissSnake/MissSnake.ino.leonardo.hex",
+   "description": "Yes! Another Snake Clone",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2020-08-31",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Miss%20Snake/MissSnake.png"
+   ],
+   "website": "https://github.com/mad4j/arduboy-misssnake"
+  },
+  {
+   "title": "Tiny-Morpion",
+   "author": "Daniel C (Electro L.I.B)",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/TinyMorpion/tiny_Morpion_ARDUBOY.ino.leonardo.hex",
+   "description": "Tiny-Morpion (tic-tac-toe)",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2020-05-21",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/TinyMorpion/tiny%20morpion.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license"
+  },
+  {
+   "title": "Ardu-Racer",
+   "author": "tonym128",
+   "license": "MIT",
+   "via": "author",
+   "repo": "tonym128/ArduRacer",
+   "commit": "8a661c0fb50edc51eac80b0285b6dbbc1b6843e0",
+   "path": "Extra/ArduRacer.ino-arduboy.hex",
+   "description": "A Time Racing Trial Game for Arduboy",
+   "tags": [
+    "racing"
+   ],
+   "date": "2020-05-16",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Racing/Ardu-Racer/ArduRacer.png"
+   ],
+   "website": "https://github.com/tonym128/ArduRacer"
+  },
+  {
+   "title": "Knight Move",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/knightmove_v0.11.hex",
+   "description": "An action puzzle. You control a chess knight that moves in an L shape on an 8x4 board.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2020-05-07",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Knight%20Move/Capture.PNG"
+   ],
+   "website": "https://github.com/obono/ArduboyWorks"
+  },
+  {
+   "title": "The Social Distance Game",
+   "author": "msanatan",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/The Social Distance Game/thesocialdistancegame_v1.1.0.hex",
+   "description": "Keep out of people's way as long as you can!",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2020-04-12",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/The%20Social%20Distance%20Game/Capture.PNG"
+   ],
+   "website": "https://github.com/msanatan/TheSocialDistanceGame"
+  },
+  {
+   "title": "Tiny-Missile",
+   "author": "Daniel C (Electro L.I.B)",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Tiny-Missile/Tiny-Missile.hex",
+   "description": "Defend your cities from the incoming missiles.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2020-04-11",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Tiny-Missile/tiny-missile%20screen.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license",
+   "checked_note": "Missile Command-like"
+  },
+  {
+   "title": "ARDUBULLETs",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/ardubullets_v0.11.hex",
+   "description": "Avoid voluminous bullets and defeat enemy squadron in one minute.",
+   "tags": [
+    "shooter"
+   ],
+   "date": "2020-03-28",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/ARDUBULLETs/Capture.PNG"
+   ],
+   "website": "https://github.com/obono/ArduboyWorks"
+  },
+  {
+   "title": "2PlayersPack",
+   "author": "Cedric Martin",
+   "license": "GPL-3.0-or-later",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/2PlayersPack/2PlayersPack.hex",
+   "description": "5 in 1 Game designed for 2 players",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2020-03-06",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/2PlayersPack/2PP_trace.png"
+   ],
+   "website": "https://github.com/eried/ArduboyCollection/tree/42baf168715119bb450591e0e5739665f50e8b58/Arcade/2PlayersPack"
+  },
+  {
+   "title": "The Curse of Astarok",
+   "author": "Press Play on Tape",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/The-Curse-Of-AstaroK",
+   "commit": "0403de7b8948b16512d55252110cc8e3ccf05d81",
+   "path": "distributable/Curse.V1.2.hex",
+   "description": "A push your luck Dungeon Crawl game where you need to release your town from the curse of AztaroK",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2020-02-25",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/The-Curse-Of-AstaroK/Banner.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/The-Curse-Of-AstaroK",
+   "checked_note": "author repo Press-Play-On-Tape/The-Curse-Of-AstaroK found by hand (no source link in index)"
+  },
+  {
+   "title": "Tiny-Plaque",
+   "author": "Daniel C (Electro L.I.B)",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Shooter/TinyPlaque/TinyPlaque.hex",
+   "description": "Defend the teeth from the attacking junk food.",
+   "tags": [
+    "shooter"
+   ],
+   "date": "2020-02-04",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/TinyPlaque/TinyPlaque.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license",
+   "checked_note": "Plaque Attack-like"
+  },
+  {
+   "title": "Apprentice Wizard",
+   "author": "inajob",
+   "license": "MIT",
+   "via": "author",
+   "repo": "inajob/arduboy-apprentice-wizard",
+   "commit": "a3f3a1d95deb3d4caf559e84969288499a23241f",
+   "path": "output/apprentice-wizard.hex",
+   "description": "A game about learning to draw magic circles.",
+   "tags": [],
+   "date": "2020",
+   "screenshots": [
+    "https://raw.githubusercontent.com/inajob/arduboy-apprentice-wizard/a3f3a1d95deb3d4caf559e84969288499a23241f/imgs/screenshot1.jpg"
+   ],
+   "website": "https://github.com/inajob/arduboy-apprentice-wizard"
+  },
+  {
+   "title": "ArduBloxx",
+   "author": "NoobGeek-Ilia",
+   "license": "Apache-2.0",
+   "via": "author",
+   "repo": "NoobGeek-Ilia/ARDUBLOXX",
+   "commit": "eec69d9f66e0f7b03b820ea1acf81835badcaa18",
+   "path": "ArduBloxx.hex",
+   "description": "In this game, you have a plot of land at your disposal, and your challenge is to transform a small town into a thriving metropolis in just 13 days. Upon selecting a building, you will be transported to the construction site. The lower left corner displays the number of blocks you must rebuild, while on the right, you'll see the number of blocks you can lose. If you lose all three blocks, the construction will be considered unfinished. On the right side of the window, you can track the number of inhabitants in your house.",
+   "tags": [],
+   "date": "2020",
+   "screenshots": [],
+   "website": "https://github.com/NoobGeek-Ilia/ARDUBLOXX"
+  },
+  {
+   "title": "Balancing Act",
+   "author": "RetrobitCoder",
+   "license": "MIT",
+   "via": "author",
+   "repo": "RetrobitCoder/BalancingAct",
+   "commit": "65cc7765f0957a7ac1c4fe9db383c597f250f7fb",
+   "path": "BalancingAct.ino.leonardo.hex",
+   "description": "You have superhuman strength and have joined the circus. Hold up the heavy objects, but don't let too much weight build up on one side.",
+   "tags": [],
+   "date": "2020",
+   "screenshots": [
+    "https://raw.githubusercontent.com/RetrobitCoder/BalancingAct/65cc7765f0957a7ac1c4fe9db383c597f250f7fb/Images/banner.png"
+   ],
+   "website": "https://github.com/RetrobitCoder/BalancingAct"
+  },
+  {
+   "title": "MannBarSchwein",
+   "author": "PMunch",
+   "license": "MIT",
+   "via": "author",
+   "repo": "PMunch/MannBarSchwein-arduboy",
+   "commit": "37bb8c2de4d22e9b9c45b3098035db638479c54e",
+   "path": "full.hex",
+   "description": "This is my entry for the Arduboy Game Jam 5: Pretty simple. It is a simple side-scrolling platformer where the character must morph between three different states in order to pick up food and pass through gates. The visuals uses a trick in order to achieve three shades of gray to draw the characters, gates, and food in different colours. It also has neat graphical effects like particles, paralaxing background, and screen-shake. But maybe most interesting of all it's written in Nim! That's right, your favourite C and Python replacement can finally run on the Arduboy! This means that the code ...",
+   "tags": [],
+   "date": "2020",
+   "screenshots": [],
+   "website": "https://github.com/PMunch/MannBarSchwein-arduboy",
+   "checked_note": "Game Jam 5 entry"
+  },
+  {
+   "title": "New Blocks on the Kid",
+   "author": "Kevin Bates",
+   "license": "GPL-3.0",
+   "via": "author",
+   "repo": "bateske/NewBlocksOnTheKid",
+   "commit": "133fb6a27fbfe556d0ed301bd9274cd7cff77a39",
+   "path": "NewBlocksOnTheKid.hex",
+   "description": "A falling-block game made for Arduboy Game Jam 5.",
+   "tags": [],
+   "date": "2020",
+   "screenshots": [],
+   "website": "https://github.com/bateske/NewBlocksOnTheKid",
+   "checked_note": "Game Jam 5; falling-block game (own name)"
+  },
+  {
+   "title": "Nielk",
+   "author": "gkpotter",
+   "license": "MIT",
+   "via": "author",
+   "repo": "gkpotter/Nielk",
+   "commit": "d577698978e36a856979833b86ef2ff4f8621375",
+   "path": "nielk.hex",
+   "description": "The classic snake game, played on the surface of a Klein bottle.",
+   "tags": [],
+   "date": "2020",
+   "screenshots": [
+    "https://raw.githubusercontent.com/gkpotter/Nielk/d577698978e36a856979833b86ef2ff4f8621375/screenshots/Screenshot_2020-09-14_21.42.17.png"
+   ],
+   "website": "https://github.com/gkpotter/Nielk",
+   "checked_note": "snake on a Klein bottle"
+  },
+  {
+   "title": "Terror Tunnels",
+   "author": "Tomsk666",
+   "license": "GPL-3.0",
+   "via": "author",
+   "repo": "Tomsk666/arduboy-terror-tunnels",
+   "commit": "01d5bb906e94ff20eb645c254b4cf393bfcb3deb",
+   "path": "Tunnel_Terror.ino.arduino_leonardo.hex",
+   "description": "Arduboy RPG game Instructions: You are stuck in a never ending tunnel looking for treasure - 3 Gold Chalices! You have to find all 3 then beat Zarc, the demonic monster, to Win!",
+   "tags": [],
+   "date": "2020",
+   "screenshots": [
+    "https://raw.githubusercontent.com/Tomsk666/arduboy-terror-tunnels/01d5bb906e94ff20eb645c254b4cf393bfcb3deb/screenshot1.png"
+   ],
+   "website": "https://github.com/Tomsk666/arduboy-terror-tunnels"
+  },
+  {
+   "title": "The Horde",
+   "author": "justcallmekoko",
+   "license": "MIT",
+   "via": "author",
+   "repo": "justcallmekoko/ArduboyTheHorde",
+   "commit": "6bb773447975cae665255189f0a044643d713620",
+   "path": "arduboy_the_horde.hex",
+   "description": "A top-down zombie survival game. Zombies come from off screen and chase you: shoot them, and pick up the weapons and power-ups they drop.",
+   "tags": [],
+   "date": "2020",
+   "screenshots": [],
+   "website": "https://github.com/justcallmekoko/ArduboyTheHorde"
+  },
+  {
+   "title": "The Quest for Truth",
+   "author": "Timmy O' Toole",
+   "license": "LGPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "RPG/The Quest for Truth/TheQuestForTruth-1.0.0.hex",
+   "description": "It is a platformer game with elements of RPG and puzzle-solving challenges.",
+   "tags": [
+    "rpg"
+   ],
+   "date": "2019-12-26",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/RPG/The%20Quest%20for%20Truth/Capture.PNG"
+   ],
+   "website": "https://github.com/GuillaumeElias/TheQuestForTruth/"
+  },
+  {
+   "title": "Lasers",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/lasers_v0.12.hex",
+   "description": "Switch your character's colour so that it is only hit by rays of the same colour.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2019-12-22",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Lasers/ArduboyCapture.png"
+   ],
+   "website": "https://github.com/obono/ArduboyWorks/tree/master/lasers"
+  },
+  {
+   "title": "Quarto!",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/quarto_v0.10.hex",
+   "description": "Abstract strategy board game",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2019-12-22",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Quarto%21/f456d26f19c02a99b75d80892d1f0b77e61fe576.png"
+   ],
+   "website": "https://github.com/obono/ArduboyWorks/tree/master/quarto"
+  },
+  {
+   "title": "Reversi",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/reversi_v0.11.hex",
+   "description": "A simple board game",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2019-12-22",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Reversi/6180b9e28025ed4bcf4c6418834fe2c3b90efb25.png"
+   ],
+   "website": "https://github.com/obono/ArduboyWorks/tree/master/reversi"
+  },
+  {
+   "title": "Stairs Sweep",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/stairssweep_v0.10.hex",
+   "description": "A falling-block puzzle. Clear boxes by lining them up across, and beat the enemies with a ball.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2019-12-22",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Stairs%20Sweep/4bd6a0941c20b8a5069982307191458e8a7296e7.png"
+   ],
+   "website": "https://github.com/obono/ArduboyWorks/tree/master/stairssweep"
+  },
+  {
+   "title": "SameGame - A famous tile-matching puzzle",
+   "author": "obono",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/SameGame/samegame_v0.10.hex",
+   "description": "This game is played on a 10×20 rectangular field, initially filled with 5 kinds of blocks placed at random. By selecting a group of adjoining blocks of the same kind, a player may remove them from the field",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2019-12-20",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/SameGame/862012e97260e55ebb21333efefe53ad1dd822b7.png"
+   ],
+   "website": "https://github.com/obono/ArduboyWorks/tree/master/samegame",
+   "checked_note": "author repo has 19 .hex files, none matched by name"
+  },
+  {
+   "title": "Kung Fu Escape",
+   "author": "Anthony Clarke",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Kung Fu Escape/KungFu_Escape.hex",
+   "description": "A small martial-arts arcade game.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2019-12-15",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Kung%20Fu%20Escape/36a25a703524c86a85aaf7c420ab69de0818bcbe.png"
+   ],
+   "website": "https://github.com/MrSazazel/Kung_Fu_Escape",
+   "checked_note": "Kung-Fu Master-inspired"
+  },
+  {
+   "title": "Randocity",
+   "author": "pmwasson",
+   "license": "MIT",
+   "via": "author",
+   "repo": "pmwasson/Randocity",
+   "commit": "42e9b7e0fe0e17ee231f43577b222288306be238",
+   "path": "Randocity/Randocity.hex",
+   "description": "Arduboy large open-world procedurally generated city motorcycle game with 3 play modes",
+   "tags": [
+    "racing"
+   ],
+   "date": "2019-12-06",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Racing/Randocity/screenshot-title.png"
+   ],
+   "website": "https://github.com/pmwasson/Randocity"
+  },
+  {
+   "title": "Rooftop Rescue",
+   "author": "Bert van't Veer",
+   "license": "MIT",
+   "via": "author",
+   "repo": "BertVeer/Rooftop",
+   "commit": "cb8e9203f62f5ce49423742aa3fb7bc6e1ca3847",
+   "path": "bin/rooftop.hex",
+   "description": "Rescue the civilians who are trapped on the roof of imploding buildings.",
+   "tags": [
+    "action"
+   ],
+   "date": "2019-12-04",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Rooftop%20Rescue/rooftop.png"
+   ],
+   "website": "https://github.com/BertVeer/Rooftop"
+  },
+  {
+   "title": "Cribbage",
+   "author": "Simon Holmes (filmote) & Stephance C (vampirics)",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/Cribbage",
+   "commit": "c8f5f5b15ccc53405c971d113cc6e74546b4c8d5",
+   "path": "distributable/Cribbage.V102.hex",
+   "description": "The classic Cribbage card game.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2019-08-21",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Cribbage/Banner.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/Cribbage/"
+  },
+  {
+   "title": "German Whist",
+   "author": "Simon Holmes (filmote) & Stephance C (vampirics)",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/GermanWhist",
+   "commit": "b4651f281c1523ab5e8950f602e9c1e264599412",
+   "path": "distributable/Whist.102.hex",
+   "description": "A version of the card game German Whist.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2019-08-21",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/GermanWhist/Screenshot_06.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/GermanWhist",
+   "checked_note": "author repo Press-Play-On-Tape/GermanWhist found by hand (no source link in index)"
+  },
+  {
+   "title": "Catacombs of the damned!",
+   "author": "James Howard",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Action/Catacombs of the damned/Arduboy3D.hex",
+   "description": "Escape from the catacomb",
+   "tags": [
+    "action"
+   ],
+   "date": "2019-08-17",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Catacombs%20of%20the%20damned/ArduboyCapture.png"
+   ],
+   "website": "https://community.arduboy.com/t/another-fps-style-3d-demo/6565/64"
+  },
+  {
+   "title": "Tiny-Trick",
+   "author": "Daniel Champagne (Electro L.I.B)",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Sports/Tiny-Trick/tiny-trick.hex",
+   "description": "A small one-on-one ice hockey game.",
+   "tags": [
+    "sports"
+   ],
+   "date": "2019-07-30",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Sports/Tiny-Trick/tiny-trick_pic.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license",
+   "checked_note": "Hat Trick-like"
+  },
+  {
+   "title": "Tiny-Bike v1.2",
+   "author": "Daniel Champagne (Electro L.I.B)",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Racing/tiny-bike/Tiny-Bike (arduboy).hex",
+   "description": "A small motocross racing game.",
+   "tags": [
+    "racing"
+   ],
+   "date": "2019-06-06",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Racing/tiny-bike/Tiny-bike%20ardu.png"
+   ],
+   "website": "https://sites.google.com/view/arduino-collection/arduboy2_license",
+   "checked_note": "Excitebike-like"
+  },
+  {
+   "title": "Crate Confusion",
+   "author": "Phoboslab",
+   "license": "MIT",
+   "via": "author",
+   "repo": "phoboslab/arduboy-games",
+   "commit": "de5e8589f20aeb48179b459172e0971f136dbc57",
+   "path": "hexs/crate-confusion.hex",
+   "description": "Collect fuel, don't hit crates",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2019-03-15",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Crate%20Confusion/screenshot.png"
+   ],
+   "website": "https://github.com/phoboslab/arduboy-games/tree/master/crate-confusion"
+  },
+  {
+   "title": "Rogue",
+   "author": "BlueMax",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "RPG/Rogue/Rogue121.hex",
+   "description": "Ascii character based Rogue-like game. Get the amulet of Yender on the 26th floor underground to survive on the ground.",
+   "tags": [
+    "rpg"
+   ],
+   "date": "2019-01-26",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/RPG/Rogue/Rogue.png"
+   ],
+   "website": "https://community.arduboy.com/t/rogue-like-ascii-based-on-arduboy/7144",
+   "checked_note": "Rogue-like"
+  },
+  {
+   "title": "Ardu Dash",
+   "author": "SuperSolik",
+   "license": "MIT",
+   "via": "author",
+   "repo": "SuperSolik/arduboy-games",
+   "commit": "523b23abb239f0e520a01073acc92cb24fb262b4",
+   "path": "ardu_dash/binaries/ardu_dash.hex",
+   "description": "An endless side-scrolling jumping game.",
+   "tags": [],
+   "date": "2019",
+   "screenshots": [],
+   "website": "https://github.com/SuperSolik/arduboy-games"
+  },
+  {
+   "title": "Guess Dots",
+   "author": "SuperSolik",
+   "license": "MIT",
+   "via": "author",
+   "repo": "SuperSolik/arduboy-games",
+   "commit": "523b23abb239f0e520a01073acc92cb24fb262b4",
+   "path": "guess_dots/binaries/guess_dots.hex",
+   "description": "A small puzzle: reveal the hidden dot pattern.",
+   "tags": [],
+   "date": "2019",
+   "screenshots": [],
+   "website": "https://github.com/SuperSolik/arduboy-games"
+  },
+  {
+   "title": "Minesweeper (SuperSolik)",
+   "author": "SuperSolik",
+   "license": "MIT",
+   "via": "author",
+   "repo": "SuperSolik/arduboy-games",
+   "commit": "523b23abb239f0e520a01073acc92cb24fb262b4",
+   "path": "minesweeper/binaries/minesweeper.hex",
+   "description": "A minimal minesweeper. The LED flashes green when you win and red when you lose.",
+   "tags": [],
+   "date": "2019",
+   "screenshots": [],
+   "website": "https://github.com/SuperSolik/arduboy-games"
+  },
+  {
+   "title": "Mouse Escape",
+   "author": "RetrobitCoder",
+   "license": "MIT",
+   "via": "author",
+   "repo": "RetrobitCoder/MouseEscape",
+   "commit": "058e19c66dc615a358604d61aae37ce813a6d262",
+   "path": "MouseEscape.ino.leonardo.hex",
+   "description": "Play a field mouse collecting food, and get back home before the snakes bite you.",
+   "tags": [],
+   "date": "2019",
+   "screenshots": [
+    "https://raw.githubusercontent.com/RetrobitCoder/MouseEscape/058e19c66dc615a358604d61aae37ce813a6d262/images/banner.jpg"
+   ],
+   "website": "https://github.com/RetrobitCoder/MouseEscape"
+  },
+  {
+   "title": "Particles Segregation",
+   "author": "MariEss",
+   "license": "MIT",
+   "via": "author",
+   "repo": "MariEss/GJM_Particles-_Segregation",
+   "commit": "8c9e0b8e85c9bd7a0ea28289924e058655b345ea",
+   "path": "back_up_gjm.ino.hex",
+   "description": "A tiny Arduboy game made in 64 hours ! My game is Particles' Segregation. In this game, your mission is to separate protons and electrons by storing them in their box to avoid explosion ! You will progress in 5 levels with an increasing difficulty. Good luck, and have fun ! I do not code a lot, so it's a messy code, but I did my best and I hope that you'll enjoy it !",
+   "tags": [],
+   "date": "2019",
+   "screenshots": [],
+   "website": "https://github.com/MariEss/GJM_Particles-_Segregation",
+   "checked_note": "64-hour jam game"
+  },
+  {
+   "title": "The Depth of Nightmare",
+   "author": "PoweKiwi",
+   "license": "Apache-2.0",
+   "via": "author",
+   "repo": "PoweKiwi/The-Depth-of-Nightmare",
+   "commit": "be803f8364e89d3257b3fba01e8e9ff4ea5cd153",
+   "path": "build.hex",
+   "description": "A rogue-like game with RPG turn-based battle. Basically, go into the depth of the dungeon to retrieve a precious treasure from a dangerous creature, called the Nitemare. You pick up gold pieces and items to help you along with your journey. You level up from defeated enemies. If you go deep enough, you'll come to a choice to either fight Nitemare, or pick a random floor to level up on. Which is which? You'll find out. Pick a difficulty to start the game. Easy have a fixed depth pattern and starts you off with a wooden stick and some clothes while hard starts you off naked and the depth ...",
+   "tags": [],
+   "date": "2019",
+   "screenshots": [],
+   "website": "https://github.com/PoweKiwi/The-Depth-of-Nightmare"
+  },
+  {
+   "title": "Blackjack",
+   "author": "Simon Holmes (filmote) & Stephane C (vampirics)",
+   "license": "Apache-2.0",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/Blackjack",
+   "commit": "72a6b1b7c583971568d92eca39c81b8cb99def29",
+   "path": "distributable/Blackjack.hex",
+   "description": "The classic casino game on your Arduboy!",
+   "tags": [
+    "misc"
+   ],
+   "date": "2018-11-04",
+   "screenshots": [],
+   "website": "https://github.com/Press-Play-On-Tape/Blackjack/"
+  },
+  {
+   "title": "Farkle",
+   "author": "Filmote and Vampirics",
+   "license": "Apache-2.0",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/Farkle",
+   "commit": "ac18d138f76db7f2228b54ada6ed9bf1139991a4",
+   "path": "distributable/Farkle.hex",
+   "description": "A version of the classic dice game Farkle - a game of tactics and luck.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-10-06",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Farkle/banner.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/Farkle",
+   "checked_note": "author repo Press-Play-On-Tape/Farkle found by hand (no source link in index)"
+  },
+  {
+   "title": "Mini Rogue",
+   "author": "Filmote and Vampirics",
+   "license": "Apache-2.0",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/MiniRogue",
+   "commit": "e1309ddbf1ed8d3b5e944dee9f4559ca7a830dfc",
+   "path": "distributable/MiniRogue.hex",
+   "description": "Mini Rogue is a 9-card game in which a single player delves into a deep dungeon to get the famous ruby called The Og's Blood on the bottom floor. The player must choose how to spend their resources in order to be powerful enough to confront ever difficult monsters. Random events and encounters make every play-through a unique experience.",
+   "tags": [
+    "rpg"
+   ],
+   "date": "2018-09-10",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/RPG/Mini%20Rogue/SplashScreen.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/MiniRogue",
+   "checked_note": "index says Apache-2.0, GitHub detects BSD-3-Clause for Press-Play-On-Tape/MiniRogue"
+  },
+  {
+   "title": "Hangman!",
+   "author": "serisman",
+   "license": "MIT",
+   "via": "author",
+   "repo": "serisman/arduboy-hangman",
+   "commit": "da1825fb509b5b44d1fea67d931d4f535a240608",
+   "path": "Hangman/Hangman.ino-arduboy-leonardo-ssd1306.hex",
+   "description": "Hangman! Try to guess a word by suggesting letters that may be in the word. You win if you can guess the word with less than 6 failed letter guesses, otherwise you're dead.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-08-21",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Hangman/title.png"
+   ],
+   "website": "https://github.com/serisman/arduboy-hangman",
+   "checked_note": "binary hosted outside the collection: https://raw.githubusercontent.com/serisman/arduboy-hangman/master/Hangman/Hangman.ino-arduboy-leonardo-ssd1306.hex"
+  },
+  {
+   "title": "Minesweeper",
+   "author": "Pharap",
+   "license": "Apache-2.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Minesweeper/Minesweeper.EN-GB.hex",
+   "description": "Simple Minesweeper game, available in multiple languages.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-08-21",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Minesweeper/Banner.png"
+   ],
+   "website": "https://github.com/Pharap/Minesweeper/tree/v2.0.0"
+  },
+  {
+   "title": "MicroTD",
+   "author": "drummyfish",
+   "license": "CC0-1.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/MicroTD/microtd-1-01.hex",
+   "description": "Tower Defense for Arduboy",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-08-11",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/MicroTD/386%2005-59-08-3515.png"
+   ],
+   "website": "https://gitlab.com/drummyfish/Arduboy_TD"
+  },
+  {
+   "title": "LATE",
+   "author": "Vladimir Borisov",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/LATE/LATE.hex",
+   "description": "Little Arduboy Timekiller Endeavour: a puzzle game for killing time, with three modes: falling blocks, block placing and stick bridging.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-08-07",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/LATE/Screens.png"
+   ],
+   "website": "https://github.com/core1024/LATE",
+   "checked_note": "includes Tetris-, 1010!- and Stick Hero-style modes"
+  },
+  {
+   "title": "Psi Colo",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/psicolo_v0.11.hex",
+   "description": "This is a puzzle game with dice on the 5x7 grid field. Creating a group of adjacent dice with identical pips - the size of which must be at least the number of pips - causes those dice to slowly sink into the field before disappearing. Chain reactions are possible by adding additional dice to a sinking set. Exceptionally, to get rid of 'one pip' die, you have to move a 'one pip' die next to some disappearing dice. Then all of the 'one pip' dice will start to disappear.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-08-04",
+   "screenshots": [],
+   "website": "https://github.com/obono/ArduboyWorks/tree/master/psicolo"
+  },
+  {
+   "title": "Space Cab",
+   "author": "Stephane C (vampirics) and Simon Holmes (filmote)",
+   "license": "GPL-3.0",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/SpaceCab",
+   "commit": "928747e379fd91e95ba332b0200e9b1641e5b99c",
+   "path": "distributable/SpaceCab.hex",
+   "description": "Collect customers and fly them to their destinations as quickly as you can to make the most money. Don't run out of fuel, land without your landing gear, or squash a customer.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2018-07-21",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Space%20Cab/SpaceCabBanner.png"
+   ],
+   "website": "https://github.com/vampirics/SpaceCab",
+   "checked_note": "author repo Press-Play-On-Tape/SpaceCab found by hand (no source link in index); index says GPL-3.0, GitHub detects BSD-3-Clause for Press-Play-On-Tape/SpaceCab; Space Taxi-inspired; binary hosted outside the collection: https://raw.githubusercontent.com/vampirics/SpaceCab/master/distributable/SpaceCab.hex"
+  },
+  {
+   "title": "Roshambo",
+   "author": "CDR_Xavier",
+   "license": "GPL-2.0",
+   "via": "author",
+   "repo": "CDRXavier/Roshambo",
+   "commit": "b9631593ae21fc4cd627f7b7e2ee90bc480da139",
+   "path": "Roshambo.hex",
+   "description": "Rock, paper, scissors.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-07-15",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Roshambo/Roshambo.png"
+   ],
+   "website": "https://github.com/CDRXavier/Roshambo"
+  },
+  {
+   "title": "Snake",
+   "author": "CDR_Xavier",
+   "license": "GPL-2.0",
+   "via": "author",
+   "repo": "CDRXavier/SNAKE",
+   "commit": "501d6a49fdb7fefb993c8c8cba27c8356f11e1ae",
+   "path": "SNAKE.ino.leonardo.hex",
+   "description": "The snake game, as it looked on old mobile phones.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2018-07-07",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/ClassicSnake/SNAKE.png"
+   ],
+   "website": "https://github.com/CDRXavier/SNAKE/tree/master"
+  },
+  {
+   "title": "LoveRush",
+   "author": "Stephane Cote (Vampirics)",
+   "license": "MIT",
+   "via": "author",
+   "repo": "vampirics/LoveRush",
+   "commit": "993a2db547f0a5f36b971ba0846ad7030427dd47",
+   "path": "LoveRush_LATEST_VERSION.hex",
+   "description": "A simple infinite shoot em up where you need to gather hearts to build-up your shields and shoot those angry faces rushing on you. You get an extra shield for every 15 hearts you gather. Speed goes up after a certain amount of points you make. What's your high score?",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2018-04-31",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/LoveRush/LoveRush_Title.png"
+   ],
+   "website": "https://github.com/vampirics/LoveRush"
+  },
+  {
+   "title": "Logix (Game Jam 3)",
+   "author": "Filmote (Simon Holmes)",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/Logix",
+   "commit": "e1186dd2dc99e9c7699024312d62f0338cc88e74",
+   "path": "distributable/Logix.V0.95.hex",
+   "description": "Learn logic circuit constructs in this puzzle game.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-04-27",
+   "screenshots": [],
+   "website": "https://github.com/Press-Play-On-Tape/Logix",
+   "checked_note": "author repo Press-Play-On-Tape/Logix found by hand (no source link in index)"
+  },
+  {
+   "title": "Under the Tower",
+   "author": "wuuff",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "RPG/Under the Tower/under_the_tower_arduboy.hex",
+   "description": "In a dying city, cut off from the world due to plague, the Tower stands above its center. While the rich and powerful gather in the tower, safe from the devastation below, those below are not so lucky. Among the trash on mud flats by the river, scavengers seek to find anything valuable. They are known as Mudlarks. This is the tale of one of the many unfortunate souls that lives Under the Tower.",
+   "tags": [
+    "rpg"
+   ],
+   "date": "2018-04-26",
+   "screenshots": [],
+   "website": "https://github.com/wuuff/under-the-tower-arduboy"
+  },
+  {
+   "title": "Chie Magari Ita",
+   "author": "obono",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Chie Magari Ita/chiemagari_v0.10.hex",
+   "description": "There are 10 different pieces. You must place all of them into the frame without overlapping.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2018-03-01",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Chie%20Magari%20Ita/capture.png"
+   ],
+   "website": "https://github.com/obono/ArduboyWorks",
+   "checked_note": "author repo has 19 .hex files, none matched by name"
+  },
+  {
+   "title": "MicroCity",
+   "author": "James Howard",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/MicroCity/MicroCity.hex",
+   "description": "A city simulation game.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2018-02-19",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/MicroCity/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/MicroCity"
+  },
+  {
+   "title": "Evade 2",
+   "author": "Modus Create",
+   "license": "MIT",
+   "via": "author",
+   "repo": "ModusCreateOrg/evade2",
+   "commit": "16f97ebdd71130f1afa02a58ff48469b1df185ba",
+   "path": "dist/Evade2.hex",
+   "description": "First first-person Flight simulator for the Arduboy.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2018-01-05",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Evade2/evade2.png"
+   ],
+   "website": "https://github.com/ModusCreateOrg/evade2",
+   "checked_note": "upstream repo ModusCreateOrg/evade2 matched by fork name (verify)"
+  },
+  {
+   "title": "BitWars",
+   "author": "RetrobitCoder",
+   "license": "MIT",
+   "via": "author",
+   "repo": "RetrobitCoder/BitWars",
+   "commit": "a09127a3d64903132ad74e31e7173bf403249de6",
+   "path": "BitWars/BitWars.ino.leonardo.hex",
+   "description": "Pilot your fighter and survive the waves of enemy fighters sent by the Binpire.",
+   "tags": [],
+   "date": "2018",
+   "screenshots": [
+    "https://raw.githubusercontent.com/RetrobitCoder/BitWars/a09127a3d64903132ad74e31e7173bf403249de6/images/banner.jpg"
+   ],
+   "website": "https://github.com/RetrobitCoder/BitWars"
+  },
+  {
+   "title": "Bone Shakers",
+   "author": "James Howard",
+   "license": "GPL-3.0",
+   "via": "author",
+   "repo": "jhhoward/BoneShakers",
+   "commit": "ab61ef83a6f17e812d20da1fb563b6426b30b9f0",
+   "path": "Package/BoneShakers.hex",
+   "description": "A racing game where skeletons ride unicycles around a dungeon track. Made for the unofficial Arduboy game jam of September 2018.",
+   "tags": [],
+   "date": "2018",
+   "screenshots": [
+    "https://raw.githubusercontent.com/jhhoward/BoneShakers/ab61ef83a6f17e812d20da1fb563b6426b30b9f0/Package/banner.png"
+   ],
+   "website": "https://github.com/jhhoward/BoneShakers",
+   "checked_note": "skeleton unicycle racing"
+  },
+  {
+   "title": "Obstacle Flight",
+   "author": "Gitonym",
+   "license": "Unlicense",
+   "via": "author",
+   "repo": "Gitonym/ObstacleFlight",
+   "commit": "04668518ccad76aae1563b69c0ac8132a064c976",
+   "path": "ObstacleFlight.ino.leonardo.hex",
+   "description": "An Arduboy game by Gitonym.",
+   "tags": [],
+   "date": "2018",
+   "screenshots": [],
+   "website": "https://github.com/Gitonym/ObstacleFlight"
+  },
+  {
+   "title": "Road Chicken",
+   "author": "Cuddles04",
+   "license": "Apache-2.0",
+   "via": "author",
+   "repo": "Cuddles04/Road-Chicken",
+   "commit": "10d993dcc48e20efb2536c4fdc01ff7b186de19b",
+   "path": "Road_Chicken.ino.hex",
+   "description": "An Arduboy game by Cuddles04.",
+   "tags": [],
+   "date": "2018",
+   "screenshots": [],
+   "website": "https://github.com/Cuddles04/Road-Chicken"
+  },
+  {
+   "title": "Tank Force One",
+   "author": "Gitonym",
+   "license": "Unlicense",
+   "via": "author",
+   "repo": "Gitonym/TankForceOne",
+   "commit": "a39755a9e2dd137957b941e3d92fd708e0404f67",
+   "path": "TankForceOne.ino.leonardo.hex",
+   "description": "An Arduboy game by Gitonym.",
+   "tags": [],
+   "date": "2018",
+   "screenshots": [],
+   "website": "https://github.com/Gitonym/TankForceOne"
+  },
+  {
+   "title": "Millipe",
+   "author": "Dreamer2345",
+   "license": "MIT",
+   "via": "author",
+   "repo": "Dreamer2345/Millipe",
+   "commit": "cd30a3d471a3370441bc1be1ad0f72ae32892095",
+   "path": "Resources/Millipe.hex",
+   "description": "A small arcade shooter.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-12-31",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Millipe/Millipe.png"
+   ],
+   "website": "https://github.com/Dreamer2345/Millipe",
+   "checked_note": "upstream repo Dreamer2345/Millipe matched by fork name (verify); Centipede clone"
+  },
+  {
+   "title": "Dark & Under",
+   "author": "Garage Collective (Cyril Guichard (Luxregina), Simon Holmes (Filmote), Pharap)",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Garage-Collective/Dark-And-Under",
+   "commit": "7dd8f6a03eb179cec12ebc9261ddcb7a88259ce5",
+   "path": "distributable/Dark-And-Under.hex",
+   "description": "Do you have what it takes to survive the depths of the Undermountain? Alone? If so, then pack your gear, strap on your shield, explore labyrinthine corridors and battle unimaginable foes to steal the greedy Dragon's treasure.",
+   "tags": [
+    "rpg"
+   ],
+   "date": "2017-12-29",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/RPG/Dark%20And%20Under/banner.png"
+   ],
+   "website": "https://github.com/Garage-Collective/Dark-And-Under",
+   "checked_note": "upstream repo Garage-Collective/Dark-And-Under matched by fork name (verify); binary hosted outside the collection: https://raw.githubusercontent.com/Garage-Collective/Dark-And-Under/master/distributable/Dark-And-Under.hex"
+  },
+  {
+   "title": "Santa's Happy Little Packer",
+   "author": "eried",
+   "license": "BSD-3-Clause",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/SantasHappyLittlePacker/xmasgame.ino.leonardo.hex",
+   "description": "Santa needs help, he has a lot of gifts in weird layout and you need to fit them in his sleigh filling all the spaces.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2017-12-20",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/SantasHappyLittlePacker/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/ArduboyXmasGame",
+   "checked_note": "upstream repo eried/ArduboyXmasGame matched by fork name (verify)"
+  },
+  {
+   "title": "Hello, Commander",
+   "author": "Felipe Manga (FManga)",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "RPG/Hello, Commander/HelloCommander.hex",
+   "description": "Turn-Based Strategy game for the Arduboy.",
+   "tags": [
+    "rpg"
+   ],
+   "date": "2017-12-18",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/RPG/Hello%2C%20Commander/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/HelloCommander",
+   "checked_note": "upstream repo felipemanga/HelloCommander matched by fork name (verify)"
+  },
+  {
+   "title": "KeyKat - I.T.",
+   "author": "pngwen",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/KeyKat - I.T/keykat-it.ino.leonardo.hex",
+   "description": "KeyKat-I.T. Is a game where you are an I.T. worker named KeyKat. She has to run around and turn computers off and back on again when they fail. Its a fairly simple whack-a-mole type game which I wrote over a period of two weeks.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-12-17",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/KeyKat%20-%20I.T/aa8938213441536ea3835ff7e7993d8170b76f9c.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/keykat-it"
+  },
+  {
+   "title": "Chri-Bocchi Cat",
+   "author": "obono",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Chri-Bocchi Cat/chribocchi_v0.03.hex",
+   "description": "Move the cat and bounce gift boxes for 2 minutes.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-12-13",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Chri-Bocchi%20Cat/screenshoot.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/ArduboyWorks/tree/master/chribocchi"
+  },
+  {
+   "title": "DanceRow",
+   "author": "madya121",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/DanceRow/Dancerow.ino.arduino_leonardo.hex",
+   "description": "A dance rhythm game. Match the arrows on the screen with the D-pad, then press A or B on the beat to score.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-12-05",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/DanceRow/banner.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/DanceRow"
+  },
+  {
+   "title": "Ring Puzzle",
+   "author": "Skuratovich Sergey",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Ring Puzzle/ring_puzzle.hex",
+   "description": "Puzzle game using toroidal topology.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2017-12-05",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Ring%20Puzzle/gameplay.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/ring_puzzle_game",
+   "checked_note": "upstream repo SSNikolaevich/ring_puzzle_game matched by fork name (verify)"
+  },
+  {
+   "title": "Hopper",
+   "author": "obono",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Action/Hopper/hopper_v0.21.hex",
+   "description": "There are square panels around you. You must jump on them and go up (foreground side). If you miss the panel and fall toward bottom, the game is over.",
+   "tags": [
+    "action"
+   ],
+   "date": "2017-11-06",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Hopper/image.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/ArduboyWorks/tree/master/hopper"
+  },
+  {
+   "title": "Humanity Revenge DC",
+   "author": "giangregorioc",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Shooter/Humanity Revenge DC/Humanity_Revenge_DC.ino.leonardo.hex",
+   "description": "It's a shoot 'em up quite hard, with 3 ship to choose from (different speed and weapons), 5 enemies with different characteristics, three big bosses, bomb and power-up, highscore and so on.",
+   "tags": [
+    "shooter"
+   ],
+   "date": "2017-11-06",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/Humanity%20Revenge%20DC/34d5d27a89c0aad5d9c8e4764751261dedfd41d3.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/Humanity_Revenge_DC"
+  },
+  {
+   "title": "Poitto",
+   "author": "inajob",
+   "license": "MIT",
+   "via": "author",
+   "repo": "inajob/poitto",
+   "commit": "0e5830989a215964281ef7809ffbe8ee19d17ff3",
+   "path": "output/poitto.hex",
+   "description": "The rules are simple: You try to go to the door. Avoid enemies, use switch blocks, spring blocks, and so on",
+   "tags": [
+    "action"
+   ],
+   "date": "2017-09-28",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Poitto/Capture.PNG"
+   ],
+   "website": "https://github.com/inajob/poitto",
+   "checked_note": "upstream repo inajob/poitto matched by fork name (verify)"
+  },
+  {
+   "title": "MazezaM",
+   "author": "Aster Greenblatt, Aaron Williams",
+   "license": "GPL-2.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/MazezaM/MAZEZAM.hex",
+   "description": "A puzzle game first made by Malcolm Tyrrell in 2002 and since ported to many systems. Push whole rows of boxes left and right to clear a path to the exit.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "2017-08-03",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/MazezaM/16a9b2bad7e713f10a10241c03d45e0514915548.png"
+   ],
+   "website": "https://src-code.simons-rock.edu/git/mgreenblatt15/MAZEZAM"
+  },
+  {
+   "title": "SFCave",
+   "author": "Slade1972",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/SFCave/SFCave.hex",
+   "description": "A port of Stephanie Mak's SFCave, a one-button game: you fly through a cave and can only control your height. Press the button to climb, let go to fall.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-05-11",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/SFCave/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/SFCave",
+   "checked_note": "port of the Palm freeware SFCave"
+  },
+  {
+   "title": "Bounce",
+   "author": "RetrobitCoder",
+   "license": "MIT",
+   "via": "author",
+   "repo": "RetrobitCoder/Bounce",
+   "commit": "2f62ab597d6decc659409ccf83274cf0348994d1",
+   "path": "Bounce.ino.leonardo.hex",
+   "description": "A two-player paddle and ball game. Two dogs hit the ball back and forth: let it past and the other dog scores.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-05-07",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Bounce/banner.png"
+   ],
+   "website": "https://github.com/RetrobitCoder/Bounce",
+   "checked_note": "upstream repo RetrobitCoder/Bounce matched by fork name (verify)"
+  },
+  {
+   "title": "Diamonds",
+   "author": "RedBug",
+   "license": "MIT",
+   "via": "author",
+   "repo": "kyuranGames/diamonds",
+   "commit": "8105b10bec29d8a856dee8ff4240c72eb8b357bd",
+   "path": "arduboy/diamonds.hex",
+   "description": "Diamonds is a mix between a breakout game and a puzzle game. Original game was released on HP48 more than 20 years ago (yes.. Already 20 years...).",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-05-04",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Diamonds/banner.png"
+   ],
+   "website": "https://github.com/kyuranGames/diamonds",
+   "checked_note": "upstream repo kyuranGames/diamonds matched by fork name (verify)"
+  },
+  {
+   "title": "CastleBoy",
+   "author": "jlauener",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Platformer/CastleBoy/CastleBoy.hex",
+   "description": "A side-scrolling castle action game.",
+   "tags": [
+    "platformer"
+   ],
+   "date": "2017-05-02",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Platformer/CastleBoy/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/CastleBoy",
+   "checked_note": "upstream repo jlauener/CastleBoy matched by fork name (verify); Castlevania-like (original name/art)"
+  },
+  {
+   "title": "CrazyKart",
+   "author": "Alberto S. Naranjo Galet (Veilkrand)",
+   "license": "CC-BY-NC-SA-4.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Racing/CrazyKart/CrazyKart.hex",
+   "description": "Basic game to test capabilities and frameworks",
+   "tags": [
+    "racing"
+   ],
+   "date": "2017-05-02",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Racing/CrazyKart/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/Arduboy-CrazyKart",
+   "checked_note": "NonCommercial licence: free non-commercial sharing only; tech test by author's own description"
+  },
+  {
+   "title": "Evade",
+   "author": "Modus Create",
+   "license": "MIT",
+   "via": "author",
+   "repo": "ModusCreateOrg/evade-arduboy-game",
+   "commit": "0933a8fb3cb78c083e38c7e37124ad3f08f3d90a",
+   "path": "dist/evade.hex",
+   "description": "A Space Shooter Game for Arduboy by Modus Create",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-05-02",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Evade/evade_announcement_arduboy_00-800.png"
+   ],
+   "website": "https://github.com/ModusCreateOrg/evade-arduboy-game",
+   "checked_note": "upstream repo ModusCreateOrg/evade-arduboy-game matched by fork name (verify)"
+  },
+  {
+   "title": "YouWontSurvive",
+   "author": "Andre Hellwig (AstroAndre)",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/YouWontSurvive/YouWontSurvive.hex",
+   "description": "Avoid incoming enemies on two different modes and test your reflexes. Move your character by pressing UP and DOWN. Sounds easy right? But remember ...surviving is hard in this one. Get at least 30 points! Good luck and happy gaming!",
+   "tags": [
+    "arcade"
+   ],
+   "date": "2017-05-02",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/YouWontSurvive/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/YouWontSurvive"
+  },
+  {
+   "title": "Quadrastic",
+   "author": "dragula96",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Action/Quadrastic/Quadrastic.hex",
+   "description": "Quadrastic a simple addicting game based off a favorite psp homebrew game called Squarez.",
+   "tags": [
+    "action"
+   ],
+   "date": "2017-02-10",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Quadrastic/37c40341b63d9daa9061eb1ccf836ac89ec2bff4_1_690x189.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/Quadrastic",
+   "checked_note": "upstream repo dragula96/Quadrastic matched by fork name (verify)"
+  },
+  {
+   "title": "Fantasy Rampage",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-48-Fantasy-Rampage",
+   "commit": "8eed78d6aa21d588a02bb122aadbd40275563e49",
+   "path": "FRMP_AB/build/arduino.avr.leonardo/FRMP_AB.ino.hex",
+   "description": "A card battle set in the land of Andora. Each player is dealt cards from a 48-card deck with four elements, and the highest card wins the play.",
+   "tags": [],
+   "date": "2017",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-48-Fantasy-Rampage/8eed78d6aa21d588a02bb122aadbd40275563e49/art/banner-ID-48.png"
+   ],
+   "website": "https://github.com/T-arg/ID-48-Fantasy-Rampage"
+  },
+  {
+   "title": "Now I Eradicate Robots",
+   "author": "Felipe Manga",
+   "license": "MIT",
+   "via": "author",
+   "repo": "felipemanga/NowIEradicateRobots",
+   "commit": "ca5688803a487e722021bdaa16710e03467e9cf5",
+   "path": "build.hex",
+   "description": "An Arduboy game by Felipe Manga.",
+   "tags": [],
+   "date": "2017",
+   "screenshots": [],
+   "website": "https://github.com/felipemanga/NowIEradicateRobots"
+  },
+  {
+   "title": "Dice of Fate",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-37-DICE-of-FATE",
+   "commit": "7c31a47be487ef93dc680141b6a4dbc798bd33ec",
+   "path": "DICE_AB/build/arduino.avr.leonardo/DICE_AB.ino.hex",
+   "description": "Digital dice for your board games. Choose a coin or D4 to D100 dice, pick how many, and roll.",
+   "tags": [],
+   "date": "2016",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-37-DICE-of-FATE/7c31a47be487ef93dc680141b6a4dbc798bd33ec/art/banner-ID-37.png"
+   ],
+   "website": "https://github.com/T-arg/ID-37-DICE-of-FATE"
+  },
+  {
+   "title": "Escaper Droid",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-20-Escaper-Droid",
+   "commit": "be2de7c2352b8a4159c26df079562849b5e64d03",
+   "path": "ESCD_AB/build/arduino.avr.leonardo/ESCD_AB.ino.hex",
+   "description": "An isometric puzzle adventure. You are a small droid slipping out of a locked-down facility room by room: push crates, trip switches, ride teleporters, dodge the guards and find the keycards to the exit.",
+   "tags": [],
+   "date": "2016",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-20-Escaper-Droid/be2de7c2352b8a4159c26df079562849b5e64d03/art/banner-ID-20.png"
+   ],
+   "website": "https://github.com/T-arg/ID-20-Escaper-Droid"
+  },
+  {
+   "title": "Mystic Balloon",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-34-Mystic-Balloon",
+   "commit": "2de8a577f2ecc1ebcd375a466fcdbc9a7d005c96",
+   "path": "MYBL_AB/build/arduino.avr.leonardo/MYBL_AB.ino.hex",
+   "description": "A platformer. Balloon kid collects coins and floats over gaps on his balloons, avoiding spikes and strange walkers. Every room hides a key to the stairs to the next room.",
+   "tags": [],
+   "date": "2016",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-34-Mystic-Balloon/2de8a577f2ecc1ebcd375a466fcdbc9a7d005c96/art/banner-ID-34.png"
+   ],
+   "website": "https://github.com/T-arg/ID-34-Mystic-Balloon",
+   "checked_note": "platformer; level editor exists"
+  },
+  {
+   "title": "Sirène",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-42-Sirene",
+   "commit": "d4c1d25a07a07ddf5d92d7951251004afdc4e993",
+   "path": "SRN_AB/build/arduino.avr.leonardo/SRN_AB.ino.hex",
+   "description": "An underwater shooter. Nina, a fighting mermaid, sets out to find why the fish have turned violent, armed with bubbles, magic and other weapons.",
+   "tags": [],
+   "date": "2016",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-42-Sirene/d4c1d25a07a07ddf5d92d7951251004afdc4e993/art/banner-ID-42.png"
+   ],
+   "website": "https://github.com/T-arg/ID-42-Sirene",
+   "checked_note": "shoot 'em up"
+  },
+  {
+   "title": "Tiny 2048",
+   "author": "akkera102",
+   "license": "GPL-2.0",
+   "via": "author",
+   "repo": "akkera102/03_tiny_2048",
+   "commit": "4ea9c6b9a0f91fd796e4a3772b7e54520569c427",
+   "path": "test.hex",
+   "description": "A version of the 2048 number-sliding puzzle.",
+   "tags": [],
+   "date": "2016",
+   "screenshots": [],
+   "website": "https://github.com/akkera102/03_tiny_2048",
+   "checked_note": "2048 clone"
+  },
+  {
+   "title": "Trolly Fish",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-36-Trolly-Fish",
+   "commit": "c0ab6628e65795fb8db2938a9158a38b326e1d75",
+   "path": "FISH_AB/build/arduino.avr.leonardo/FISH_AB.ino.hex",
+   "description": "Trolly Fish swims through the sea dodging fish, jellyfish and eels, collecting as many starfish as he can, with power-ups along the way.",
+   "tags": [],
+   "date": "2016",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-36-Trolly-Fish/c0ab6628e65795fb8db2938a9158a38b326e1d75/art/banner-ID-36.png"
+   ],
+   "website": "https://github.com/T-arg/ID-36-Trolly-Fish"
+  },
+  {
+   "title": "Virus LQP-79",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-40-VIRUS-LQP-79",
+   "commit": "ed3f05c8696cf66c170132f2928ba4268495240d",
+   "path": "VLQP_AB/build/arduino.avr.leonardo/VLQP_AB.ino.hex",
+   "description": "A top-down zombie shooter. Help Amy escape her town after an accident at the research facility, and rescue the survivors who are not infected.",
+   "tags": [],
+   "date": "2016",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-40-VIRUS-LQP-79/ed3f05c8696cf66c170132f2928ba4268495240d/art/banner-ID-40.png"
+   ],
+   "website": "https://github.com/T-arg/ID-40-VIRUS-LQP-79"
+  },
+  {
+   "title": "Blob Attack",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-28-Blob-Attack",
+   "commit": "5c18e6886db837bfb6d12d95c8a905dcef09553e",
+   "path": "BLBA_AB/build/arduino.avr.leonardo/BLBA_AB.ino.hex",
+   "description": "A one-player falling-blob puzzle. Pairs of blobs drop into the field: make groups of matching blobs to clear them, and set up chain reactions for extra points.",
+   "tags": [],
+   "date": "2015",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-28-Blob-Attack/5c18e6886db837bfb6d12d95c8a905dcef09553e/art/banner-ID-28.png"
+   ],
+   "website": "https://github.com/T-arg/ID-28-Blob-Attack"
+  },
+  {
+   "title": "Epic Crates Of Mass Destruction",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-33-ECOMD",
+   "commit": "a2fd55ff8ade92ebb945a9d03a9623c034029b62",
+   "path": "ECOMD_AB/build/arduino.avr.leonardo/ECOMD_AB.ino.hex",
+   "description": "A one-room platform game. Shoot the bad guys and collect as many crates as you can: each crate is worth 100 points and gives you a new weapon for a short time.",
+   "tags": [],
+   "date": "2015",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-33-ECOMD/a2fd55ff8ade92ebb945a9d03a9623c034029b62/art/banner-ID-33.png"
+   ],
+   "website": "https://github.com/T-arg/ID-33-ECOMD",
+   "checked_note": "licence: README statement; no LICENSE file; README says 'Game License: MIT'"
+  },
+  {
+   "title": "Reverse Mermaid Hockey",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-31-RMH",
+   "commit": "300c97fcbd1a7b34eff0977fb3ebb39f4a6bcd44",
+   "path": "RMH_AB/build/arduino.avr.leonardo/RMH_AB.ino.hex",
+   "description": "An absurd hockey game. Kick the shrimp into the corners at the other side of the field to beat the fish-brained opponent, or end up as fish sticks.",
+   "tags": [],
+   "date": "2015",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-31-RMH/300c97fcbd1a7b34eff0977fb3ebb39f4a6bcd44/art/banner-ID-31.png"
+   ],
+   "website": "https://github.com/T-arg/ID-31-RMH"
+  },
+  {
+   "title": "Shadow Runner",
+   "author": "TEAM a.r.g.",
+   "license": "MIT",
+   "via": "author",
+   "repo": "T-arg/ID-15-Shadow-Runner",
+   "commit": "10518018f08458376445b1af8355561918d66a9f",
+   "path": "SHRUN_AB/build/arduino.avr.leonardo/SHRUN_AB.ino.hex",
+   "description": "A run, jump and duck game. A shadow searches for its lost kid: jump the rocks, slide under the birds and grab hearts to refill your life bar. Get as far as you can.",
+   "tags": [],
+   "date": "2015",
+   "screenshots": [
+    "https://raw.githubusercontent.com/T-arg/ID-15-Shadow-Runner/10518018f08458376445b1af8355561918d66a9f/art/banner-ID-15.png"
+   ],
+   "website": "https://github.com/T-arg/ID-15-Shadow-Runner",
+   "checked_note": "endless runner"
+  },
+  {
+   "title": "Bananonsense",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/bananonsense_v0.02.hex",
+   "description": "A simple finding puzzle: find the word BANANA. Made for the Banana Jam.",
+   "tags": [],
+   "date": "",
+   "screenshots": [],
+   "website": "https://github.com/obono/ArduboyWorks"
+  },
+  {
+   "title": "Evasion",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/evasion_v0.10.hex",
+   "description": "Control the running guy and evade the pillars. Made for Arduboy Game Jam 5.",
+   "tags": [],
+   "date": "",
+   "screenshots": [],
+   "website": "https://github.com/obono/ArduboyWorks"
+  },
+  {
+   "title": "I want 5 quadrillion yen!",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/gosencho_v0.01.hex",
+   "description": "obono's entry for the Meme Jam, named after the Japanese meme 'I want 5 quadrillion yen!'.",
+   "tags": [],
+   "date": "",
+   "screenshots": [],
+   "website": "https://github.com/obono/ArduboyWorks",
+   "checked_note": "v0.01"
+  },
+  {
+   "title": "Toyokumono",
+   "author": "obono",
+   "license": "MIT",
+   "via": "author",
+   "repo": "obono/ArduboyWorks",
+   "commit": "d4b1f041789dcd1d71907654e4025d613b4ab420",
+   "path": "_hexs/toyokumono_v0.10.hex",
+   "description": "Summon rain clouds to enrich the earth and bring forth abundant harvests. Made for the Cloud Jam.",
+   "tags": [],
+   "date": "",
+   "screenshots": [],
+   "website": "https://github.com/obono/ArduboyWorks"
+  },
+  {
+   "title": "APara",
+   "author": "leovt",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/APara/APara.hex",
+   "description": "Catch the poor paratroopers before they fall into the shark infested sea.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/APara/c04144d3cbfa92a4e65c4e6648b5350b5d9114fc_1_690x388.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/APara",
+   "checked_note": "upstream repo leovt/APara matched by fork name (verify)"
+  },
+  {
+   "title": "Ardu Buggy",
+   "author": "NonoNano",
+   "license": "Unlicense",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Ardu Buggy/Ardu Buggy.hex",
+   "description": "A side-scrolling buggy driving game.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Ardu%20Buggy/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/ArduBuggy",
+   "checked_note": "inspired by Moon Patrol"
+  },
+  {
+   "title": "Ardu-Whack",
+   "author": "zeduckmaster",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Ardu-Whack/Ardu-Whack.hex",
+   "description": "Whack them all to make the highest score!",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Ardu-Whack/c289c79b65ad8481da8374d686f73631f84d0396.png"
+   ],
+   "website": "https://framagit.org/zeduckmaster/ardu-whack"
+  },
+  {
+   "title": "Ardusweeper",
+   "author": "Julien Bellue",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Ardusweeper/Ardusweeper.hex",
+   "description": "A simple minesweeper for arduboy",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Ardusweeper/f4890e3e771ddc7d7e3b6515279805155008ca6c_1_666x500.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/minesweeper"
+  },
+  {
+   "title": "Armageddon",
+   "author": "wuuff",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Armageddon/Armageddon.hex",
+   "description": "You have been tasked with the defense of six cities from the incoming nuclear apocalypse. You have only two launchers to shoot down incoming missiles. Survive as long as you can to delay the inevitable end of the world. (This game was adapted using the Gamebuino Library for Arduboy by akkera102)",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Armageddon/armageddon_screenshot.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/armageddon",
+   "checked_note": "Missile Command-style"
+  },
+  {
+   "title": "Back to the Jungle",
+   "author": "eried",
+   "license": "BSD-3-Clause",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Back to the Jungle/Back to the Jungle.hex",
+   "description": "The Zoo had to close, what can the animals do? Entry game for the first Arduboy Game Jam.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Back%20to%20the%20Jungle/menu.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/ArduboyBackToTheJungle/",
+   "checked_note": "upstream repo eried/ArduboyBackToTheJungle matched by fork name (verify)"
+  },
+  {
+   "title": "Bang! Bang!",
+   "author": "RackhamLeNoir",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Bang! Bang!/Bang! Bang!.hex",
+   "description": "GameBuino implementation of the Bang! Bang! game. (This game was adapted using the Gamebuino Library for Arduboy by akkera102)",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Bang%21%20Bang%21/89%2004-38-06-2346.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/gamebuino-bangbang/"
+  },
+  {
+   "title": "Bangi",
+   "author": "Ignacio Viña (igvina)",
+   "license": "Apache-2.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Action/Bangi/Bangi.hex",
+   "description": "Destroy all the balloons - 45 challenging levels",
+   "tags": [
+    "action"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Bangi/banner.png"
+   ],
+   "website": "https://github.com/eried/ArduboyCollection/tree/42baf168715119bb450591e0e5739665f50e8b58/Action/Bangi"
+  },
+  {
+   "title": "Battle For Zuthsrah",
+   "author": "Mre64",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Shooter/Battle For Zuthsrah/Battle For Zuthsrah.hex",
+   "description": "8 bit space shooter designed for Arduboy gaming system",
+   "tags": [
+    "shooter"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/Battle%20For%20Zuthsrah/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/BattleForZuthsrah",
+   "checked_note": "licence: from Mre64/BattleForZuthsrah; index says none; upstream repo Mre64/BattleForZuthsrah matched by fork name (verify)"
+  },
+  {
+   "title": "Blocks",
+   "author": "w3woody",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Blocks/Blocks.hex",
+   "description": "Move boxes around until they're where they belong.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Blocks/64594191f7603e765d366df9add1000a176356ab.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/blocks",
+   "checked_note": "upstream repo w3woody/blocks matched by fork name (verify)"
+  },
+  {
+   "title": "Bombzzle",
+   "author": "HokuHakase",
+   "license": "LGPL-2.1-or-later",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Bombzzle/Bombzzle.hex",
+   "description": "Bombzzle is a puzzle game where you must blow up chains of similar blocks to get points! Every 10 seconds, a bomb appears along with a tile marked as BONUS (+) and another as PENALTY (-). Bonus tiles worth 1 point while penalty tiles make you lose 1 point per level! Every 50 points, you level up.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Bombzzle/85fc1f1b0e43151a2195b9acb7e75a738e531843.png"
+   ],
+   "website": "https://drive.google.com/drive/folders/0B3z9UKYjZsf2bm9RY3p4cEFWdlE"
+  },
+  {
+   "title": "Box Stacker",
+   "author": "dragula96",
+   "license": "BSD-3-Clause",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Box Stacker/Box Stacker.hex",
+   "description": "Stack the blocks as high as you can, like the arcade prize machines, except that here the only prize is satisfaction!",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Box%20Stacker/053767fd46164249919eec2fe152115f7c5bf1d2.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/BlockStacker",
+   "checked_note": "GitHub could not identify the licence file of ArduboyCollection/BlockStacker"
+  },
+  {
+   "title": "CosmicPods",
+   "author": "cubic9com",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "cubic9com/CosmicPods",
+   "commit": "09239199ed828fad80a76707c4b7c170388abcf8",
+   "path": "CosmicPods.ino.hex",
+   "description": "CosmicPods is a tiny shoot-'em-up game for Arduboy. As cosmic squid, shoot octopuses up!",
+   "tags": [
+    "shooter"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/CosmicPods/screenshot.png"
+   ],
+   "website": "https://github.com/cubic9com/CosmicPods",
+   "checked_note": "upstream repo cubic9com/CosmicPods matched by fork name (verify)"
+  },
+  {
+   "title": "Crates 3D",
+   "author": "Badja (original) & Brian (port)",
+   "license": "MIT",
+   "via": "author",
+   "repo": "briansm-github/Crates3D",
+   "commit": "75735474d325c6f609af5d7da6a4b12a676af8d9",
+   "path": "Crates3D.ino.leonardo.v10.hex",
+   "description": "A port of Badja's calculator puzzle game.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Crates%203D/image.png"
+   ],
+   "website": "https://github.com/briansm-github/Crates3D",
+   "checked_note": "licence: from briansm-github/Crates3D; index says none; upstream repo briansm-github/Crates3D matched by fork name (verify); port of a TI-83 game"
+  },
+  {
+   "title": "Dominoes 'All Fives'",
+   "author": "Simon Holmes (filmote) & Stephance C (vampirics)",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/Dominoes",
+   "commit": "c094998ae445f24d7fead4d5f51e36e458704cc4",
+   "path": "distributable/Dominoes.hex",
+   "description": "All Fives is a popular variant of Dominoes where players the goal of the game is not just to go out, but to make the open ends of the layout add up to 5 (or a multiple of five).",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Dominoes%20%27All%20Fives%27/banner.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/Dominoes"
+  },
+  {
+   "title": "Fatsche",
+   "author": "Michael Gollnick (veritazz)",
+   "license": "GPL-2.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Fatsche/Fatsche.hex",
+   "description": "defend the door!",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Fatsche/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/Fatsche",
+   "checked_note": "upstream repo veritazz/Fatsche matched by fork name (verify)"
+  },
+  {
+   "title": "Flappy Ball",
+   "author": "Chris Martinez, Scott Allen",
+   "license": "BSD-3-Clause",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Flappy Ball/Flappy Ball.hex",
+   "description": "Try to overcome the force of gravity and navigate a levitating ball through small openings.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Flappy%20Ball/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/FlappyBall"
+  },
+  {
+   "title": "Flood fill",
+   "author": "garyfranz",
+   "license": "MIT",
+   "via": "author",
+   "repo": "garyfranz/arduboy_floodfill",
+   "commit": "4680ed8decf8ecbc644218598e03d8713d58cf4a",
+   "path": "arduboy_floodfill.ino.leonardo.hex",
+   "description": "This is a simple flood fill game for the Arduboy. Starting from the top-left tile, the goal is to flood the entire board until there is only one pattern.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Flood%20fill/f94f795f43129dd58fc0b63ea31ce5772e30b902.png"
+   ],
+   "website": "https://github.com/garyfranz/arduboy_floodfill",
+   "checked_note": "licence: from garyfranz/arduboy_floodfill; index says none; upstream repo garyfranz/arduboy_floodfill matched by fork name (verify)"
+  },
+  {
+   "title": "Galaxion",
+   "author": "tako2",
+   "license": "MIT",
+   "via": "author",
+   "repo": "tako2/galaxion",
+   "commit": "8cfbafdf57d0dae448c64f6576de788d8105bec8",
+   "path": "galaxion.ino.arduino_leonardo.hex",
+   "description": "Shooting game for Arduboy. Mission: Destroy aliens",
+   "tags": [
+    "shooter"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/Galaxion/ss_gameplay.png"
+   ],
+   "website": "https://github.com/tako2/galaxion",
+   "checked_note": "upstream repo tako2/galaxion matched by fork name (verify); Galaxian-like name"
+  },
+  {
+   "title": "Glove",
+   "author": "fuopy",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Action/Glove/Glove.hex",
+   "description": "An action-adventure game: go from room to room, blasting bad guys and collecting treasure.",
+   "tags": [
+    "action"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Glove/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/glove",
+   "checked_note": "Gauntlet-style"
+  },
+  {
+   "title": "Harambe's Revenge",
+   "author": "MorganLapis & SerendipityDoDa",
+   "license": "Zlib",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Harambe's Revenge/Harambe's Revenge.hex",
+   "description": "In Harambe's Revenge, you play as a phantasmal Harambe that has returned from the afterlife to convert oblivious tourists into mutant zombie gorilla minions which will then protect him. The zoo had to close down in quarantine, trapping many tourists inside. Harambe's path is a peaceful one so he has no actual attack. His specialty is the HARAMBE DASH - the ability to run faster that a speeding bullet. Press a button and Harambe's speed will temporarily increase. The RGB LED will shine YELLOW while Harambe is using his power. RED means his stamina is regenerating, and GREEN means he is ready ...",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Harambe%27s%20Revenge/1dc7f2a342e8e130258434058dc022617606f83d.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/Harambe-s-Revenge"
+  },
+  {
+   "title": "Helii",
+   "author": "BHSPitMonkey",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Action/Helii/Helii.hex",
+   "description": "A side-scrolling tunnel game",
+   "tags": [
+    "action"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Helii/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/Helii-Arduboy",
+   "checked_note": "upstream repo BHSPitMonkey/Helii-Arduboy matched by fork name (verify)"
+  },
+  {
+   "title": "Hollow Seeker",
+   "author": "OBONO",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Hollow Seeker/Hollow Seeker.hex",
+   "description": "Go forward in right direction. Seek a hollow as refuge not to be crushed.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Hollow%20Seeker/banner.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/ArduboyWorks/tree/master/hollow"
+  },
+  {
+   "title": "JumpBoy",
+   "author": "t-iwasaki",
+   "license": "MIT",
+   "via": "author",
+   "repo": "t-iwasaki/arduboy-JumpBoy",
+   "commit": "1b2dcc9c1e9929f8e02e372998c80e287f1aa3c3",
+   "path": "JumpBoy.ino.leonardo.hex",
+   "description": "Please twenty taken the coin. Floorboards will continue to decrease one by one each time you jump.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/JumpBoy/d73eeb0953c104a701528552361a0beae057a451.png"
+   ],
+   "website": "https://github.com/t-iwasaki/arduboy-JumpBoy",
+   "checked_note": "licence: from t-iwasaki/arduboy-JumpBoy; index says none; upstream repo t-iwasaki/arduboy-JumpBoy matched by fork name (verify)"
+  },
+  {
+   "title": "l4arduboy",
+   "author": "Amamoriya Yomogimaru",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Shooter/l4arduboy/l4arduboy.hex",
+   "description": "A horizontal shoot-'em-up. Control a submarine and snipe enemies far off screen with torpedoes! A port of the makers' PC game i-20000.",
+   "tags": [
+    "shooter"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/l4arduboy/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/i4arduboy",
+   "checked_note": "upstream repo d371ed/i4arduboy matched by fork name (verify)"
+  },
+  {
+   "title": "Leanna the Lion",
+   "author": "shdwwzrd",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Arcade/Leanna the Lion/Leanna the Lion.hex",
+   "description": "A lion who knows what she likes: fresh meat from her favourite restaurant, now that the zoo has had to close.",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Leanna%20the%20Lion/c48725aa65bb3a72d28d338d7b900f049404d8bb.png"
+   ],
+   "website": "https://github.com/eried/ArduboyCollection/tree/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Leanna%20the%20Lion"
+  },
+  {
+   "title": "Lite Out",
+   "author": "K. M. Kroski",
+   "license": "Unlicense",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Lite Out/Lite Out.hex",
+   "description": "Lite/Out is a game where you have to turn off all of the lights, but every time you change a light, the surrounding lights change. The game consists of a 5-by-5 grid where some of the blocks are lit up. You'll complete the level when all of the blocks are not lit.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Lite%20Out/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/ArduboyLiteOut",
+   "checked_note": "upstream repo kmkroski/ArduboyLiteOut matched by fork name (verify)"
+  },
+  {
+   "title": "Little Rook Chess",
+   "author": "olikraus",
+   "license": "BSD-2-Clause",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Demo/Little Rook Chess/Little Rook Chess.hex",
+   "description": "A chess program with a graphical board, by the author of the U8glib graphics library.",
+   "tags": [
+    "demo"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Demo/Little%20Rook%20Chess/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/u8glib/wiki/little_rook_chess",
+   "checked_note": "GitHub could not identify the licence file of ArduboyCollection/u8glib"
+  },
+  {
+   "title": "Night Raid",
+   "author": "Evan Barger",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Shooter/Night Raid/Night Raid.hex",
+   "description": "Shoot down the missiles raining on your cities at night.",
+   "tags": [
+    "shooter"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/Night%20Raid/e718c04a797717630eae3d776e206a8f322e9720_1_375x500.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/night-raid",
+   "checked_note": "upstream repo epbarger/night-raid matched by fork name (verify); Missile Command-inspired"
+  },
+  {
+   "title": "Pipes",
+   "author": "Filmote",
+   "license": "BSD-3-Clause",
+   "via": "author",
+   "repo": "Press-Play-On-Tape/LayingPipe",
+   "commit": "c0102412e2ae79a20c8a8dd8b2561490b863a442",
+   "path": "distributable/Pipes.hex",
+   "description": "A version of the classic pipes game where you must lay pip between each pair of nodes without the pipes crossing each other. This version has puzzles ranging from 5 x 5 to 9 x 9.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Pipes/Pipes_01.png"
+   ],
+   "website": "https://github.com/Press-Play-On-Tape/LayingPipe",
+   "checked_note": "upstream repo Press-Play-On-Tape/LayingPipe matched by fork name (verify)"
+  },
+  {
+   "title": "Poop Panic!",
+   "author": "inajob",
+   "license": "MIT",
+   "via": "author",
+   "repo": "inajob/poop-panic",
+   "commit": "c0c44a89c897e1c7ab9026c7db74ef9a1bc51d84",
+   "path": "output/poop-panic.hex",
+   "description": "You keep the zoo clean!",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Poop%20Panic%21/poop-panic.png"
+   ],
+   "website": "https://github.com/inajob/poop-panic",
+   "checked_note": "upstream repo inajob/poop-panic matched by fork name (verify)"
+  },
+  {
+   "title": "Siege",
+   "author": "shdwwzrd",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Action/Siege/Siege.hex",
+   "description": "The king needs your help to keep the Dark Lord's army from destroying the kingdom. The Wizards will arrive after the 5th day and the rest of our army will be back in 20 days. The king is counting on you to hold the wall. Hold strong, noble archer, HOLD STRONG!",
+   "tags": [
+    "action"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Siege/game_5.png"
+   ],
+   "website": "https://github.com/eried/ArduboyCollection/tree/42baf168715119bb450591e0e5739665f50e8b58/Action/Siege"
+  },
+  {
+   "title": "Solitaire",
+   "author": "Andy O'Neill (aoneill)",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Solitaire/Solitaire.hex",
+   "description": "Klondike solitaire (This game was adapted using the Gamebuino Library for Arduboy by akkera102)",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Solitaire/304%2011-22-00-9094.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/gamebuino-solitaire"
+  },
+  {
+   "title": "Space Fighter",
+   "author": "Maicon Hieronymus (PolygonAndPixel)",
+   "license": "GPL-3.0",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Shooter/Space Fighter/Space Fighter.hex",
+   "description": "A simple space shooter.",
+   "tags": [
+    "shooter"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/Space%20Fighter/6f7b08e705624c1b70f0ed15eba042f7427997e3.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/SpaceFighter",
+   "checked_note": "upstream repo mhieronymus/SpaceFighter matched by fork name (verify); unfinished by author's own description"
+  },
+  {
+   "title": "Star Honor",
+   "author": "Wenceslao Villanueva Jr",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "RPG/Star Honor/Star Honor.hex",
+   "description": "Star Honor is a Roguelike space adventure where you are field promoted into the Captain's chair of the USS Arduino. Your home world has become the victim of the a biological weapon deployed by enemies. You posses the only hope for your world, a cure for the phage. With a skeleton crew, a limping vessel and time running out, you must travel world to world, seeing supplies, upgrades and doing battle to make it home and save your planet.",
+   "tags": [
+    "rpg"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/RPG/Star%20Honor/image.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/StarHonor",
+   "checked_note": "upstream repo wvillanueva/StarHonor matched by fork name (verify)"
+  },
+  {
+   "title": "Stellar Impact",
+   "author": "Nick Allen (gnargle)",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Shooter/Stellar Impact/Stellar Impact.hex",
+   "description": "It's a simple shmup, but it has lots of stuff I think is pretty neat, like procgen starfields, a bomb that freezes time, a nice title screen, eeprom saving and more.",
+   "tags": [
+    "shooter"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Shooter/Stellar%20Impact/image.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/Stellar_Impact"
+  },
+  {
+   "title": "Techno Monkey",
+   "author": "RetrobitCoder",
+   "license": "MIT",
+   "via": "author",
+   "repo": "RetrobitCoder/TechnoMonkey",
+   "commit": "266686b1c30150b1d6fd55c68ce86249689b7fd0",
+   "path": "TechnoMonkey.ino.leonardo.hex",
+   "description": "A meteor crashes into a zoo at night, and an alien virus turns the animals into robot hybrids called Technoids. The zoo is under quarantine: can you beat the Technoids and survive?",
+   "tags": [
+    "arcade"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Arcade/Techno%20Monkey/2c3d056e468ae615fb74bd53a3858733269f9376.png"
+   ],
+   "website": "https://github.com/RetrobitCoder/TechnoMonkey",
+   "checked_note": "licence: from RetrobitCoder/TechnoMonkey; index says none; upstream repo RetrobitCoder/TechnoMonkey matched by fork name (verify)"
+  },
+  {
+   "title": "The Bounce",
+   "author": "Joshimuz",
+   "license": "MIT",
+   "via": "author",
+   "repo": "Joshimuz/TheBounceArduboy",
+   "commit": "2fcc65fffc3c3a213d8882aaa8ee7811fd738cdd",
+   "path": "TheBounceArduboy/Release/TheBounceArduboy.ino.hex",
+   "description": "The Bounce is a bouncy ball physics platformer game. Simple to understand yet incredibly hard to master, what seems easy at first glance is actually pretty rage inducing when you get to the later levels. I'm not much of an artist so I focused on simple design, which allows for easily customisable levels (maybe a level editor someday) and awesome gameplay.",
+   "tags": [
+    "platformer"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Platformer/The%20Bounce/Capture.PNG"
+   ],
+   "website": "https://github.com/Joshimuz/TheBounceArduboy",
+   "checked_note": "upstream repo Joshimuz/TheBounceArduboy matched by fork name (verify)"
+  },
+  {
+   "title": "TicTacCurly",
+   "author": "curly",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/TicTacCurly/TicTacCurly.hex",
+   "description": "tic tac toe game for arduboy 1-2 player",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/TicTacCurly/09a134d118827792e6e98ba0ae61e9f13819ac1b.png"
+   ],
+   "website": "https://github.com/ArduboyCollection/TicTacCurly",
+   "checked_note": "upstream repo curlyc/TicTacCurly matched by fork name (verify)"
+  },
+  {
+   "title": "Tiny Depth",
+   "author": "akkera102",
+   "license": "GPL-2.0",
+   "via": "author",
+   "repo": "akkera102/02_tiny_depth",
+   "commit": "7cc8c8e64d62261cff35313b492d82d96ed7ac09",
+   "path": "test.hex",
+   "description": "A small action game by akkera102.",
+   "tags": [
+    "action"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/Tiny%20Depth/5d86d29c4506644d3676c48ea4f36321d23c675b.png"
+   ],
+   "website": "https://github.com/akkera102/02_tiny_depth",
+   "checked_note": "licence: from akkera102/02_tiny_depth; index says none; upstream repo akkera102/02_tiny_depth matched by fork name (verify); SuperDepth clone"
+  },
+  {
+   "title": "Tiny NS-Tower",
+   "author": "akkera102",
+   "license": "GPL-2.0",
+   "via": "author",
+   "repo": "akkera102/04_tiny_ns_tower",
+   "commit": "0ee5827155749ff971460c07b746e6f4f47bf0a5",
+   "path": "test.hex",
+   "description": "Climb the tower: reach the 30th floor.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Tiny%20NS-Tower/Capture.PNG"
+   ],
+   "website": "https://github.com/akkera102/04_tiny_ns_tower",
+   "checked_note": "licence: from akkera102/04_tiny_ns_tower; index says none; upstream repo akkera102/04_tiny_ns_tower matched by fork name (verify)"
+  },
+  {
+   "title": "To",
+   "author": "waday",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Action/To/To.hex",
+   "description": "You are the developer of the door with the teleport function. But just before completion, someone is trying to destroy the door. There seems to be no choice but to distort the space with the power of the door and to prevent destruction.",
+   "tags": [
+    "action"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Action/To/Capture.PNG"
+   ],
+   "website": "https://github.com/ArduboyCollection/to",
+   "checked_note": "GitHub could not identify the licence file of ArduboyCollection/to"
+  },
+  {
+   "title": "Yatzy",
+   "author": "shdwwzrd",
+   "license": "MIT",
+   "via": "collection",
+   "repo": "eried/ArduboyCollection",
+   "commit": "42baf168715119bb450591e0e5739665f50e8b58",
+   "path": "Puzzle/Yatzy/Yatzy.hex",
+   "description": "The classic dice game is now available for the ARDUBOY! Play Solo or play with up to two friends with pass and play.",
+   "tags": [
+    "puzzle"
+   ],
+   "date": "",
+   "screenshots": [
+    "https://raw.githubusercontent.com/eried/ArduboyCollection/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Yatzy/banner.png"
+   ],
+   "website": "https://github.com/eried/ArduboyCollection/tree/42baf168715119bb450591e0e5739665f50e8b58/Puzzle/Yatzy"
+  }
+ ]
+}

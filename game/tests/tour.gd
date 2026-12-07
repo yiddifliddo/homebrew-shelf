@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.6.1 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.7.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
@@ -122,9 +122,40 @@ func _run() -> void:
 	await _wait(1.0)
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
+	_press(JOY_BUTTON_DPAD_DOWN)                # down the wall to the Arduboy shelf
+	await _wait(0.6)                            # the wall scrolls
+	await _shot("08k_shelf_arduboy")
+	_press(JOY_BUTTON_A)
+	await _wait(1.5)
+	var pick := -1                              # Ardu Buggy (from the Arduboy Collection, with a
+	for i in main.entries.size():               # picture), or else the first such game
+		var e: Dictionary = main.entries[i]
+		if str(e.get("via", "")) != "" and not (e.get("screenshots", []) as Array).is_empty():
+			if pick < 0 or str(e.title) == "Ardu Buggy":
+				pick = i
+	pick = maxi(pick, 0)
+	for i in pick:
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.3)
+	await _wait(3.0)
+	await _shot("08l_list_arduboy")
+	_press(JOY_BUTTON_A)                        # details: where it comes from
+	await _wait(3.0)
+	await _shot("08m_details_arduboy")
+	_press(JOY_BUTTON_A)                        # install: a .hex, fingerprint checked
+	await _wait(6.0)
+	await _shot("08n_installed_arduboy")
+	_press(JOY_BUTTON_B)                        # back to the list
+	await _wait(1.5)
+	_press(JOY_BUTTON_B)                        # shelf
+	await _wait(1.0)
+	_press(JOY_BUTTON_DPAD_UP)                  # back up the wall (to the Master System)
+	await _wait(0.6)
+	_press(JOY_BUTTON_DPAD_RIGHT)               # Ports
+	await _wait(0.25)
 	var gone := ""                              # delete the Mega Drive game by hand, as a
 	for slug in main.installer.installed():     # player might, so it shows as missing
-		if str(slug).begins_with("gh-"):
+		if str(slug).begins_with("gh-") and not str(slug).begins_with("gh-ardu-"):
 			gone = slug
 			DirAccess.remove_absolute(str(main.installer.installed()[slug].rom))
 	_press(JOY_BUTTON_DPAD_RIGHT)               # "Installed games"

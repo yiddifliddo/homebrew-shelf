@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.6.1 - request form: a developer asks for their game to be removed or changed.
+# Homebrew Shelf v0.7.0 - request form: a developer asks for their game to be removed or changed.
 name: Remove my game
 description: You made a game that's in Homebrew Shelf and want it taken off, or its listing changed.
 title: "Remove my game: "
@@ -10,6 +10,8 @@ body:
         > **Disclaimer:** Homebrew Shelf doesn't host any games. Every game belongs to its creator / developer and downloads straight from where they publish it.
 
         **Removal requests are handled first.** A game on the GitHub list is taken off in the next version of Homebrew Shelf, and the request is closed with the version it was removed in.
+
+        Some Arduboy games download from Erwin Ried's Arduboy Collection, a community archive of Arduboy games. Ask here to take one off Homebrew Shelf; to take it out of the collection itself, ask there too (https://github.com/eried/ArduboyCollection/issues).
 
         Game Boy, Game Boy Color, Game Boy Advance and NES games come from Homebrew Hub, and Homebrew Shelf shows what Homebrew Hub lists. To take one of those off, ask Homebrew Hub (https://github.com/gbdev/homebrewhub/issues). Tell us here too and we'll help.
   - type: input
@@ -23,7 +25,7 @@ body:
     attributes:
       label: Where it comes from
       options:
-        - The GitHub list (Super Nintendo, Mega Drive, Master System or Ports)
+        - The GitHub list (Super Nintendo, Mega Drive, Master System, Ports or Arduboy)
         - Homebrew Hub (Game Boy, Game Boy Color, Game Boy Advance or NES)
     validations:
       required: true

@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.6.1 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.7.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -231,6 +231,7 @@ func _initialize() -> void:
 	_patch_checks()
 	_v050_checks()
 	_v060_checks()
+	_v070_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -495,6 +496,72 @@ func _v060_checks() -> void:
 	var launcher := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../batocera/HomebrewShelf.sh"))
 	check(launcher.contains("export HBS_CAN_RESTART=1") and launcher.contains("[ \"${status}\" -eq %d ] || exit" % Updater.RESTART_CODE),
 		"the launcher restarts Homebrew Shelf when it quits with the restart code")
+
+
+## v0.7.0: Arduboy games from their authors' projects and Erwin Ried's Arduboy
+## Collection, and the shelf wall.
+func _v070_checks() -> void:
+	var hex := {"filename": "Game.hex"}
+	check(Catalog.target_for({"platform": "ARDUBOY"}, hex) == {"system": "arduboy", "ext": "hex"},
+		"an Arduboy program (.hex) goes in Batocera's arduboy folder")
+	check(Catalog.target_for({"platform": "GB"}, hex).is_empty() and Catalog.target_for({"platform": "SNES"}, hex).is_empty(),
+		"a .hex file for any other console is refused")
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Curated.LIST_PATH))
+	var listed := (raw.games as Array).filter(func(e): return str(e.get("platform", "")) == "ARDUBOY")
+	var ardu := Curated.load_list().filter(func(e): return str(e.platform) == "ARDUBOY")
+	check(listed.size() >= 150 and ardu.size() == listed.size(), "every Arduboy game in the list is valid (%d of %d)" % [ardu.size(), listed.size()])
+	var slugs := {}
+	var pinned := true
+	var licences := true
+	var names_ok := true
+	for e in ardu:
+		slugs[e.slug] = true
+		var f: Dictionary = e.files[0]
+		var base := "https://raw.githubusercontent.com/%s/" % str(e.repo)
+		var commit := str(f.url).trim_prefix(base).get_slice("/", 0)
+		if not str(f.url).begins_with(base) or commit.length() != 40 or not commit.is_valid_hex_number():
+			pinned = false
+		if Catalog.from_collection(e) and str(e.repo) != Catalog.COLLECTION_REPO:
+			pinned = false
+		if ["", "Proprietary", "<null>"].has(str(e.get("license", ""))):
+			licences = false
+		if not str(e.slug).begins_with("gh-ardu-") or Catalog.ext_of(Catalog.rom_name(f)) != "hex" or int(f.size) > Curated.MAX_HEX_BYTES:
+			names_ok = false
+	check(slugs.size() == ardu.size(), "no two Arduboy games share a slug")
+	check(pinned, "every Arduboy file is pinned to a commit of its project, or of the Arduboy Collection")
+	check(licences, "every Arduboy game has a licence that allows sharing it")
+	check(names_ok, "every Arduboy game is a .hex under 1 MB, with a gh-ardu- slug")
+	var c: Dictionary = (listed.filter(func(e): return Catalog.from_collection(e))[0] as Dictionary).duplicate(true)
+	check(Curated.valid(c), "a game from the Arduboy Collection is accepted")
+	var other := c.duplicate(true)
+	other.repo = "someone/else"
+	check(not Curated.valid(other), "a game marked as from the collection but on another project is refused")
+	other = c.duplicate(true)
+	other.platform = "SNES"
+	check(not Curated.valid(other), "only Arduboy games can come from the collection")
+	other = c.duplicate(true)
+	other.via = "somewhere"
+	check(not Curated.valid(other), "an unknown \"via\" is refused")
+	other = c.duplicate(true)
+	other.files[0].size = Curated.MAX_HEX_BYTES + 1
+	check(not Curated.valid(other), "an Arduboy file over 1 MB is refused")
+	c["source"] = "github"
+	check(Catalog.source_credit(c) == "From Erwin Ried's Arduboy Collection (github.com/eried/ArduboyCollection)."
+		and Catalog.source_line(c).begins_with("Downloaded from Erwin Ried's Arduboy Collection"), "a collection game credits the collection")
+	check(Catalog.report_url(c, "x", "0.7.0").contains("Arduboy+Collection") or Catalog.report_url(c, "x", "0.7.0").contains("Arduboy%20Collection"),
+		"a broken collection download is reported as the collection's")
+	check(Installer.source_of(c) == "arduboy-collection" and Installer.source_of({"source": "github"}) == "github"
+		and Installer.source_of({}) == "homebrew-hub", "Installed games says where each game came from")
+	var author: Dictionary = ardu.filter(func(e): return not Catalog.from_collection(e))[0]
+	check(Catalog.source_credit(author).begins_with("From the author's GitHub project"), "a game on its author's project credits the author's project")
+	var seen := []
+	for shelf in Catalog.SHELVES:
+		seen.append_array(shelf)
+	seen.sort()
+	var all: Array = Catalog.PLATFORMS.duplicate()
+	all.sort()
+	check(seen == all, "the shelf wall shows every console once")
+	check(Catalog.NAMES.has("ARDUBOY") and Catalog.ACCEPTED.has("arduboy"), "the Arduboy has a name and a Batocera folder")
 
 
 func _make_zip(path: String, files: Dictionary) -> void:
