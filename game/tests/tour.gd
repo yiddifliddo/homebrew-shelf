@@ -1,7 +1,7 @@
 extends Node
-## Homebrew Shelf v0.3.1 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.4.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
-## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --es=<url> --first-launch
+## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch
 
 var out_dir := ""
 var main: Node
@@ -99,6 +99,35 @@ func _run() -> void:
 	_press(JOY_BUTTON_A)                        # remove
 	await _wait(2.0)
 	await _shot("11_removed")
+	# fan patches: run it with the test games from tests/fixtures/patches/roms copied
+	# into the ROM folder, and its patches/ copied into the patches folder
+	_press(JOY_BUTTON_B)                        # shelf
+	await _wait(1.0)
+	_press(JOY_BUTTON_DPAD_UP)                  # up to the Fan patches cartridge
+	await _wait(0.4)
+	await _shot("12_shelf_patches")
+	_press(JOY_BUTTON_A)
+	await _wait(2.5)                            # looks for each patch's game
+	await _shot("13_patches_list")
+	for i in 3:                                 # down to a translation that's ready to make
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.3)
+	await _wait(0.3)
+	await _shot("14_patch_ready")
+	_press(JOY_BUTTON_A)                        # make the patched copy
+	await _wait(2.5)
+	await _shot("15_patch_made")
+	_press(JOY_BUTTON_DPAD_DOWN)                # an MSU-1 music patch: not supported
+	await _wait(0.4)
+	await _shot("16_patch_music")
+	for i in 2:                                 # a patch whose game isn't in the ROM folders
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.3)
+	await _wait(0.3)
+	await _shot("17_patch_no_game")
+	_press(JOY_BUTTON_B)                        # shelf
+	await _wait(1.0)
+	await _shot("18_shelf_patch_made")
 	print("TOUR DONE")
 	get_tree().quit()
 

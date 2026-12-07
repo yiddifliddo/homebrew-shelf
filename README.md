@@ -7,7 +7,7 @@
 > or the developer's own GitHub project. Homebrew Shelf never provides BIOS files or
 > commercial games.
 
-Version 0.3.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.4.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -18,7 +18,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.3.1:**
+- **Consoles in 0.4.0:**
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -31,6 +31,10 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
   War strategy game.
 - **BIOS status:** each console's list shows whether its games need a BIOS and, on
   Batocera, whether yours is there, using Batocera's own BIOS check.
+- **Fan patches:** put BPS or UPS patches (fan translations, fixes, improvements) for
+  games you already own in Batocera's `patches` folder, and Homebrew Shelf makes a
+  separate patched copy. Your original is never changed. See
+  [Fan patches](#fan-patches).
 - **Nothing is hosted by Homebrew Shelf.** Each game downloads from where its source
   publishes it.
 - **Checked downloads.** Every game from the GitHub list must match the exact size and
@@ -46,10 +50,11 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![The shelf](docs/screenshots/shelf.png) | ![A console's games](docs/screenshots/list.png) |
 | ![A game's details](docs/screenshots/details.png) | ![Mega Drive games from GitHub](docs/screenshots/github.png) |
 | ![Installed](docs/screenshots/installed.png) | ![The start-up screen](docs/screenshots/startup.png) |
+| ![Fan patches: a patch ready to make](docs/screenshots/patches-ready.png) | ![Fan patches: a patched copy made](docs/screenshots/patches.png) |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.3.1-batocera.zip` and unzip it. It contains
+1. **Download** `HomebrewShelf-v0.4.0-batocera.zip` and unzip it. It contains
    `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
    network, or `/userdata/roms/ports/` on the machine. This is the layout Batocera's wiki
@@ -82,8 +87,10 @@ Batocera needs an internet connection for browsing and downloading.
     `images/`, and adds it to Batocera's game list straight away.
   - **Uninstall:** removes the game again. For a Port, its own saves and settings are
     kept.
+- **Fan patches:** the plum cartridge at the end of the top shelf. See
+  [Fan patches](#fan-patches).
 - **Installed games:** the green cartridge at the end of the bottom shelf. Every game Homebrew
-  Shelf has installed; press A twice to remove one.
+  Shelf has installed, and every patched copy it has made; press A twice to remove one.
 - **Quit:** Hotkey (Select) + Start.
 
 The buttons each screen uses are always shown along the bottom.
@@ -133,6 +140,54 @@ the answer for each console:
 
 Homebrew Shelf never downloads, moves or changes a BIOS file. Off Batocera the check is
 skipped and only "No BIOS needed" is shown.
+
+## Fan patches
+
+Fan translations, bug fixes and improvements are usually shared as patch files: only the
+changes, not the game. Homebrew Shelf applies them to games you already own.
+
+1. **Put the patch files** in the `patches` folder: `\\BATOCERA\share\patches\` over the
+   network, or `/userdata/patches/` on the machine. Homebrew Shelf makes the folder, with
+   a short `README.txt`, the first time you open Fan patches. Subfolders are fine.
+2. **Keep your game** in its usual ROM folder, as a file or inside a zip.
+3. **Open Fan patches**, the plum cartridge at the end of the top shelf. Each patch shows
+   what it can do:
+
+| Shown | Meaning |
+|---|---|
+| READY | Your game was found. **A** makes the patched copy. |
+| MADE | The patched copy is there. Press **A** twice to remove it; your original stays. |
+| NO GAME | The game it's for isn't in your ROM folders. The screen shows the size and CRC32 fingerprint it needs, so you can find the right version of the game. |
+| DAMAGED | The patch file is broken: its own fingerprint doesn't match. |
+| NOT SUPPORTED | An IPS patch, another format, or an MSU-1 music patch. |
+
+**Y** looks through the folders again, for example after you add a patch.
+
+How your games are kept safe:
+
+- **Only BPS and UPS patches.** They record exactly which game they're for (its size and
+  CRC32 fingerprint) and what the result must be. IPS patches record neither, so they
+  can't be checked and aren't used. Most patches are also offered as BPS.
+- **Your game is found by its fingerprint**, not its name. Homebrew Shelf looks in the
+  Game Boy, Game Boy Color, Game Boy Advance, NES, Super Nintendo, Mega Drive and Master
+  System folders, inside zip files too, and recognises Super Nintendo games that still
+  have an old 512-byte copier header.
+- **Checked before and after.** Your game must match the patch exactly, and the result
+  must match the fingerprint the patch records. Otherwise nothing is saved.
+- **Your original is never changed.** The patched copy is a separate file in the same
+  console's folder, named after your game and the patch, such as
+  `Example Quest [Translation].sfc`. Batocera gives it its own saves.
+- **Nothing is overwritten.** If a file with the copy's name is already there, it is left
+  alone.
+- **No music patches.** MSU-1 patches need extra audio files, so they aren't supported.
+- **Up to 64 MB** for a game and for a patch.
+- **Nothing is downloaded.** Homebrew Shelf doesn't host or download games or patches. A
+  patch belongs to its author, and the game to its creator / developer.
+
+A patched copy is added to Batocera's game list straight away, with "Fan patch" as its
+developer, and shows in **Installed games**. The Fan patches cartridge counts the
+patches in the folder and the copies made; they aren't counted as a console's installed
+games.
 
 ## The GitHub list
 
@@ -201,6 +256,8 @@ Requests go through the forms on
   games. It never leaves the machine.
 - **Batocera's BIOS check** (`batocera-systems`): runs on the machine and only reads
   `/userdata/bios`. Nothing about it is sent anywhere.
+- **Fan patches:** only reads the patches folder and your ROM folders on the machine,
+  and writes the patched copy. Nothing is downloaded or sent.
 - **Nothing else:** no accounts, no tracking, no analytics.
 
 ## Troubleshooting
@@ -214,6 +271,12 @@ Requests go through the forms on
   other way. Homebrew Shelf leaves it alone; remove it yourself first if you want
   Homebrew Shelf to manage it.
 - **No BIOS status shown:** Batocera's check is still running, or this isn't Batocera.
+- **A patch says NO GAME:** patches are made for one exact version of a game. Check
+  the patch's notes for which version (region, revision) it needs, and compare the size
+  and CRC32 fingerprint shown. Then press Y to look again.
+- **A patch says NOT SUPPORTED:** for an IPS patch, look for a BPS version of it.
+- **"… is already in the … folder":** a file with the patched copy's name is already
+  there, so it was left alone. Rename or remove it first.
 - **The app doesn't start:** Batocera writes the reason to
   `/userdata/system/logs/es_launch_stderr.log`.
 - **Its own files:** settings, the cache and the list of installed games are in
@@ -228,14 +291,23 @@ godot --headless --path game --script res://tests/unit_checks.gd                
 godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/roms --es=<mock url>  # real Homebrew Hub and GitHub
 godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
 godot --headless --path game --script res://tests/intro_check.gd -- --roms=/tmp/roms --es=http://127.0.0.1:9  # the start-up screen
-godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --es=<mock url> --first-launch               # screenshot tour
+godot --headless --path game --script res://tests/patch_check.gd -- --roms=/tmp/roms --patches=/tmp/patches --es=<mock url>  # fan patches, end to end
+godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch  # screenshot tour
+python3 tools/make_patch_fixtures.py [path/to/bps-diff]                                             # remake the fan patch test files
 ```
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
 `--bios-check=<script>` runs another script in place of `batocera-systems`.
 `--port-url=` fetches a Port's package from another address, which must still match
 the list's fingerprint. `--first-launch` shows the start-up screen as on the very first
-launch.
+launch. `--patches=` uses another fan patches folder.
+
+The fan patch test files in `game/tests/fixtures/patches/` are made-up "Example" bytes,
+not real games. For the tour, copy its `roms/` into the ROM folder and its `patches/`
+into the patches folder. `make_patch_fixtures.py` uses
+[python-bps](https://pypi.org/project/python-bps/) (`pip install python-bps`) to make one
+test patch and to check two of them, so the app's BPS code is tested against an
+independent tool. It is only used to make the test files; nothing from it is shipped.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
 each version is in [docs/DEVLOG.md](docs/DEVLOG.md). The messages asking Homebrew Hub and
 authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
@@ -250,6 +322,9 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Its databases are [gbdev/database](https://github.com/gbdev/database),
   [gbadev-org/games](https://github.com/gbadev-org/games) and
   [nesdev-org/homebrew-db](https://github.com/nesdev-org/homebrew-db).
+- **Fan patches:** belong to their authors. The BPS and UPS patch formats were
+  designed by Near (byuu). Homebrew Shelf's own code applies them; no patching program
+  is run.
 - **Engine:** [Godot Engine](https://godotengine.org) 4.7.1, MIT licence (see
   `licenses/`).
 - **Fonts:** [Shrikhand](https://fonts.google.com/specimen/Shrikhand) by Jonny Pinhorn,
@@ -258,6 +333,43 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.4.0
+
+- **Fan patches**, a new plum cartridge at the end of the top shelf. Put BPS or UPS
+  patches for games you already own in `/userdata/patches` (`\\BATOCERA\share\patches`)
+  and Homebrew Shelf makes a separate patched copy. See [Fan patches](#fan-patches).
+  - **BPS and UPS** are applied by Homebrew Shelf's own code (`scripts/patcher.gd`); no
+    patching program is run. Every read is checked against the game's and the patch's
+    length.
+  - **Your game is found by its size and CRC32 fingerprint**, in seven consoles'
+    folders, inside zips, and with or without a Super Nintendo copier header.
+  - **Checked before and after:** the game must match the patch, and the result must
+    match the fingerprint the patch records. The copy is written to a temporary file,
+    checked again, then given its name.
+  - **Your original is never changed.** The copy has its own name (such as
+    `Example Quest [Translation].sfc`) and its own saves, and never overwrites a file
+    that's already there.
+  - **Added to Batocera's game list** straight away, with "Fan patch" as the developer
+    and the disclaimer in the description. It can be removed from Fan patches or
+    Installed games.
+  - **Not used:** IPS patches (they can't be checked) and MSU-1 music patches.
+  - **Safe if a patch changes:** a patch that changed after it was looked at isn't used.
+  - **The cartridge** shows how many patches are in the folder and how many copies were
+    made. Patched copies aren't counted as a console's installed games.
+- **Tests:**
+  - `unit_checks.gd`: 111 checks. New ones cover the CRC32 check value; applying every
+    test patch (a BPS made by python-bps, a hand-made BPS using all four BPS actions
+    including a copy that overlaps itself, a UPS); finding games in zips and with a
+    copier header; the copy's name; refusing the wrong game, a patch that reaches past
+    the end of the game, a damaged patch, IPS and MSU-1; and the screen's labels.
+  - `patch_check.gd` (new): end to end with the installer. Four copies are made, match
+    their fingerprints and are added to Batocera's list; the originals are unchanged;
+    a copy isn't made twice; removing one leaves the original; a file already there is
+    left alone; a patch changed since it was checked isn't used.
+  - `tour.gd`: now visits Fan patches and makes a copy.
+  - `tools/make_patch_fixtures.py` (new) makes the test files. Every test "game" is
+    made-up bytes named "Example ..."; no real game is used.
 
 ### 0.3.1
 

@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.3.1 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.4.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -9,6 +9,7 @@ const Installer = preload("res://scripts/installer.gd")
 const Bios = preload("res://scripts/bios.gd")
 const Settings = preload("res://scripts/settings.gd")
 const Intro = preload("res://scripts/intro.gd")
+const Patcher = preload("res://scripts/patcher.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -222,5 +223,59 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(out)
 	DirAccess.remove_absolute(out.get_base_dir())
 
+	_patch_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
+
+
+## Fan patches. The test games are made-up bytes (tools/make_patch_fixtures.py); one BPS
+## patch was made, and every BPS patch checked, by an independent BPS tool (python-bps).
+func _patch_checks() -> void:
+	var fx := ProjectSettings.globalize_path("res://tests/fixtures/patches")
+	var roms := fx.path_join("roms")
+	var pdir := fx.path_join("patches")
+	var expected: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(fx.path_join("expected.json")))
+	check(Patcher.crc32("123456789".to_ascii_buffer()) == 0xCBF43926, "CRC32 gives the standard check value")
+	var quest := FileAccess.get_file_as_bytes(roms.path_join("snes/Example Quest.sfc"))
+	for name in expected:
+		var want: Dictionary = expected[name]
+		var info := Patcher.read_patch(pdir.path_join(name), true)
+		check(info.ok and int(info.source_size) == int(want.source_size) and Patcher.hex8(int(info.source_crc)) == want.source_crc
+			and Patcher.hex8(int(info.target_crc)) == want.target_crc, "%s: read, with the game it needs and the result it makes" % name)
+		var found := Patcher.find_base(info, roms)
+		var r := Patcher.apply(info, Patcher.read_base(found)) if not found.is_empty() else {"ok": false, "data": PackedByteArray()}
+		check(r.ok and r.data.size() == int(want.target_size) and Patcher.hex8(Patcher.crc32(r.data)) == want.target_crc,
+			"%s: applied, and the result matches its fingerprint" % name)
+	var tr := Patcher.read_patch(pdir.path_join("Example Quest - Translation.bps"), true)
+	var racer_zip := Patcher.zip_entries(roms.path_join("megadrive/Example Racer.zip"))
+	check(racer_zip.size() == 1 and racer_zip[0].name == "Example Racer.md" and int(racer_zip[0].size) == 16384
+		and Patcher.hex8(int(racer_zip[0].crc)) == expected["Example Racer - Improved.ups"].source_crc, "a zip's games are read from its directory, without unpacking")
+	var quest_found := Patcher.find_base(tr, roms)
+	check(quest_found.get("path", "").ends_with("snes/Example Quest.sfc") and quest_found.member == "", "the game a patch needs is found by its size and fingerprint")
+	var ups := Patcher.find_base(Patcher.read_patch(pdir.path_join("Example Racer - Improved.ups")), roms)
+	check(ups.get("member", "") == "Example Racer.md" and ups.system == "megadrive", "and found inside a zip")
+	var puzzle := Patcher.find_base(Patcher.read_patch(pdir.path_join("Example Puzzle - Hack.bps")), roms)
+	check(int(puzzle.get("skip", 0)) == 512, "a Super Nintendo game with an old copier header is found, and the header is skipped")
+	check(Patcher.output_name(puzzle, Patcher.read_patch(pdir.path_join("Example Puzzle - Hack.bps"))) == "Example Puzzle [Hack].sfc",
+		"the patched copy has its own name (and loses the header's .smc)")
+	check(Patcher.output_name(quest_found, tr) == "Example Quest [Translation].sfc", "the patched copy is named after your game and the patch, without saying the game twice")
+	check(Patcher.output_name(quest_found, {"title": "Fan Translation"}) == "Example Quest [Fan Translation].sfc", "a patch named differently keeps its whole name")
+	check(Patcher.output_name(quest_found, {"title": "Example Quest"}) == "Example Quest [Example Quest].sfc", "and the copy never gets your original's name")
+	check(Patcher.find_base(Patcher.read_patch(pdir.path_join("Missing Game - Translation.bps")), roms).is_empty(), "a patch whose game you don't have finds nothing")
+	var wrong := quest.duplicate()
+	wrong[100] = wrong[100] ^ 1
+	check(not Patcher.apply(tr, wrong).ok, "a patch is never applied to the wrong game (one byte different)")
+	var bad := Patcher.read_patch(fx.path_join("bad/Example Quest - Out of Range.bps"), true)
+	check(bad.ok and not Patcher.apply(bad, quest).ok, "a patch that reaches past the end of the game is refused")
+	check(Patcher.read_patch(pdir.path_join("Example Broken Patch.bps")).kind == "damaged", "a damaged patch file is found out by its own fingerprint")
+	check(Patcher.read_patch(pdir.path_join("Old Patch.ips")).kind == "unsupported", "IPS patches aren't used (they can't be checked)")
+	check(Patcher.read_patch(pdir.path_join("Example Quest MSU-1.bps")).kind == "music", "MSU-1 music patches aren't supported")
+	var scan := Patcher.scan(pdir, roms)
+	var kinds := {}
+	for it in scan:
+		kinds[it.kind] = kinds.get(it.kind, 0) + 1
+	check(scan.size() == 8 and kinds == {"ready": 4, "nogame": 1, "damaged": 1, "unsupported": 1, "music": 1},
+		"the folder: 4 ready, 1 without its game, 1 damaged, 1 IPS, 1 MSU-1, and the readme ignored (%s)" % str(kinds))
+	var sfc := Catalog.ACCEPTED["snes"] as Array
+	check(Patcher.SYSTEMS.all(func(s): return Catalog.ACCEPTED.has(s)) and sfc.has("sfc"), "every console searched has its ROM types")
+

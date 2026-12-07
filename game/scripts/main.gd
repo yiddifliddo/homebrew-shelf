@@ -1,8 +1,8 @@
 extends Control
-## Homebrew Shelf v0.3.1 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.4.0 - the app, dressed as a 1970s wood-grain games console:
 ## two shelves of console cartridges, a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
-## Install / Uninstall, and the games you have installed.
+## Install / Uninstall, your fan patches, and the games you have installed.
 ## Controller-first: D-pad to move, A to choose, B to go back.
 ## It opens with a short start-up screen (scripts/intro.gd) that carries the disclaimer.
 
@@ -13,6 +13,7 @@ const HubClient = preload("res://scripts/hub_client.gd")
 const Installer = preload("res://scripts/installer.gd")
 const Bios = preload("res://scripts/bios.gd")
 const Intro = preload("res://scripts/intro.gd")
+const Patcher = preload("res://scripts/patcher.gd")
 
 const GOOD := UiTheme.AVOCADO
 const BAD := Color("ef6a4a")
@@ -71,6 +72,17 @@ var _armed := ""
 var _bios_report := {}
 var _bios_checked := false
 var _bios_thread: Thread
+# fan patches
+var _patches: Array = []
+var _pat_box: VBoxContainer
+var _pat_status: Label
+var _pat_info: VBoxContainer
+var _pat_bar: ProgressBar
+var _pat_msg: Label
+var _pat_focus := 0
+var _pat_armed := ""
+var _pat_busy := false
+var _pat_thread: Thread
 
 
 func _ready() -> void:
@@ -90,6 +102,7 @@ func _ready() -> void:
 	_build_list()
 	_build_detail()
 	_build_installed()
+	_build_patches()
 	_build_case()
 	show_home()
 	var intro: Control = Intro.new()
@@ -288,11 +301,12 @@ func _build_home() -> void:
 	var top_row := _shelf(v)
 	for p in Catalog.HUB_PLATFORMS:
 		top_row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
+	top_row.add_child(_make_cart("patches", "Fan patches", UiTheme.PLUM, show_patches))
 	var bottom_row := _shelf(v)
 	for p in Catalog.GITHUB_PLATFORMS:
 		bottom_row.add_child(_make_cart(p, Catalog.NAMES[p], UiTheme.SUNSET, open_list.bind(p)))
 	bottom_row.add_child(_make_cart("installed", "Installed games", UiTheme.MEADOW, show_installed))
-	_link_carts([Catalog.HUB_PLATFORMS, Catalog.GITHUB_PLATFORMS + ["installed"]])
+	_link_carts([Catalog.HUB_PLATFORMS + ["patches"], Catalog.GITHUB_PLATFORMS + ["installed"]])
 	var bottom_gap := Control.new()
 	bottom_gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(bottom_gap)
@@ -428,6 +442,10 @@ func _refresh_home() -> void:
 		_carts[p].mine.text = ("%d installed" % mine) if mine > 0 else " "
 	var n: int = installer.installed().size()
 	_carts["installed"].count.text = "%d game%s" % [n, "" if n == 1 else "s"]
+	var np := Patcher.patch_files(Settings.patches_dir()).size()
+	_carts["patches"].count.text = ("%d patch%s" % [np, "" if np == 1 else "es"]) if np > 0 else "Your own patches"
+	var made: int = installer.patch_count()
+	_carts["patches"].mine.text = ("%d made" % made) if made > 0 else " "
 
 
 func show_home() -> void:
@@ -463,6 +481,8 @@ func _bios_done(report: String) -> void:
 func _exit_tree() -> void:
 	if _bios_thread != null and _bios_thread.is_started():
 		_bios_thread.wait_to_finish()
+	if _pat_thread != null and _pat_thread.is_started():
+		_pat_thread.wait_to_finish()
 
 
 ## {text, level} for a console's BIOS ("" text when there is nothing to say yet).
@@ -758,9 +778,209 @@ func _install_or_remove() -> void:
 
 
 func _on_progress(text: String, fraction: float) -> void:
-	_det_status.text = text
-	_det_status.add_theme_color_override("font_color", UiTheme.TAN)
-	_det_bar.value = fraction
+	var label := _pat_msg if _screen == "patches" else _det_status
+	var bar := _pat_bar if _screen == "patches" else _det_bar
+	label.text = text
+	label.add_theme_color_override("font_color", UiTheme.TAN)
+	bar.value = fraction
+
+
+# --- fan patches: your own patches for games you already own --------------------------
+func _build_patches() -> void:
+	var v := _screen_root("patches")
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 16)
+	v.add_child(top)
+	top.add_child(UiTheme.heading("Fan patches", 56, UiTheme.CREAM))
+	_pat_status = UiTheme.label("", 26, UiTheme.TAN)
+	_pat_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pat_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_pat_status)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 40)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(920, 0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	row.add_child(scroll)
+	_pat_box = VBoxContainer.new()
+	_pat_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pat_box.add_theme_constant_override("separation", 8)
+	scroll.add_child(_pat_box)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 12)
+	row.add_child(right)
+	_pat_info = VBoxContainer.new()
+	_pat_info.add_theme_constant_override("separation", 10)
+	_pat_info.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(_pat_info)
+	_pat_bar = ProgressBar.new()
+	_pat_bar.custom_minimum_size = Vector2(0, 30)
+	_pat_bar.max_value = 1.0
+	_pat_bar.show_percentage = false
+	_pat_bar.visible = false
+	right.add_child(_pat_bar)
+	_pat_msg = _wrap("", 24, UiTheme.TAN)
+	right.add_child(_pat_msg)
+
+
+func show_patches() -> void:
+	_home_key = "patches"
+	_show("patches")
+	_case("FAN PATCHES", [["D-pad", "Choose"], ["A", "Make / Remove"], ["Y", "Look again"], ["B", "Back"]])
+	_pat_msg.text = ""
+	_scan_patches()
+
+
+## Look through the patches folder, and your ROM folders for each patch's game, off the
+## main thread (it reads the games whose size matches).
+func _scan_patches() -> void:
+	if _pat_busy:
+		return
+	_pat_busy = true
+	_pat_armed = ""
+	_clear(_pat_box)
+	_clear(_pat_info)
+	_pat_status.text = "Looking for your games ..."
+	var dir := Settings.patches_dir()
+	DirAccess.make_dir_recursive_absolute(dir)
+	if not FileAccess.file_exists(dir.path_join("README.txt")):
+		var f := FileAccess.open(dir.path_join("README.txt"), FileAccess.WRITE)
+		if f:
+			f.store_string(Patcher.README)
+			f.close()
+	var roms := Settings.roms_root()
+	_pat_thread = Thread.new()
+	_pat_thread.start(func(): _patches_scanned.call_deferred(Patcher.scan(dir, roms)))
+
+
+func _patches_scanned(list: Array) -> void:
+	_pat_thread.wait_to_finish()
+	_pat_busy = false
+	_patches = list
+	if _screen == "patches":
+		_fill_patches()
+
+
+func _fill_patches() -> void:
+	_clear(_pat_box)
+	_clear(_pat_info)
+	if _patches.is_empty():
+		_pat_status.text = "No patches yet"
+		_pat_info.add_child(_wrap("Put BPS or UPS patch files (fan translations, fixes, improvements) for games you already own in the patches folder:", 28, UiTheme.CREAM))
+		var dir := Settings.patches_dir()
+		var where := dir
+		if dir.begins_with("/userdata/"):                # Batocera shares /userdata as \\BATOCERA\share
+			where = "%s over the network, or %s on the machine." % ["\\\\BATOCERA\\share\\" + dir.trim_prefix("/userdata/").replace("/", "\\"), dir]
+		_pat_info.add_child(_wrap(where, 26, UiTheme.MUSTARD))
+		_pat_info.add_child(_wrap("Your game must be in its usual ROM folder, as a file or in a zip. Homebrew Shelf makes a separate patched copy with its own saves, and never changes your original. Then press Y to look again.", 24, UiTheme.TAN))
+		_pat_info.add_child(_wrap("IPS patches can't be checked, so they aren't used. MSU-1 music patches aren't supported. Homebrew Shelf doesn't host or download games or patches.", 22, UiTheme.DIM))
+		return
+	var ready := _patches.filter(func(p): return p.kind == "ready" and not installer.is_installed(str(p.id))).size()
+	var made := _patches.filter(func(p): return installer.is_installed(str(p.id))).size()
+	_pat_status.text = "%d patch%s  ·  %d ready to make  ·  %d made" % [_patches.size(), "" if _patches.size() == 1 else "es", ready, made]
+	for i in _patches.size():
+		var p: Dictionary = _patches[i]
+		var b := Button.new()
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 60)
+		b.add_theme_font_size_override("font_size", 26)
+		b.clip_text = true
+		b.text = str(p.name)
+		var chip: Array = _patch_chip(p)
+		var badge := UiTheme.chip(chip[0], chip[1], UiTheme.ESPRESSO, 18, 10, 2)
+		badge.anchor_left = 1.0
+		badge.anchor_right = 1.0
+		badge.anchor_top = 0.5
+		badge.anchor_bottom = 0.5
+		badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		badge.grow_vertical = Control.GROW_DIRECTION_BOTH
+		badge.offset_right = -16
+		b.add_child(badge)
+		b.focus_entered.connect(_patch_preview.bind(i))
+		b.pressed.connect(_patch_pressed.bind(i, b))
+		_pat_box.add_child(b)
+	(_pat_box.get_child(clampi(_pat_focus, 0, _pat_box.get_child_count() - 1)) as Button).grab_focus.call_deferred()
+
+
+func _patch_chip(p: Dictionary) -> Array:
+	if installer.is_installed(str(p.id)):
+		return ["MADE", UiTheme.AVOCADO]
+	match str(p.kind):
+		"ready":
+			return ["READY", UiTheme.MUSTARD]
+		"nogame":
+			return ["NO GAME", UiTheme.TAN]
+		"damaged":
+			return ["DAMAGED", BAD]
+	return ["NOT SUPPORTED", BAD]
+
+
+func _patch_preview(i: int) -> void:
+	if i != _pat_focus:
+		_pat_armed = ""
+		_pat_msg.text = ""                          # the last message was about another patch
+	_pat_focus = i
+	_clear(_pat_info)
+	var p: Dictionary = _patches[i]
+	var t := _wrap(str(p.title), 40, UiTheme.CREAM)
+	t.add_theme_font_override("font", UiTheme.DISPLAY_FONT)
+	_pat_info.add_child(t)
+	_pat_info.add_child(UiTheme.label("%s patch" % p.format, 24, UiTheme.TAN))
+	var id := str(p.id)
+	if installer.is_installed(id):
+		var rec: Dictionary = installer.installed()[id]
+		_pat_info.add_child(_wrap("Made: %s" % str(rec.rom).get_file(), 26, GOOD))
+		_pat_info.add_child(_wrap("Find it under %s in Batocera. It has its own saves, and your original is untouched." % Catalog.system_name(str(rec.system)), 24, UiTheme.TAN))
+	elif p.kind == "ready":
+		var base := str(p.base.member) if str(p.base.member) != "" else str(p.base.path).get_file()
+		_pat_info.add_child(_wrap("Patches your copy of %s (%s)." % [base, Catalog.system_name(str(p.base.system))], 26, UiTheme.MUSTARD))
+		_pat_info.add_child(_wrap("Makes a separate copy: %s" % str(p.output).get_file(), 24, UiTheme.TAN))
+		_pat_info.add_child(_wrap("It gets its own saves. Your original stays exactly as it is.", 22, UiTheme.DIM))
+	else:
+		_pat_info.add_child(_wrap(str(p.error), 26, UiTheme.MUSTARD if p.kind == "nogame" else BAD))
+	var meta := str(p.get("metadata", ""))
+	if meta != "" and not meta.begins_with("<"):
+		_pat_info.add_child(_wrap(_shorten(meta, 240), 22, UiTheme.TAN))
+	_pat_info.add_child(_wrap("Homebrew Shelf doesn't host games or patches. The patch belongs to its author, and the game to its creator / developer.", 22, UiTheme.TAN))
+
+
+func _patch_pressed(i: int, b: Button) -> void:
+	if _pat_busy:
+		return
+	var p: Dictionary = _patches[i]
+	var id := str(p.id)
+	var r: Dictionary
+	if installer.is_installed(id):
+		if _pat_armed != id:
+			_pat_armed = id
+			b.text = "Press A again to remove the patched copy"
+			return
+		_pat_armed = ""
+		_pat_busy = true
+		r = await installer.uninstall(id)
+		_pat_busy = false
+		_pat_msg.text = "The patched copy was removed. Your original is untouched." if r.ok else r.error
+	elif p.kind == "ready":
+		_pat_busy = true
+		_pat_bar.visible = true
+		_pat_bar.value = 0.1
+		r = await installer.install_patch(p)
+		_pat_bar.visible = false
+		_pat_busy = false
+		if r.ok:
+			_pat_msg.text = ("Made! Find it under %s in Batocera." if r.registered
+				else "Made. Batocera will list it after Game Settings > Update Gamelists.") % Catalog.system_name(str(p.base.system))
+		else:
+			_pat_msg.text = r.error
+	else:
+		_pat_msg.text = str(p.error)
+		_pat_msg.add_theme_color_override("font_color", UiTheme.MUSTARD)
+		return
+	_pat_msg.add_theme_color_override("font_color", GOOD if r.ok else BAD)
+	_fill_patches()
 
 
 # --- installed games -------------------------------------------------------------------
@@ -829,6 +1049,9 @@ func _back() -> void:
 			await _load_page()
 		"list", "installed":
 			show_home()
+		"patches":
+			if not _pat_busy:
+				show_home()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -836,6 +1059,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _screen != "home":
 			get_viewport().set_input_as_handled()
 			_back()
+		return
+	if _screen == "patches" and event.is_action_pressed("sort"):
+		get_viewport().set_input_as_handled()
+		_pat_msg.text = ""
+		_scan_patches()
 		return
 	if _screen == "list":
 		if event.is_action_pressed("page_next") and page < page_total:

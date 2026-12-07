@@ -1,0 +1,26 @@
+{
+ "Example Puzzle - Hack.bps": {
+  "source_crc": "8ca06dca",
+  "source_size": 8192,
+  "target_crc": "6834602b",
+  "target_size": 8140
+ },
+ "Example Quest - Bug Fixes.bps": {
+  "source_crc": "a93b63f8",
+  "source_size": 32768,
+  "target_crc": "1020ab51",
+  "target_size": 32868
+ },
+ "Example Quest - Translation.bps": {
+  "source_crc": "a93b63f8",
+  "source_size": 32768,
+  "target_crc": "c6273617",
+  "target_size": 36809
+ },
+ "Example Racer - Improved.ups": {
+  "source_crc": "214049c6",
+  "source_size": 16384,
+  "target_crc": "e89ae081",
+  "target_size": 17408
+ }
+}

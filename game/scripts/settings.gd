@@ -1,14 +1,15 @@
 extends RefCounted
-## Homebrew Shelf v0.3.1 - where things live.
+## Homebrew Shelf v0.4.0 - where things live.
 ##
 ##   --roms=<dir>   ROM root (default /userdata/roms on Batocera, else a folder in the app's data)
 ##   --es=<url>     EmulationStation's local service (default http://127.0.0.1:1234)
 ##   --bios-check=<program>  BIOS checker to run (default: Batocera's batocera-systems)
 ##   --first-launch  show the start-up screen as on the very first launch (waits for A)
+##   --patches=<dir> the fan patches folder (default /userdata/patches on Batocera)
 ## Network: HTTPS_PROXY is honoured, and HBS_CA_FILE adds trusted certificates
 ## (only needed on machines that inspect TLS; Batocera needs neither).
 
-const VERSION := "0.3.1"
+const VERSION := "0.4.0"
 const USER_AGENT := "HomebrewShelf/" + VERSION
 
 
@@ -46,6 +47,16 @@ static func bios_command() -> String:
 		if FileAccess.file_exists(p):
 			return p
 	return ""
+
+
+## Where you put fan patches: \\BATOCERA\share\patches, which is /userdata/patches.
+static func patches_dir() -> String:
+	var p := _arg("patches")
+	if p != "":
+		return p
+	if DirAccess.dir_exists_absolute("/userdata/roms"):
+		return "/userdata/patches"
+	return data_dir().path_join("patches")
 
 
 ## True once the start-up notice (the disclaimer) has been accepted with A.

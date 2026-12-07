@@ -1,5 +1,76 @@
 # Homebrew Shelf - development log
 
+## v0.4.0
+
+**Requested by Yiddifliddi:** fan patches for games people already own, if Batocera
+allows it and handles it well, with no music patches. Patches come from the user's own
+patches folder; nothing is downloaded.
+
+**Why it fits Batocera:** RetroArch names saves after the game's file, so a patched
+copy with its own name gets its own saves, and the original is left as it was.
+Batocera's share is `/userdata`, so `/userdata/patches` is `\\BATOCERA\share\patches`
+over the network.
+
+**Built**
+
+- **`scripts/patcher.gd` (new):** reading, checking and applying patches, with no
+  patching program run.
+  - **BPS:** all four actions (SourceRead, TargetRead, SourceCopy, TargetCopy), relative
+    offsets in both directions, and copies that overlap themselves.
+  - **UPS:** XOR blocks with relative skips; the result can be longer or shorter.
+  - **Checked:** the patch's own CRC32 first, then the game's size and CRC32, then the
+    result's size and CRC32. Every read is bounds-checked, so a broken or hostile patch
+    stops with a message instead of reading past the end.
+  - **Not used:** IPS (no checksums, so it can't be checked), other formats, and MSU-1
+    music patches (by name, or with `.msu` / `.pcm` files beside them).
+  - **Finding your game:** searches the Game Boy, Game Boy Color, Game Boy Advance, NES,
+    Super Nintendo, Mega Drive and Master System folders by size first, then CRC32.
+    Zips are matched from their central directory (size and CRC32) without unpacking
+    them. Super Nintendo games with a 512-byte copier header are matched without it.
+  - **Making the copy:** re-reads the patch and refuses it if it changed since the scan;
+    refuses to overwrite any file; writes `<name>.part`, checks its CRC32, then renames
+    it. The name is `<your game> [<patch>]`, without the game's name twice, and `.smc`
+    becomes `.sfc` once the header is gone.
+  - **Limits:** 64 MB for a game and for a patch.
+- **`scripts/installer.gd`:** `install_patch()` makes the copy on a thread, adds it to
+  Batocera's game list (developer "Fan patch", description with the disclaimer) and
+  records it, so the usual uninstall removes it. `patch_count()` counts them, and
+  `count_for()` leaves them out of a console's installed games.
+- **`scripts/main.gd`:** the Fan patches cartridge (plum, end of the top shelf) and
+  screen: the patch list with READY / MADE / NO GAME / DAMAGED / NOT SUPPORTED, a preview
+  of what each patch will do, A to make or (twice) remove, Y to look again, and an
+  explanation when the folder is empty. The folder and its `README.txt` are made the
+  first time it opens. The scan runs on a thread.
+- **`scripts/settings.gd`:** `patches_dir()` (`--patches=`, else `/userdata/patches` on
+  Batocera, else a folder in the app's data).
+- **`scripts/ui_theme.gd`:** the plum cartridge colours.
+
+**Test files**
+
+- **`tools/make_patch_fixtures.py` (new):** makes `tests/fixtures/patches/`. Every
+  "game" is made-up random bytes named "Example ..."; no real game is used.
+  - **Example Quest - Translation.bps** is made by python-bps, an independent BPS tool,
+    and checked by applying it with python-bps.
+  - **Example Quest - Bug Fixes.bps** is hand-made to use all four BPS actions,
+    including an overlapping copy, and is also checked with python-bps.
+  - **Example Racer - Improved.ups** patches a game inside a zip.
+  - **Example Puzzle - Hack.bps** patches a game with a copier header.
+  - **Also:** a patch for a game that isn't there, an MSU-1 patch, a damaged patch, an
+    IPS patch, a text file, and a patch with correct fingerprints whose actions reach
+    past the end of the game.
+
+**Checked**
+
+- **`unit_checks.gd`:** 111 checks, all passing.
+- **`patch_check.gd` (new):** end to end with the installer and a stand-in for
+  EmulationStation. Four copies made and added; originals unchanged; no copy made
+  twice; removal leaves the original; a file already there left alone; a changed patch
+  refused. Passing. It sets aside the installed-games record while it runs, so earlier
+  runs can't affect it.
+- **`intro_check.gd`:** 8 checks, all passing.
+- **Tour:** 28 screenshots, now including the Fan patches cartridge, the patch list, a
+  patch ready to make, a copy made, an MSU-1 patch and a patch whose game is missing.
+
 ## v0.3.1
 
 **Requested by Yiddifliddi:**

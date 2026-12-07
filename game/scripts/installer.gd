@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.3.1 - installs and removes games.
+## Homebrew Shelf v0.4.0 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/, and tell EmulationStation through its local
@@ -12,10 +12,13 @@ extends Node
 ## its launcher, its .data/<folder>/ and its own images and manual, never anything
 ## else. Every file is recorded, so uninstalling removes exactly those files and
 ## leaves anything the game made itself (settings and saves) where it is.
+## A fan patch makes a patched copy of a game you already own (scripts/patcher.gd),
+## beside it in its ROM folder under its own name. Removing it removes only that copy.
 
 const Catalog = preload("res://scripts/catalog.gd")
 const Curated = preload("res://scripts/curated.gd")
 const Settings = preload("res://scripts/settings.gd")
+const Patcher = preload("res://scripts/patcher.gd")
 
 signal progress(text: String, fraction: float)
 
@@ -35,8 +38,41 @@ func installed() -> Dictionary:
 	return _installed
 
 
+## Games installed from the shelf for a console (patched copies aren't counted here).
 func count_for(system: String) -> int:
-	return _installed.values().filter(func(e): return e.get("system", "") == system).size()
+	return _installed.values().filter(func(e): return e.get("system", "") == system and e.get("source", "") != "patch").size()
+
+
+## How many patched copies have been made.
+func patch_count() -> int:
+	return _installed.values().filter(func(e): return e.get("source", "") == "patch").size()
+
+
+## Make the patched copy for a "ready" patch from Patcher.scan(). {ok, error, rom, registered}
+## The patching runs off the main thread, so the screen keeps moving.
+func install_patch(info: Dictionary) -> Dictionary:
+	var slug := str(info.get("id", ""))
+	if slug == "" or str(info.get("kind", "")) != "ready":
+		return {"ok": false, "error": "This patch can't be used."}
+	if is_installed(slug):
+		return {"ok": false, "error": "The patched copy has already been made."}
+	progress.emit("Patching your copy of the game ...", 0.4)
+	var t := Thread.new()
+	t.start(Patcher.make.bind(info))
+	while t.is_alive():
+		await get_tree().process_frame
+	var r: Dictionary = t.wait_to_finish()
+	if not r.ok:
+		return r
+	var rom := str(r.rom)
+	var system := str(info.base.system)
+	progress.emit("Adding it to Batocera ...", 0.9)
+	var reg := await _es_post("/addgames/" + system, Patcher.gamelist_xml(info, rom))
+	_installed[slug] = {"system": system, "rom": rom, "title": rom.get_file().get_basename(),
+		"developer": "Fan patch", "source": "patch", "patch": str(info.path),
+		"base": str(info.base.path), "installed": Time.get_datetime_string_from_system()}
+	_save()
+	return {"ok": true, "error": "", "rom": rom, "registered": reg}
 
 
 ## {ok, error, rom, registered}

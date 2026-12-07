@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.3.1 - shared look and feel: a 1970s wood-grain games console.
+## Homebrew Shelf v0.4.0 - shared look and feel: a 1970s wood-grain games console.
 ##
 ## Walnut wood-grain panels, the sunset stripes (mustard, orange, rust and brown),
 ## cream lettering, chunky switch-like buttons and a soft TV glow. Everything is
@@ -23,6 +23,7 @@ const BROWN := Color("7a3b1e")
 const AVOCADO := Color("a9bc4a")
 ## The four-colour stripes, top to bottom.
 const SUNSET := [MUSTARD, ORANGE, RUST, BROWN]
+const PLUM := [Color("e8a9c8"), Color("c2789f"), Color("8f4a73"), Color("5c2a4b")]
 const MEADOW := [Color("e3d873"), AVOCADO, Color("71892f"), Color("4a5c20")]
 
 ## Names the screens use for text colours.
