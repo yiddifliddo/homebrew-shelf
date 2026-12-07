@@ -3,6 +3,39 @@
  "checked": "2026-12-07",
  "games": [
   {
+   "slug": "gh-rush-of-power",
+   "title": "Rush of Power",
+   "platform": "PORTS",
+   "typetag": "game",
+   "repo": "yiddifliddo/balance-of-power-linux-redux",
+   "developer": "Yiddifliddi",
+   "license": "Free to play (source code GPL-3.0)",
+   "date": "2026-11-23",
+   "version": "0.3.4",
+   "tags": [
+    "strategy"
+   ],
+   "description": "A new cold war in a multipolar world. Lead the United States, China or Russia from 1 January 2026 and win influence over 200 countries through trade, aid, alliances, arms and covert action. Every move can start a standoff, and a standoff can end in war. Made for Batocera and played with a controller. Its settings and saves stay in its own folder.",
+   "website": "https://github.com/yiddifliddo/balance-of-power-linux-redux",
+   "commit": "183699565681909ea181457347dcaf5e53de6078",
+   "screenshots": [
+    "https://raw.githubusercontent.com/yiddifliddo/balance-of-power-linux-redux/183699565681909ea181457347dcaf5e53de6078/docs/screenshots/map.png"
+   ],
+   "files": [
+    {
+     "filename": "RushOfPower-v0.3.4-batocera.zip",
+     "url": "https://raw.githubusercontent.com/yiddifliddo/balance-of-power-linux-redux/183699565681909ea181457347dcaf5e53de6078/releases/RushOfPower-v0.3.4-batocera.zip",
+     "sha256": "53824b24c42243994399d10529743b92a2dba167bb29a1a39b37d61d09ab97c5",
+     "size": 29839594
+    }
+   ],
+   "port": {
+    "launcher": "RushOfPower.sh",
+    "folder": "RushOfPower",
+    "unpacked_size": 77528964
+   }
+  },
+  {
    "slug": "gh-dragon-blaster",
    "title": "Dragon Blaster",
    "platform": "SMS",

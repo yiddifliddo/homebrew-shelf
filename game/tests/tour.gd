@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.2.0 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.3.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --es=<url>
 
@@ -66,9 +66,23 @@ func _run() -> void:
 	await _wait(1.5)
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
-	for i in 2:                                 # along the bottom shelf to "Installed games"
+	for i in 2:                                 # along the bottom shelf to Ports
 		_press(JOY_BUTTON_DPAD_RIGHT)
 		await _wait(0.25)
+	await _wait(0.3)
+	await _shot("08f_shelf_ports")
+	_press(JOY_BUTTON_A)
+	await _wait(3.0)
+	await _shot("08g_list_ports")
+	_press(JOY_BUTTON_A)                        # Rush of Power's details
+	await _wait(3.0)
+	await _shot("08h_details_port")
+	_press(JOY_BUTTON_B)
+	await _wait(1.0)
+	_press(JOY_BUTTON_B)                        # shelf
+	await _wait(1.0)
+	_press(JOY_BUTTON_DPAD_RIGHT)               # "Installed games"
+	await _wait(0.25)
 	_press(JOY_BUTTON_A)
 	await _wait(1.0)
 	await _shot("09_installed_games")

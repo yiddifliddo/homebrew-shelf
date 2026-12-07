@@ -93,6 +93,7 @@ PC Engine, Amiga and Dreamcast titles. Send it through the author's preferred co
 | huguesjohnson (Retail Clerk '89, Mega Drive) | not yet | - | Message 2. MIT + CC BY-SA 4.0; downloads from the author's v1.0.1 release |
 | haroldo-ok (Dragon Blaster, Master System) | not yet | - | Message 2. MIT + CC BY-SA 3.0; downloads from the author's v1.1 release |
 | grz0zrg (2048, Master System) | not yet | - | Message 2. BSD-3-Clause; downloads from the author's repository |
+| Yiddifliddi (Rush of Power, Ports) | not needed | - | The author of Homebrew Shelf. Free to play, source code GPL-3.0; downloads from the author's repository |
 
 Every game on the GitHub list has a licence that allows it to be shared, and
 Homebrew Shelf only downloads it from the author's own project. Asking is still the

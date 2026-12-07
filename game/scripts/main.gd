@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.2.0 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.3.0 - the app, dressed as a 1970s wood-grain games console:
 ## two shelves of console cartridges, a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, and the games you have installed.
@@ -10,6 +10,7 @@ const Catalog = preload("res://scripts/catalog.gd")
 const Settings = preload("res://scripts/settings.gd")
 const HubClient = preload("res://scripts/hub_client.gd")
 const Installer = preload("res://scripts/installer.gd")
+const Bios = preload("res://scripts/bios.gd")
 
 const GOOD := UiTheme.AVOCADO
 const BAD := Color("ef6a4a")
@@ -64,6 +65,10 @@ var _busy := false
 var _inst_box: VBoxContainer
 var _inst_status: Label
 var _armed := ""
+# BIOS status, from Batocera's own check (run once, in the background)
+var _bios_report := {}
+var _bios_checked := false
+var _bios_thread: Thread
 
 
 func _ready() -> void:
@@ -86,6 +91,7 @@ func _ready() -> void:
 	_build_case()
 	show_home()
 	_load_counts()
+	_start_bios_check()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tour="):
 			var tour: Script = load("res://tests/tour.gd")
@@ -412,7 +418,7 @@ func _draw_cart(b: Button) -> void:
 func _refresh_home() -> void:
 	for p in Catalog.PLATFORMS:
 		var c = _counts.get(p, null)
-		_carts[p].count.text = "loading ..." if c == null else ("offline" if int(c) < 0 else "%d games" % int(c))
+		_carts[p].count.text = "loading ..." if c == null else ("offline" if int(c) < 0 else "%d game%s" % [int(c), "" if int(c) == 1 else "s"])
 		var mine: int = installer.count_for(Catalog.PLATFORM_SYSTEM[p])
 		_carts[p].mine.text = ("%d installed" % mine) if mine > 0 else " "
 	var n: int = installer.installed().size()
@@ -424,6 +430,43 @@ func show_home() -> void:
 	_case("THE SHELF", [["D-pad", "Choose"], ["A", "Open"], ["Select + Start", "Quit"]])
 	_refresh_home()
 	(_carts.get(_home_key, _carts["GB"]).button as Button).grab_focus.call_deferred()
+
+
+# --- BIOS status ---------------------------------------------------------------------
+## Run Batocera's BIOS check once, off the main thread (it reads every BIOS file).
+func _start_bios_check() -> void:
+	var cmd := Settings.bios_command()
+	if cmd == "":
+		return
+	_bios_thread = Thread.new()
+	_bios_thread.start(func():
+		var out := []
+		OS.execute(cmd, [], out, true)
+		_bios_done.call_deferred("\n".join(out)))
+
+
+func _bios_done(report: String) -> void:
+	_bios_thread.wait_to_finish()
+	_bios_report = Bios.parse(report)
+	_bios_checked = true
+	if _screen == "list" and not entries.is_empty():
+		_set_list_status()
+	elif _screen == "detail" and not _busy:
+		_refresh_detail()
+
+
+func _exit_tree() -> void:
+	if _bios_thread != null and _bios_thread.is_started():
+		_bios_thread.wait_to_finish()
+
+
+## {text, level} for a console's BIOS ("" text when there is nothing to say yet).
+func _bios_for(p: String) -> Dictionary:
+	return Bios.status(str(Catalog.PLATFORM_SYSTEM.get(p, "")), _bios_report, _bios_checked)
+
+
+func _bios_colour(level: String) -> Color:
+	return GOOD if level == "ok" else (UiTheme.MUSTARD if level == "note" else BAD)
 
 
 func _load_counts() -> void:
@@ -510,7 +553,7 @@ func _load_page() -> void:
 	results = r.results
 	page_total = maxi(1, r.page_total)
 	page = clampi(r.page_current, 1, page_total)
-	_list_status.text = ("%d games" if games_only else "%d games, demos, tools and music") % results
+	_set_list_status()
 	_list_page.text = "PAGE %d / %d" % [page, page_total]
 	for i in entries.size():
 		var e: Dictionary = entries[i]
@@ -535,6 +578,16 @@ func _load_page() -> void:
 		_list_box.add_child(b)
 	if _list_box.get_child_count() > 0:
 		(_list_box.get_child(clampi(_list_focus, 0, _list_box.get_child_count() - 1)) as Button).grab_focus.call_deferred()
+
+
+## "249 games  ·  No BIOS needed"
+func _set_list_status() -> void:
+	var t := ("%d game%s" if games_only else "%d game%s, demos, tools and music") % [results, "" if results == 1 else "s"]
+	var bios := _bios_for(platform)
+	if str(bios.text) != "":
+		t += "  ·  " + str(bios.text)
+	_list_status.text = t
+	_list_status.add_theme_color_override("font_color", UiTheme.TAN if bios.level == "ok" else _bios_colour(bios.level))
 
 
 func _preview(i: int) -> void:
@@ -634,6 +687,9 @@ func _refresh_detail() -> void:
 		meta.append(Catalog.tags_text(e))
 	_det_info.add_child(_wrap("  ·  ".join(meta), 24, UiTheme.TAN))
 	_det_info.add_child(UiTheme.label("Licence: " + Catalog.licence_text(e), 26, UiTheme.ORANGE))
+	var bios := _bios_for(str(e.get("platform", "")))
+	if str(bios.text) != "":
+		_det_info.add_child(UiTheme.label(str(bios.text), 24, _bios_colour(bios.level)))
 	var desc := str(e.get("description", "")).strip_edges()
 	if desc != "":
 		_det_info.add_child(_wrap(desc.substr(0, 700) + ("..." if desc.length() > 700 else ""), 26, UiTheme.CREAM))

@@ -1,11 +1,13 @@
 extends RefCounted
-## Homebrew Shelf v0.2.0 - catalogue rules, kept free of networking so they can be tested.
+## Homebrew Shelf v0.3.0 - catalogue rules, kept free of networking so they can be tested.
 ##
 ## Turns an entry into what Batocera needs: which file to download, which ROM folder
 ## it goes in, what to call it, and the gamelist entry EmulationStation shows.
 ## Entries come from Homebrew Hub (https://hh3.gbdev.io/api) or from the hand-checked
 ## list of games on their authors' GitHub projects (curated.gd), which uses the same
 ## shape plus "source": "github", "repo" and, per file, "url", "sha256" and "size".
+## A Port (a game with its own launcher, for Batocera's Ports list) also has "port":
+## {"launcher", "folder", "unpacked_size"}.
 
 const API_BASE := "https://hh3.gbdev.io/api"
 const STATIC_BASE := "https://hh3.gbdev.io/static"
@@ -14,10 +16,10 @@ const PAGE_SIZE := 10            ## the API's maximum page size
 ## Consoles, in the order the shelf shows them: Homebrew Hub's on the top shelf,
 ## the GitHub list's on the second.
 const HUB_PLATFORMS := ["GB", "GBC", "GBA", "NES"]
-const GITHUB_PLATFORMS := ["SNES", "MD", "SMS"]
-const PLATFORMS := ["GB", "GBC", "GBA", "NES", "SNES", "MD", "SMS"]
+const GITHUB_PLATFORMS := ["SNES", "MD", "SMS", "PORTS"]
+const PLATFORMS := ["GB", "GBC", "GBA", "NES", "SNES", "MD", "SMS", "PORTS"]
 const NAMES := {"GB": "Game Boy", "GBC": "Game Boy Color", "GBA": "Game Boy Advance", "NES": "NES",
-	"SNES": "Super Nintendo", "MD": "Mega Drive", "SMS": "Master System"}
+	"SNES": "Super Nintendo", "MD": "Mega Drive", "SMS": "Master System", "PORTS": "Ports"}
 
 ## Batocera ROM folders and the extensions their emulators accept (from Batocera's
 ## *.core.yml / *.emulator.yml definitions).
@@ -29,9 +31,10 @@ const ACCEPTED := {
 	"snes": ["sfc", "smc", "swc", "fig", "bsx", "zip", "7z"],
 	"megadrive": ["md", "bin", "gen", "smd", "sg", "zip", "7z"],
 	"mastersystem": ["sms", "bin", "zip", "7z"],
+	"ports": ["sh"],
 }
 const PLATFORM_SYSTEM := {"GB": "gb", "GBC": "gbc", "GBA": "gba", "NES": "nes",
-	"SNES": "snes", "MD": "megadrive", "SMS": "mastersystem"}
+	"SNES": "snes", "MD": "megadrive", "SMS": "mastersystem", "PORTS": "ports"}
 ## ROM extensions and the folder they belong in (.cgb is a Game Boy Color ROM that
 ## Batocera doesn't list, so it is saved as .gbc). ".bin", ".zip" and ".7z" could be
 ## for several consoles, so those go by the entry's platform.
@@ -88,6 +91,11 @@ static func is_github(entry: Dictionary) -> bool:
 	return str(entry.get("source", "")) == "github"
 
 
+## A Port: a whole game with its own launcher, installed into Batocera's Ports folder.
+static func is_port(entry: Dictionary) -> bool:
+	return entry.get("port", null) is Dictionary
+
+
 ## The name of the game file itself: the member inside a zip when there is one.
 static func rom_name(file: Dictionary) -> String:
 	var member := str(file.get("zip_member", ""))
@@ -118,6 +126,8 @@ static func pick_rom(entry: Dictionary) -> Dictionary:
 ## Which Batocera folder a file goes in, and the extension to save it with.
 ## {} if Batocera can't run it.
 static func target_for(entry: Dictionary, file: Dictionary) -> Dictionary:
+	if is_port(entry):
+		return {"system": "ports", "ext": "sh"} if ext_of(str(file.get("filename", ""))) == "zip" else {}
 	var ext := ext_of(rom_name(file))
 	var system := ""
 	if EXT_SYSTEM.has(ext):
@@ -200,7 +210,8 @@ static func source_line(entry: Dictionary) -> String:
 
 
 ## The entry EmulationStation's local service adds to the system's game list.
-static func gamelist_xml(entry: Dictionary, rom_path: String, image_path: String) -> String:
+## extras may name a "marquee", "thumbnail" and "manual" (a Port's own artwork).
+static func gamelist_xml(entry: Dictionary, rom_path: String, image_path: String, extras: Dictionary = {}) -> String:
 	var desc := str(entry.get("description", "")).strip_edges()
 	var credit := "By %s. Licence: %s. %s" % [developer_text(entry), licence_text(entry), source_credit(entry)]
 	desc = (desc + "\n\n" + credit) if desc != "" else credit
@@ -216,6 +227,9 @@ static func gamelist_xml(entry: Dictionary, rom_path: String, image_path: String
 		x += "<genre>%s</genre>" % xml_escape(tags_text(entry))
 	if image_path != "":
 		x += "<image>%s</image>" % xml_escape(image_path)
+	for tag in ["marquee", "thumbnail", "manual"]:
+		if str(extras.get(tag, "")) != "":
+			x += "<%s>%s</%s>" % [tag, xml_escape(str(extras[tag])), tag]
 	x += "</game></gameList>"
 	return x
 

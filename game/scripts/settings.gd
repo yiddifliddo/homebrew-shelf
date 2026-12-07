@@ -1,12 +1,13 @@
 extends RefCounted
-## Homebrew Shelf v0.2.0 - where things live.
+## Homebrew Shelf v0.3.0 - where things live.
 ##
 ##   --roms=<dir>   ROM root (default /userdata/roms on Batocera, else a folder in the app's data)
 ##   --es=<url>     EmulationStation's local service (default http://127.0.0.1:1234)
+##   --bios-check=<program>  BIOS checker to run (default: Batocera's batocera-systems)
 ## Network: HTTPS_PROXY is honoured, and HBS_CA_FILE adds trusted certificates
 ## (only needed on machines that inspect TLS; Batocera needs neither).
 
-const VERSION := "0.2.0"
+const VERSION := "0.3.0"
 const USER_AGENT := "HomebrewShelf/" + VERSION
 
 
@@ -33,6 +34,17 @@ static func es_url() -> String:
 
 static func on_batocera() -> bool:
 	return DirAccess.dir_exists_absolute("/userdata/roms") or OS.get_cmdline_user_args().has("--batocera")
+
+
+## Batocera's BIOS checker, or "" where there is none (on a PC).
+static func bios_command() -> String:
+	var c := _arg("bios-check")
+	if c != "":
+		return c
+	for p in ["/usr/bin/batocera-systems", "/usr/local/bin/batocera-systems"]:
+		if FileAccess.file_exists(p):
+			return p
+	return ""
 
 
 static func data_dir() -> String:

@@ -1,12 +1,14 @@
 extends RefCounted
-## Homebrew Shelf v0.2.0 - the hand-checked list of games that live on their
-## authors' GitHub projects (Super Nintendo, Mega Drive and Master System).
+## Homebrew Shelf v0.3.0 - the hand-checked list of games that live on their
+## authors' GitHub projects (Super Nintendo, Mega Drive, Master System and Ports).
 ##
 ## The list ships with the app in data/github_games.json. Each game names one file,
 ## pinned to an exact commit or release, with its size and SHA-256 fingerprint, so
 ## the installer can refuse anything that isn't byte-for-byte the checked copy. When
 ## the file is a zip, the game inside it ("zip_member") has its own size and
 ## fingerprint ("member_size", "member_sha256"), checked after it is taken out.
+## A Port is a zip laid out like Batocera's Ports folder: "port" names its launcher
+## (<name>.sh), its folder (.data/<folder>/) and how big it is once unpacked.
 ## Nothing is hosted by Homebrew Shelf: files are downloaded from GitHub.
 ##
 ## Entries use Homebrew Hub's shape, plus "source": "github" and "repo", so the rest
@@ -16,6 +18,8 @@ const Catalog = preload("res://scripts/catalog.gd")
 const LIST_PATH := "res://data/github_games.json"
 const PAGE_SIZE := 10
 const MAX_BYTES := 16 * 1024 * 1024          # no SNES, Mega Drive or Master System game is bigger
+const MAX_PORT_BYTES := 512 * 1024 * 1024    # a Port's download
+const MAX_PORT_UNPACKED := 2048 * 1024 * 1024  # and its files once unpacked
 const FILE_HOSTS := ["https://raw.githubusercontent.com/", "https://github.com/"]
 
 
@@ -59,16 +63,43 @@ static func valid(e: Dictionary) -> bool:
 	if not _is_sha256(str(f.get("sha256", ""))):
 		return false
 	var size := int(f.get("size", 0))
+	if Catalog.is_port(e):
+		return size > 0 and size <= MAX_PORT_BYTES and _valid_port(e.port, f) and _valid_screenshots(e)
 	if size <= 0 or size > MAX_BYTES:
 		return false
 	if Catalog.rom_name(f) != str(f.filename):          # a game inside a zip
 		var member_size := int(f.get("member_size", 0))
 		if not _is_sha256(str(f.get("member_sha256", ""))) or member_size <= 0 or member_size > MAX_BYTES:
 			return false
+	return _valid_screenshots(e) and not Catalog.target_for(e, f).is_empty()
+
+
+static func _valid_screenshots(e: Dictionary) -> bool:
 	for s in e.get("screenshots", []):
 		if not str(s).begins_with("https://raw.githubusercontent.com/"):
 			return false
-	return not Catalog.target_for(e, f).is_empty()
+	return true
+
+
+## A Port: a zip with a launcher "<name>.sh" and a folder name made of safe characters.
+static func _valid_port(port: Dictionary, f: Dictionary) -> bool:
+	var launcher := str(port.get("launcher", ""))
+	var folder := str(port.get("folder", ""))
+	var unpacked := int(port.get("unpacked_size", 0))
+	if Catalog.ext_of(str(f.filename)) != "zip" or Catalog.rom_name(f) != str(f.filename):
+		return false
+	if not launcher.ends_with(".sh") or not _safe_name(launcher.get_basename()) or not _safe_name(folder):
+		return false
+	return unpacked > 0 and unpacked <= MAX_PORT_UNPACKED
+
+
+static func _safe_name(s: String) -> bool:
+	if s == "" or s.begins_with(".") or s.begins_with("-"):
+		return false
+	for c in s:
+		if not "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-".contains(c):
+			return false
+	return true
 
 
 static func _is_sha256(s: String) -> bool:

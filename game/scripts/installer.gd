@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.2.0 - installs and removes games.
+## Homebrew Shelf v0.3.0 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/, and tell EmulationStation through its local
@@ -8,6 +8,10 @@ extends Node
 ## Games from the GitHub list are downloaded to a temporary file first and only
 ## installed if its size and SHA-256 fingerprint match the checked copy; when the
 ## file is a zip, just the game is taken out of it.
+## A Port (a whole game with its own launcher) is unpacked into <roms>/ports/: only
+## its launcher, its .data/<folder>/ and its own images and manual, never anything
+## else. Every file is recorded, so uninstalling removes exactly those files and
+## leaves anything the game made itself (settings and saves) where it is.
 
 const Catalog = preload("res://scripts/catalog.gd")
 const Curated = preload("res://scripts/curated.gd")
@@ -44,6 +48,8 @@ func install(entry: Dictionary) -> Dictionary:
 	var target := Catalog.target_for(entry, file)
 	if target.is_empty():
 		return {"ok": false, "error": "Batocera has no emulator for this file type."}
+	if Catalog.is_port(entry):
+		return await _install_port(entry, file)
 	var folder := Settings.roms_root().path_join(target.system)
 	DirAccess.make_dir_recursive_absolute(folder)
 	var dir := DirAccess.open(folder)
@@ -83,6 +89,148 @@ func install(entry: Dictionary) -> Dictionary:
 	progress.emit("Adding it to Batocera's game list ...", 1.0)
 	var reg := await _es_post("/addgames/" + target.system, Catalog.gamelist_xml(entry, rom, image))
 	return {"ok": true, "error": "", "rom": rom, "registered": reg}
+
+
+## A Port: download the zip, check it, unpack its own files into the Ports folder,
+## and add it to Batocera's Ports list with its own artwork. {ok, error, rom, registered}
+func _install_port(entry: Dictionary, file: Dictionary) -> Dictionary:
+	var slug := str(entry.get("slug", ""))
+	var title := str(entry.get("title", ""))
+	var port: Dictionary = entry.port
+	var folder := Settings.roms_root().path_join("ports")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var dir := DirAccess.open(folder)
+	if dir == null:
+		return {"ok": false, "error": "The Ports folder %s can't be opened." % folder}
+	var need := int(file.get("size", 0)) + int(port.get("unpacked_size", 0)) + 64 * 1024 * 1024
+	if dir.get_space_left() < need:
+		return {"ok": false, "error": "There isn't enough free space: %d MB is needed." % (need / 1048576)}
+	var launcher := folder.path_join(str(port.launcher))
+	if FileAccess.file_exists(launcher) and not is_installed(slug):
+		return {"ok": false, "error": "%s is already in your Ports folder, so Homebrew Shelf leaves it alone." % title}
+	progress.emit("Downloading %s ..." % title, 0.0)
+	var on_bytes := func(done: int, total: int):
+		progress.emit("Downloading %s ..." % title, float(done) / total if total > 0 else 0.0)
+	hub.download_progress.connect(on_bytes)
+	var tmp := Settings.cache_dir().path_join("download").path_join(str(file.get("url", "port.zip")).get_file())
+	var r: Dictionary = await hub.download(str(file.get("url", "")), tmp, int(file.get("size", 0)))
+	hub.download_progress.disconnect(on_bytes)
+	if not r.ok:
+		return {"ok": false, "error": r.error}
+	if not verify(tmp, str(file.get("sha256", "")), int(file.get("size", 0))):
+		DirAccess.remove_absolute(tmp)
+		return {"ok": false, "error": "The download didn't match the checked copy of this game, so it was not installed."}
+	progress.emit("Unpacking %s ..." % title, 1.0)
+	await get_tree().process_frame
+	var x := extract_port(tmp, port, folder)
+	DirAccess.remove_absolute(tmp)
+	if not x.ok:
+		return {"ok": false, "error": x.error}
+	var art := port_artwork(x.files, port, folder)
+	_installed[slug] = {"system": "ports", "rom": launcher, "image": "", "files": x.files,
+		"port_dir": folder.path_join(".data").path_join(str(port.folder)), "title": title,
+		"developer": Catalog.developer_text(entry), "source": "github", "installed": int(Time.get_unix_time_from_system())}
+	_save()
+	progress.emit("Adding it to Batocera's Ports list ...", 1.0)
+	var reg := await _es_post("/addgames/ports", Catalog.gamelist_xml(entry, launcher, art.image, art))
+	return {"ok": true, "error": "", "rom": launcher, "registered": reg}
+
+
+## Which files of a Port's zip to install, or why not. A Port may only bring its
+## launcher, files under .data/<folder>/, and images/<folder>-* and manuals/<folder>-*.
+## {ok, error, files}
+static func port_plan(members: PackedStringArray, port: Dictionary) -> Dictionary:
+	var launcher := str(port.get("launcher", ""))
+	var folder := str(port.get("folder", ""))
+	var files := []
+	for m in members:
+		if m.ends_with("/"):
+			continue                                  # folders are made as needed
+		var parts := m.split("/")
+		if m.begins_with("/") or m.contains("\\") or m.contains(":") or parts.has("..") or parts.has(".") or parts.has(""):
+			return {"ok": false, "error": "The package has an unsafe file name (%s), so it was not installed." % m, "files": []}
+		var own := m == launcher or m.begins_with(".data/%s/" % folder) \
+			or (parts.size() == 2 and parts[0] in ["images", "manuals"] and parts[1].begins_with(folder + "-"))
+		if not own:
+			return {"ok": false, "error": "The package has a file outside its own folders (%s), so it was not installed." % m, "files": []}
+		files.append(m)
+	if not files.has(launcher):
+		return {"ok": false, "error": "The package has no launcher (%s), so it was not installed." % launcher, "files": []}
+	return {"ok": true, "error": "", "files": files}
+
+
+## Unpack a Port's own files into the Ports folder. Launchers and programs are made
+## runnable. On any problem, whatever was written is removed again. {ok, error, files}
+static func extract_port(zip_path: String, port: Dictionary, ports_dir: String) -> Dictionary:
+	var z := ZIPReader.new()
+	if z.open(zip_path) != OK:
+		return {"ok": false, "error": "The downloaded package couldn't be opened.", "files": []}
+	var plan := port_plan(z.get_files(), port)
+	if not plan.ok:
+		z.close()
+		return plan
+	var written := []
+	var total := 0
+	var err := ""
+	for m in plan.files:
+		var data := z.read_file(m)
+		total += data.size()
+		if total > Curated.MAX_PORT_UNPACKED:
+			err = "The package is bigger than expected, so it was not installed."
+			break
+		var out := ports_dir.path_join(m)
+		DirAccess.make_dir_recursive_absolute(out.get_base_dir())
+		var f := FileAccess.open(out, FileAccess.WRITE)
+		if f == null:
+			err = "A file couldn't be written to the Ports folder (%s)." % m
+			break
+		f.store_buffer(data)
+		f.close()
+		written.append(out)
+		if m.ends_with(".sh") or m.ends_with(".x86_64"):
+			FileAccess.set_unix_permissions(out, 0x1ED)        # rwxr-xr-x
+	z.close()
+	if err != "":
+		for p in written:
+			DirAccess.remove_absolute(p)
+		remove_empty_dirs(ports_dir.path_join(".data").path_join(str(port.get("folder", ""))))
+		return {"ok": false, "error": err, "files": []}
+	return {"ok": true, "error": "", "files": written}
+
+
+## A Port's own artwork for Batocera's list: images/<folder>-image, -marquee and
+## -thumb, and its manual.
+static func port_artwork(files: Array, port: Dictionary, ports_dir: String) -> Dictionary:
+	var art := {"image": "", "marquee": "", "thumbnail": "", "manual": ""}
+	var folder := str(port.get("folder", ""))
+	for p in files:
+		var rel := str(p).trim_prefix(ports_dir + "/")
+		var base := rel.get_file().get_basename()
+		if rel.begins_with("images/"):
+			if base == folder + "-image":
+				art.image = p
+			elif base == folder + "-marquee":
+				art.marquee = p
+			elif base == folder + "-thumb" or base == folder + "-thumbnail":
+				art.thumbnail = p
+		elif rel.begins_with("manuals/") and art.manual == "":
+			art.manual = p
+	return art
+
+
+## Remove empty folders inside path, then path itself if it is empty. Folders that
+## still hold something (such as a game's saves) are kept.
+static func remove_empty_dirs(path: String) -> void:
+	var d := DirAccess.open(path)
+	if d == null:
+		return
+	d.include_hidden = true
+	for sub in d.get_directories():
+		remove_empty_dirs(path.path_join(sub))
+	d = DirAccess.open(path)
+	d.include_hidden = true
+	if d.get_files().is_empty() and d.get_directories().is_empty():
+		DirAccess.remove_absolute(path)
 
 
 ## Download a GitHub-list file to a temporary place, check it, then put the game in
@@ -150,9 +298,12 @@ func uninstall(slug: String) -> Dictionary:
 	var e: Dictionary = _installed[slug]
 	var rom := str(e.get("rom", ""))
 	await _es_post("/removegames/" + str(e.get("system", "")), Catalog.remove_xml(rom))
-	for p in [rom, str(e.get("image", ""))]:
-		if p != "" and FileAccess.file_exists(p):
-			DirAccess.remove_absolute(p)
+	var files: Array = e.get("files", [])
+	for p in files + [rom, str(e.get("image", ""))]:
+		if str(p) != "" and FileAccess.file_exists(str(p)):
+			DirAccess.remove_absolute(str(p))
+	if str(e.get("port_dir", "")) != "":
+		remove_empty_dirs(str(e.port_dir))          # keeps the game's own saves, if any
 	_installed.erase(slug)
 	_save()
 	return {"ok": true, "error": ""}

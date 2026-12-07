@@ -1,5 +1,5 @@
 {
- "comment": "Fixture for unit_checks.gd: 17 good entries, 10 that must be refused.",
+ "comment": "Fixture for unit_checks.gd: 18 good entries, 14 that must be refused.",
  "games": [
   {
    "slug": "gh-snes-00",
@@ -500,6 +500,121 @@
    "screenshots": [
     "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/shots/title.png"
    ]
+  },
+  {
+   "slug": "gh-port-demo",
+   "title": "Demo Port",
+   "platform": "PORTS",
+   "typetag": "game",
+   "repo": "someone/demo",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2025-01-01",
+   "files": [
+    {
+     "filename": "demo.zip",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/demo.zip",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "size": 1000
+    }
+   ],
+   "port": {
+    "launcher": "Demo.sh",
+    "folder": "Demo",
+    "unpacked_size": 4096
+   }
+  },
+  {
+   "slug": "gh-port-slash",
+   "title": "Launcher In A Folder",
+   "platform": "PORTS",
+   "typetag": "game",
+   "repo": "someone/demo",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2025-01-01",
+   "files": [
+    {
+     "filename": "demo.zip",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/demo.zip",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "size": 1000
+    }
+   ],
+   "port": {
+    "launcher": "bin/Demo.sh",
+    "folder": "Demo",
+    "unpacked_size": 4096
+   }
+  },
+  {
+   "slug": "gh-port-hidden",
+   "title": "Hidden Folder",
+   "platform": "PORTS",
+   "typetag": "game",
+   "repo": "someone/demo",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2025-01-01",
+   "files": [
+    {
+     "filename": "demo.zip",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/demo.zip",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "size": 1000
+    }
+   ],
+   "port": {
+    "launcher": "Demo.sh",
+    "folder": ".Demo",
+    "unpacked_size": 4096
+   }
+  },
+  {
+   "slug": "gh-port-notzip",
+   "title": "Not A Zip",
+   "platform": "PORTS",
+   "typetag": "game",
+   "repo": "someone/demo",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2025-01-01",
+   "files": [
+    {
+     "filename": "demo.tar",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/demo.tar",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "size": 1000
+    }
+   ],
+   "port": {
+    "launcher": "Demo.sh",
+    "folder": "Demo",
+    "unpacked_size": 4096
+   }
+  },
+  {
+   "slug": "gh-port-empty",
+   "title": "Nothing Unpacked",
+   "platform": "PORTS",
+   "typetag": "game",
+   "repo": "someone/demo",
+   "developer": "Fixture Dev",
+   "license": "MIT",
+   "date": "2025-01-01",
+   "files": [
+    {
+     "filename": "demo.zip",
+     "url": "https://raw.githubusercontent.com/someone/game/0123456789abcdef0123456789abcdef01234567/demo.zip",
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "size": 1000
+    }
+   ],
+   "port": {
+    "launcher": "Demo.sh",
+    "folder": "Demo",
+    "unpacked_size": 0
+   }
   }
  ]
 }

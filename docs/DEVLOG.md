@@ -1,5 +1,82 @@
 # Homebrew Shelf - development log
 
+## v0.3.0
+
+**Requested by Yiddifliddi:** a Ports download with Rush of Power on it, and a BIOS
+status "if it's doable" (nice to have, not essential).
+
+**Research behind it**
+
+- **Batocera's Ports layout:** the wiki recommends `/userdata/roms/ports/<Name>.sh`,
+  with the game in the hidden folder `.data/<Name>/`, artwork in `images/` and manuals
+  in `manuals/`. EmulationStation's local service registers Ports like any other
+  console (`/addgames/ports`), with `image`, `marquee`, `thumbnail` and `manual` tags.
+- **Batocera's BIOS check:** `batocera-systems` (`/usr/bin/batocera-systems`) is what
+  **Missing BIOS** runs. It prints `> <system>`, then `MISSING <md5> <file>` or
+  `UNTESTED <md5> <file>` lines, or "No missing bios". Of the shelf's consoles, only
+  the Game Boy Advance has a BIOS (`bios/gba_bios.bin`), and its emulator, mGBA, runs
+  without it. Game Boy, Game Boy Color, NES, Super Nintendo, Mega Drive, Master System
+  and Ports have no BIOS entries.
+- **Rush of Power's package:** `releases/RushOfPower-v0.3.4-batocera.zip` in its own
+  repository, at commit `1836995`: 29,839,594 bytes, 15 files, 77,528,964 bytes
+  unpacked, already laid out as `RushOfPower.sh` plus `.data/RushOfPower/`, with its
+  artwork and manual. Its licence allows sharing the unmodified package free of charge.
+
+**Built**
+
+- **`scripts/curated.gd`:** Port entries. A `port` block names the launcher
+  (`<name>.sh`), the folder, and the unpacked size. Ports may be up to 512 MB to
+  download and 2 GB unpacked. Names must be plain letters, digits, `.`, `_` and `-`,
+  and must not start with `.` or `-`.
+- **`scripts/catalog.gd`:** the `PORTS` console (`/userdata/roms/ports`, `.sh`),
+  `is_port()`, and game list entries with a marquee, thumbnail and manual.
+- **`scripts/installer.gd`:**
+  - `_install_port()`: checks the free space (download, plus unpacked size, plus 64 MB),
+    leaves alone a launcher it didn't install, then downloads to a temporary file,
+    checks the size and SHA-256, unpacks, and registers the Port;
+  - `port_plan()`: before anything is written, every file in the zip must be the
+    launcher, under `.data/<folder>/`, or `images/<folder>-*` / `manuals/<folder>-*`.
+    Absolute paths, `..`, `.`, empty parts, backslashes and colons are refused, and so
+    is a zip without the launcher;
+  - `extract_port()`: makes `.sh` and `.x86_64` files runnable (`0755`), and removes
+    what it wrote if anything fails;
+  - uninstall: removes exactly the recorded files, then any folders left empty, so the
+    game's own saves and settings stay.
+- **`scripts/bios.gd` (new):** reads `batocera-systems`' report, and turns it into the
+  line each console shows: "No BIOS needed", "BIOS found", "Optional BIOS ... not found
+  (games still run)", "BIOS ... is there, but not a version Batocera knows" or "BIOS
+  missing".
+- **`scripts/settings.gd`:** where the BIOS check is (`--bios-check=`, or
+  `batocera-systems` in `/usr/bin` or `/usr/local/bin`).
+- **`scripts/main.gd`:**
+  - the Ports cartridge on the bottom shelf;
+  - the BIOS check runs once, on a background thread, so the shelf never waits for it;
+  - the BIOS line on each list's heading and on the details screen;
+  - "1 game", not "1 games", on the cartridges.
+- **`data/github_games.json`:** Rush of Power, first on the list.
+
+**Checked**
+
+- **`unit_checks.gd`:** 80 checks, all passing.
+- **`port_check.gd`:** installed Rush of Power's real package (served locally, since
+  its repository is not public yet) into a test Ports folder:
+  - 15 files, all inside the Ports folder, launcher and program runnable;
+  - artwork in `ports/images`, and registered with EmulationStation's service;
+  - no temporary download left behind;
+  - uninstalled with a test save kept;
+  - a hand-installed launcher left alone;
+  - a package with the wrong fingerprint refused.
+- **Running it:** the unpacked Rush of Power starts and shows its title screen.
+- **Tour:** 19 screenshots, including the Ports cartridge, its list and Rush of
+  Power's details. The tour now uses `/userdata/roms`, so the pictures show Batocera's
+  real folders.
+
+**Known before release**
+
+- **Rush of Power's repository is private.** Until it is public, its download and
+  picture answer "not found" for everyone else, and `tools/check_github_list.py`
+  reports it as failed. Nothing else depends on it.
+
 ## v0.2.0
 
 **Requested by Yiddifliddi:** homebrew games from GitHub, with automatic downloads, for

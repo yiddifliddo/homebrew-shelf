@@ -1,11 +1,12 @@
 extends SceneTree
-## Homebrew Shelf v0.2.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.3.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
 const Catalog = preload("res://scripts/catalog.gd")
 const Curated = preload("res://scripts/curated.gd")
 const Installer = preload("res://scripts/installer.gd")
+const Bios = preload("res://scripts/bios.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -92,12 +93,15 @@ func _initialize() -> void:
 	# the GitHub list: Super Nintendo, Mega Drive, Master System
 	var list := Curated.load_list("res://tests/fixtures/github_list.json")
 	var slugs := list.map(func(e): return e.slug)
-	check(list.size() == 17, "the list keeps the 17 complete, pinned, fingerprinted games (%d)" % list.size())
+	check(list.size() == 18, "the list keeps the 18 complete, pinned, fingerprinted games (%d)" % list.size())
 	check(not slugs.has("no-prefix") and not slugs.has("gh-badsha") and not slugs.has("gh-http") and not slugs.has("gh-other-host"),
 		"refused: no gh- name, a broken fingerprint, plain http, a host that isn't GitHub")
 	check(not slugs.has("gh-huge") and not slugs.has("gh-gb") and not slugs.has("gh-pdf") and not slugs.has("gh-shot") and not slugs.has("gh-norepo"),
 		"refused: too big, wrong console, no game file, an off-site picture, no project")
 	check(not slugs.has("gh-zip-unchecked"), "refused: a game inside a zip without its own fingerprint")
+	check(slugs.has("gh-port-demo") and not slugs.has("gh-port-slash") and not slugs.has("gh-port-hidden")
+		and not slugs.has("gh-port-notzip") and not slugs.has("gh-port-empty"),
+		"Ports: a good one is kept; a launcher in a folder, a hidden folder, a non-zip and an empty size are refused")
 	check(list.all(func(e): return Catalog.is_github(e)), "every list entry is marked as coming from GitHub")
 	var snes := Curated.page_of(list, "SNES", 1, false, true)
 	check(snes.results == 12 and snes.entries.size() == 10 and snes.page_total == 2 and snes.entries[0].title == "Zeta Run",
@@ -131,11 +135,57 @@ func _initialize() -> void:
 		"ROM folders are shown by console name")
 	check(Catalog.source_line(md).find("SHA-256") >= 0 and Catalog.source_line(speed).find("Homebrew Hub") >= 0, "the details screen names the source")
 
+	# Ports: whole games with their own launcher
+	var demo: Dictionary = list.filter(func(e): return e.slug == "gh-port-demo")[0]
+	check(Catalog.is_port(demo) and Catalog.target_for(demo, Catalog.pick_rom(demo)) == {"system": "ports", "ext": "sh"}, "a Port goes to roms/ports")
+	check(Curated.page_of(list, "PORTS", 1, false, true).results == 1, "the Ports cartridge lists Ports")
+	var port := {"launcher": "Demo.sh", "folder": "Demo"}
+	var good := PackedStringArray(["Demo.sh", ".data/", ".data/Demo/", ".data/Demo/Demo.x86_64", "images/Demo-image.png", "manuals/Demo-manual.pdf"])
+	var plan := Installer.port_plan(good, port)
+	check(plan.ok and plan.files.size() == 4, "a Port brings its launcher, its .data folder, its images and its manual")
+	for bad in [["Demo.sh", "../evil.sh"], ["Demo.sh", "/etc/evil"], ["Demo.sh", ".data/Other/x"], ["Demo.sh", "images/Other-image.png"],
+			["Demo.sh", "images/sub/Demo-x.png"], ["Demo.sh", ".data/Demo/../../x"], ["Demo.sh", "Other.sh"], [".data/Demo/x"], ["Demo.sh", ".data/Demo\\x"]]:
+		check(not Installer.port_plan(PackedStringArray(bad), port).ok, "refused: a Port with %s" % str(bad))
+	var pdir := OS.get_user_data_dir().path_join("unit_tmp/ports")
+	var px := Installer.extract_port("res://tests/fixtures/tiny_port.zip", port, pdir)
+	check(px.ok and px.files.size() == 6 and FileAccess.file_exists(pdir.path_join("Demo.sh")) and FileAccess.file_exists(pdir.path_join(".data/Demo/Demo.x86_64")),
+		"a Port is unpacked into the Ports folder (%d files)" % px.get("files", []).size())
+	check(FileAccess.get_unix_permissions(pdir.path_join("Demo.sh")) & 0x40 != 0 and FileAccess.get_unix_permissions(pdir.path_join(".data/Demo/Demo.x86_64")) & 0x40 != 0,
+		"its launcher and program can be run")
+	var pa := Installer.port_artwork(px.get("files", []), port, pdir)
+	check(pa.image.ends_with("images/Demo-image.png") and pa.marquee.ends_with("images/Demo-marquee.png") and pa.manual.ends_with("manuals/Demo-manual.pdf") and pa.thumbnail == "",
+		"its own artwork and manual go into Batocera's list")
+	var gp := Catalog.gamelist_xml(demo, pdir.path_join("Demo.sh"), pa.image, pa)
+	check(gp.find("<marquee>") >= 0 and gp.find("<manual>") >= 0 and gp.find("<thumbnail>") < 0, "the Ports list entry names the marquee and manual")
+	var saves := pdir.path_join(".data/Demo/userdata/save.dat")       # made by the game, not by Homebrew Shelf
+	DirAccess.make_dir_recursive_absolute(saves.get_base_dir())
+	FileAccess.open(saves, FileAccess.WRITE).store_string("progress")
+	for written in px.get("files", []):
+		DirAccess.remove_absolute(written)
+	Installer.remove_empty_dirs(pdir.path_join(".data/Demo"))
+	check(FileAccess.file_exists(saves) and not FileAccess.file_exists(pdir.path_join(".data/Demo/Demo.x86_64")), "uninstalling keeps the game's own saves")
+	DirAccess.remove_absolute(saves)
+	Installer.remove_empty_dirs(pdir.path_join(".data/Demo"))
+	check(not DirAccess.dir_exists_absolute(pdir.path_join(".data/Demo")), "and its empty folder goes")
+
+	# BIOS status, from Batocera's own check
+	var report := "> gba\nMISSING a860e8c0b6d573d191e4ec7db1b1e4f6 bios/gba_bios.bin\nMISSING 32fbbd84168d3482956eb3c5051637f5 bios/gb_bios.bin\n> dreamcast\nUNTESTED e10c53c2f8b90bab96ead2d368858623 bios/dc/dc_boot.bin\n"
+	var bios_report := Bios.parse(report)
+	check(bios_report.get("gba", {}).get("bios/gba_bios.bin", "") == "MISSING" and bios_report.get("dreamcast", {}).get("bios/dc/dc_boot.bin", "") == "UNTESTED",
+		"Batocera's BIOS report is read")
+	check(Bios.parse("No missing bios\n").is_empty(), "'No missing bios' means nothing is missing")
+	check(Bios.status("snes", bios_report, true).text == "No BIOS needed" and Bios.status("ports", {}, false).text == "No BIOS needed", "consoles without a BIOS say so")
+	check(Bios.status("gba", bios_report, true).level == "note" and Bios.status("gba", bios_report, true).text.contains("games still run"), "a missing optional BIOS is a note, not an error")
+	check(Bios.status("gba", {}, true).text == "BIOS found (gba_bios.bin)", "a BIOS that isn't reported missing is found")
+	check(Bios.status("gba", {}, false).text == "", "nothing is claimed before the check has run")
+
 	# the list that ships with the app
 	var shipped: Array = JSON.parse_string(FileAccess.get_file_as_string(Curated.LIST_PATH)).games
 	var loaded := Curated.load_list()
 	check(loaded.size() == shipped.size() and loaded.size() > 0, "every game on the shipped list passes the rules (%d of %d)" % [loaded.size(), shipped.size()])
 	check(Catalog.GITHUB_PLATFORMS.all(func(p): return Curated.page_of(loaded, p, 1, false, true).results > 0), "the shipped list has games for every GitHub console")
+	var rop: Array = loaded.filter(func(e): return e.slug == "gh-rush-of-power")
+	check(rop.size() == 1 and Catalog.is_port(rop[0]) and rop[0].port.launcher == "RushOfPower.sh", "Rush of Power is on the list as a Port")
 	var seen := {}
 	for e in loaded:
 		seen[e.slug] = true

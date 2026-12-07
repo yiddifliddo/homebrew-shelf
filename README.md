@@ -2,7 +2,7 @@
 
 **Free homebrew games for Batocera, downloaded straight from their makers.**
 
-Version 0.2.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.3.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -13,13 +13,19 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.2.0:**
+- **Consoles in 0.3.0:**
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
     community.
-  - **Bottom shelf:** Super Nintendo, Mega Drive and Master System, 9 hand-checked games
-    from their authors' own GitHub projects (see [the list](#the-github-list)).
+  - **Bottom shelf:** Super Nintendo, Mega Drive, Master System and Ports, 10
+    hand-checked games from their authors' own GitHub projects (see
+    [the list](#the-github-list)).
+- **Ports:** whole PC games that run natively on Batocera, installed into its Ports
+  folder the way Batocera's wiki lays them out. The first is **Rush of Power**, a Cold
+  War strategy game.
+- **BIOS status:** each console's list shows whether its games need a BIOS and, on
+  Batocera, whether yours is there, using Batocera's own BIOS check.
 - **Nothing is hosted by Homebrew Shelf.** Each game downloads from where its source
   publishes it.
 - **Checked downloads.** Every game from the GitHub list must match the exact size and
@@ -27,7 +33,8 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 - **Every game belongs to its author.** The app shows who made it and its licence
   ("Not stated" when the author gave none). The same credit goes into Batocera's game
   list.
-- **No BIOS files and no commercial games,** ever.
+- **No BIOS files and no commercial games,** ever. The BIOS status only reads what you
+  already have.
 
 | | |
 |---|---|
@@ -37,7 +44,7 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.2.0-batocera.zip` and unzip it. It contains
+1. **Download** `HomebrewShelf-v0.3.0-batocera.zip` and unzip it. It contains
    `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
    network, or `/userdata/roms/ports/` on the machine. This is the layout Batocera's wiki
@@ -53,7 +60,8 @@ Batocera needs an internet connection for browsing and downloading.
   and **A** opens it. Each cartridge shows how many games it has and how many you have
   installed.
 - **A console's games:** 10 to a page. The game you're on shows on the TV, with its
-  author, type and licence underneath.
+  author, type and licence underneath. The heading shows how many games there are and
+  the console's BIOS status.
   - **D-pad up / down:** move through the list.
   - **LB / RB:** turn the page.
   - **Y:** switch between newest first and A to Z.
@@ -64,7 +72,8 @@ Batocera needs an internet connection for browsing and downloading.
 - **A game:**
   - **Install:** downloads it into `/userdata/roms/<console>/`, saves a screenshot to
     `images/`, and adds it to Batocera's game list straight away.
-  - **Uninstall:** removes the game again.
+  - **Uninstall:** removes the game again. For a Port, its own saves and settings are
+    kept.
 - **Installed games:** the green cartridge at the end of the bottom shelf. Every game Homebrew
   Shelf has installed; press A twice to remove one.
 - **Quit:** Hotkey (Select) + Start.
@@ -80,8 +89,42 @@ The buttons each screen uses are always shown along the bottom.
 | Super Nintendo | `/userdata/roms/snes` |
 | Mega Drive | `/userdata/roms/megadrive` |
 | Master System | `/userdata/roms/mastersystem` |
+| Ports | `/userdata/roms/ports` (the launcher `<Name>.sh`, and the game in `.data/<Name>/`) |
 
 Games that come in a zip file are taken out of it, so Batocera gets just the game.
+
+### Ports
+
+A Port is a whole game, not a ROM, so it is installed differently:
+
+- **The package** is one zip laid out like Batocera's Ports folder: the launcher
+  `<Name>.sh`, the game in `.data/<Name>/`, and optionally its artwork in
+  `images/<Name>-*` and its manual in `manuals/<Name>-*`.
+- **Checked before unpacking:** the zip must match its size and SHA-256 fingerprint,
+  and every file in it must stay inside those folders. Anything else and nothing is
+  unpacked.
+- **Your copy is safe:** if a Port with the same launcher is already there and
+  Homebrew Shelf didn't install it, it is left alone.
+- **Artwork:** the Port's own image, marquee, thumbnail and manual go into Batocera's
+  game list.
+- **Uninstalling** removes exactly the files that were unpacked. Saves and settings the
+  game made for itself stay where they are.
+
+### BIOS status
+
+Batocera has its own BIOS check (**Main Menu > Game Settings > Missing BIOS**, the
+`batocera-systems` script). Homebrew Shelf runs it once in the background and shows
+the answer for each console:
+
+| Shown | Meaning |
+|---|---|
+| No BIOS needed | This console's games run without one (all but the Game Boy Advance, and every Port). |
+| BIOS found | The BIOS is in `/userdata/bios` and Batocera knows its version. |
+| Optional BIOS not found (games still run) | Game Boy Advance: the emulator runs without it. |
+| BIOS is there, but not a version Batocera knows | A file with the right name but a different fingerprint. |
+
+Homebrew Shelf never downloads, moves or changes a BIOS file. Off Batocera the check is
+skipped and only "No BIOS needed" is shown.
 
 ## The GitHub list
 
@@ -95,6 +138,8 @@ checked by hand:
 - **One pinned file.** The download address points at a fixed commit or release, and
   the list records its size and SHA-256 fingerprint. A game inside a zip has its own
   fingerprint too.
+- **Ports:** must run on Batocera's PC version with nothing else to download, and must
+  not need any commercial game's data.
 
 | Console | Game | Author | Licence |
 |---|---|---|---|
@@ -107,6 +152,7 @@ checked by hand:
 | Mega Drive | [Retail Clerk '89](https://github.com/huguesjohnson/RetailClerk89) | Hugues Johnson | MIT (code), CC BY-SA 4.0 (story and art) |
 | Master System | [Dragon Blaster](https://github.com/haroldo-ok/dragon-blaster) | Haroldo de Oliveira Pinheiro | MIT (code), CC BY-SA 3.0 (boss art) |
 | Master System | [2048](https://github.com/grz0zrg/2048-SMS) | Julien Verneuil (Grz-) | BSD-3-Clause |
+| Ports | [Rush of Power](https://github.com/yiddifliddo/balance-of-power-linux-redux) | Yiddifliddi | Free to play (source code GPL-3.0) |
 
 The list is `game/data/github_games.json`. To add a game, give it the same fields as the
 others, then run `python3 tools/check_github_list.py`: it downloads every file and
@@ -119,10 +165,12 @@ checks it against the list.
   Requests identify themselves as `HomebrewShelf/<version>`.
 - **GitHub** (`raw.githubusercontent.com`, and `github.com`, which sends release
   downloads on to `release-assets.githubusercontent.com`): only when you look at a
-  Super Nintendo, Mega Drive or Master System game's picture, or choose Install. The
+  Super Nintendo, Mega Drive, Master System or Ports game's picture, or choose Install. The
   list of these games comes with the app, so browsing them needs no internet.
 - **EmulationStation's local service** (`127.0.0.1:1234`): used to add and remove
   games. It never leaves the machine.
+- **Batocera's BIOS check** (`batocera-systems`): runs on the machine and only reads
+  `/userdata/bios`. Nothing about it is sent anywhere.
 - **Nothing else:** no accounts, no tracking, no analytics.
 
 ## Troubleshooting
@@ -132,6 +180,10 @@ checks it against the list.
   since the list was made, so it was not installed. A newer Homebrew Shelf will have an
   updated list.
 - **A game doesn't appear in Batocera:** run **Game Settings > Update Gamelists**.
+- **"… is already in your Ports folder":** a Port with that name was installed some
+  other way. Homebrew Shelf leaves it alone; remove it yourself first if you want
+  Homebrew Shelf to manage it.
+- **No BIOS status shown:** Batocera's check is still running, or this isn't Batocera.
 - **The app doesn't start:** Batocera writes the reason to
   `/userdata/system/logs/es_launch_stderr.log`.
 - **Its own files:** settings, the cache and the list of installed games are in
@@ -144,10 +196,14 @@ tools/build_linux.sh            # checks, export, package -> build/HomebrewShelf
 python3 tools/check_github_list.py                                                                   # every GitHub-list download
 godot --headless --path game --script res://tests/unit_checks.gd                                    # catalogue rules (offline)
 godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/roms --es=<mock url>  # real Homebrew Hub and GitHub
+godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
 godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --es=<mock url>                              # screenshot tour
 ```
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
+`--bios-check=<script>` runs another script in place of `batocera-systems`.
+`--port-url=` fetches a Port's package from another address, which must still match
+the list's fingerprint.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
 each version is in [docs/DEVLOG.md](docs/DEVLOG.md). The messages asking Homebrew Hub and
 authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
@@ -169,6 +225,35 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.3.0
+
+- **Ports: whole PC games, not just ROMs.** A new **Ports** cartridge on the bottom
+  shelf installs games into Batocera's Ports folder (see [Ports](#ports)).
+  - **Checked:** the package must match its size and SHA-256 fingerprint, and every
+    file in it must belong in the Ports folder, before anything is unpacked.
+  - **Ready to play:** the launcher and the game's program are made runnable, and the
+    game's own image, marquee, thumbnail and manual go into Batocera's game list.
+  - **Careful:** a Port installed some other way is never overwritten, and uninstalling
+    keeps the game's own saves and settings.
+- **Rush of Power on the GitHub list.** A Cold War strategy game by Yiddifliddi, the
+  first Port (Ports, version 0.3.4, pinned to its commit).
+- **BIOS status.** Each console's list and each game's details show whether a BIOS is
+  needed and, on Batocera, whether yours is there, using Batocera's own BIOS check (see
+  [BIOS status](#bios-status)).
+- **Fix:** a cartridge with one game said "1 games"; it now says "1 game".
+- **Tests:**
+  - `unit_checks.gd`: 80 checks. New ones cover:
+    - Port list rules (unsafe names, a missing launcher, a package that isn't a zip,
+      too big unpacked);
+    - unpacking: files outside the Ports folders, `..` and absolute paths are refused,
+      programs are made runnable, artwork is found, and saves survive uninstalling;
+    - reading Batocera's BIOS report, and what each console shows;
+    - Rush of Power on the shipped list.
+  - `port_check.gd` (new): installs Rush of Power's real 30 MB package end to end,
+    checks it was registered and runnable, removes it keeping a save, refuses to
+    overwrite a hand-installed copy, and refuses a package with the wrong fingerprint.
+  - `tour.gd`: visits the Ports cartridge, its list and Rush of Power's details.
 
 ### 0.2.0
 
