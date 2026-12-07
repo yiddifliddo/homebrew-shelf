@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.6.0 - where things live.
+## Homebrew Shelf v0.6.1 - where things live.
 ##
 ##   --roms=<dir>   ROM root (default /userdata/roms on Batocera, else a folder in the app's data)
 ##   --es=<url>     EmulationStation's local service (default http://127.0.0.1:1234)
@@ -12,7 +12,7 @@ extends RefCounted
 ## Network: HTTPS_PROXY is honoured, and HBS_CA_FILE adds trusted certificates
 ## (only needed on machines that inspect TLS; Batocera needs neither).
 
-const VERSION := "0.6.0"
+const VERSION := "0.6.1"
 const USER_AGENT := "HomebrewShelf/" + VERSION
 
 

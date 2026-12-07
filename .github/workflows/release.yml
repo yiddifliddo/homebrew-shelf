@@ -1,15 +1,19 @@
-# Homebrew Shelf v0.6.0 - publishes a GitHub Release for every new version.
-# When the VERSION file changes on main (or when started by hand from the Actions
-# tab), GitHub builds the Batocera package with tools/build_linux.sh, which runs the
-# checks first, and publishes it as Release v<version> with its .sha256 and the notes
-# from the README's Changes (tools/release_notes.py). Homebrew Shelf's Updates screen
-# looks there for new versions. A version that already has a Release is left alone.
+# Homebrew Shelf v0.6.1 - publishes a GitHub Release for every new version.
+# It runs by itself once a day, when the VERSION file changes on main, or when started
+# by hand from the Actions tab. If the version in VERSION has no Release yet, GitHub
+# builds the Batocera package with tools/build_linux.sh, which runs the checks first,
+# and publishes it as Release v<version> with its .sha256 and the notes from the
+# README's Changes (tools/release_notes.py). Homebrew Shelf's Updates screen looks
+# there for new versions. A version that already has a Release is left alone, so the
+# daily run takes a few seconds and changes nothing on days with no new version.
 name: Release
 
 on:
   push:
     branches: [main]
     paths: [VERSION]
+  schedule:
+    - cron: "23 3 * * *"           # once a day, 03:23 UTC
   workflow_dispatch:               # or by hand, from the Actions tab
 
 permissions:

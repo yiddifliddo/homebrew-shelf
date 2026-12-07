@@ -7,7 +7,7 @@
 > or the developer's own GitHub project. Homebrew Shelf never provides BIOS files or
 > commercial games.
 
-Version 0.6.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.6.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -18,7 +18,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.6.0:**
+- **Consoles in 0.6.1:**
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -72,7 +72,7 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.6.0-batocera.zip` from the
+1. **Download** `HomebrewShelf-v0.6.1-batocera.zip` from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -452,8 +452,12 @@ Shelf is installed, so updating can be tried on a made-up Ports folder; `HBS_CAN
 section under [Changes](#changes)) and push to `main`: `.github/workflows/release.yml`
 fetches Godot, builds the package with `tools/build_linux.sh` (which runs the unit
 checks first), checks the zip, and publishes Release `v<version>` with the zip, its
-`.sha256` and the notes from Changes. That's where Updates finds it. A version that
-already has a Release is skipped; the workflow can also be run by hand from **Actions**.
+`.sha256` and the notes from Changes. That's where Updates finds it. It runs when
+`VERSION` changes, once a day by itself (03:23 UTC), and by hand from **Actions >
+Release > Run workflow**. A version that already has a Release is skipped, so the daily
+run publishes a new version within a day even when a push didn't start the workflow,
+and changes nothing on other days. GitHub pauses daily runs in a repository with no
+activity for 60 days; **Actions > Release > Enable workflow** turns it back on.
 
 The fan patch test files in `game/tests/fixtures/patches/` are made-up "Example" bytes,
 not real games. For the tour, copy its `roms/` into the ROM folder and its `patches/`
@@ -495,6 +499,19 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.6.1
+
+- **No changes to the app itself.** Updating to it is safe and keeps your settings and
+  games.
+- **New versions now reach the Releases page by themselves.** GitHub runs the release
+  build once a day as well as when the version changes, so a new version appears on the
+  Releases page (and in **Updates**) within a day, with nobody having to start it.
+  On days with no new version it changes nothing.
+- **Tests:** the screenshot tour's made-up newer version is now always one newer than
+  the app's own version. It was fixed at 0.6.1, so from 0.6.1 on the tour's Updates
+  screen would have said "newest version" instead of showing an update.
+- Screenshots retaken with 0.6.1.
 
 ### 0.6.0
 

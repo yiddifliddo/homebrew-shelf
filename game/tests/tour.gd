@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.6.0 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.6.1 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
@@ -184,7 +184,8 @@ func _updates() -> void:
 	_press(JOY_BUTTON_Y)                        # Updates
 	await _wait(1.0)
 	await _shot("19_updates_latest")
-	var next := "0.6.1"
+	var p := Settings.VERSION.split(".")
+	var next := "%s.%s.%d" % [p[0], p[1], int(p[2]) + 1]   # always one newer than this version
 	_release(next)
 	_press(JOY_BUTTON_A)                        # Check again
 	await _wait(2.0)

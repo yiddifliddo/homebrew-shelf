@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.6.0 - installs and removes games.
+## Homebrew Shelf v0.6.1 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/, and tell EmulationStation through its local

@@ -1,5 +1,50 @@
 # Homebrew Shelf - development log
 
+## v0.6.1
+
+**Requested by Yiddifliddi:** the Releases page was still empty ("There aren't any
+releases here") after 0.6.0 was pushed. Releases need to be updated every time.
+
+**Why it was empty:** the Release workflow had never run. A push from the development
+session doesn't start GitHub workflows, and that session isn't allowed to start one or to
+create a Release itself (GitHub answered 403 to both). Only a click on **Run workflow**,
+or a timer GitHub runs by itself, could publish it.
+
+**Agreed before building:** both. Yiddifliddi clicks **Run workflow** once to publish
+v0.6.0, and a once-a-day run is added so later versions publish without a click. Adding
+it is a code change, so it is version 0.6.1, pushed only after v0.6.0 was on the
+Releases page (so the click published 0.6.0, not 0.6.1).
+
+**Built**
+- **`.github/workflows/release.yml`:** also runs once a day (03:23 UTC). It already
+  skipped a version that has a Release, so on days with nothing new it stops after a few
+  seconds and changes nothing.
+- **`game/tests/tour.gd`:** the made-up newer release for the Updates screenshots is now
+  one newer than `Settings.VERSION`. It was fixed at "0.6.1", so at 0.6.1 the tour showed
+  "This is the newest version" where the update should be.
+- Version 0.6.1 everywhere; README (Changes, developer notes on the daily run and
+  GitHub's 60-day pause) and this log.
+
+**Checked**
+- **v0.6.0 on GitHub:** the Release workflow run Yiddifliddi started finished
+  successfully and published Release v0.6.0. Its zip and `.sha256` were downloaded from
+  GitHub:
+  - the fingerprint matches;
+  - it has the launcher and the program, and no settings;
+  - there are no test scripts in the program;
+  - the published program starts and runs.
+  - GitHub's real answer for the newest release is read correctly: v0.6.0 with both
+    files. 0.6.0 sees itself as up to date, and 0.6.1 counts as newer.
+- **Unit checks:** pass.
+- **`download_check.gd`, `update_check.gd`:** pass (4 and 12 checks).
+- **`port_check.gd`:** passes (18 checks).
+- **`patch_check.gd`:** passes (24 checks).
+- **`intro_check.gd`:** passes.
+- **`live_check.gd`:** passes against the real Homebrew Hub and GitHub (27 checks).
+- **Tour:** 38 screenshots retaken with 0.6.1. Updates shows v0.6.2 ready, and the
+  loading screen runs on the TV while it downloads (the floppy drive sound is started
+  with it, as for a game; a screenshot can't show sound).
+
 ## v0.6.0
 
 **Requested by Yiddifliddi:**
