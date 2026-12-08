@@ -1,9 +1,10 @@
 extends SceneTree
-## Homebrew Shelf v0.9.2 - end-to-end check of BoxedWord in the real app, with controller
+## Homebrew Shelf v0.10.0 - end-to-end check of BoxedWord in the real app, with controller
 ## and keyboard presses: its cartridge on the shelf, the label maker's letter wheel
-## (turning, holding, wrapping round, stamping, deleting), entering words, words that
-## don't count, the spelling switch waiting for the next word, hard mode, winning, the
-## stats, and everything kept after a restart (and a damaged save not stopping it).
+## (turning, holding, wrapping round, stamping, deleting), entering six-letter words, words
+## that don't count, the spelling switch waiting for the next word, hard mode, winning, the
+## stats, the retro game (any letters, its own stats, retro practice), and everything kept
+## after a restart (and a damaged save not stopping it).
 ## No network needed. --today fixes the date, so the daily word is known.
 ## Run:  godot --path game --script res://tests/boxedword_check.gd -- --today=2026-12-08
 ##          --roms=<tmp> --es=http://127.0.0.1:9 [--shots=<dir>]
@@ -115,13 +116,14 @@ func _run() -> void:
 	_press(JOY_BUTTON_B)
 	await _wait(0.2)
 	check(bw.typing == "ea", "B takes the last letter off")
-	await _spell(bw, "rth")
+	await _spell(bw, "rths")
 	_press(JOY_BUTTON_START)
-	await _wait(1.6)
-	check(bw.state.daily.guesses == ["earth"] and bw.typing == "" and bw._board.rows.size() == 1,
-		"Start enters the word, and its tiles turn over")
-	check(FileAccess.get_file_as_string(save).contains("earth"), "the guess is saved straight away")
-	var marks := BW.letter_marks(BW.rows_for(["earth"], answer))
+	await _wait(1.8)
+	check(bw.state.daily.guesses == ["earths"] and bw.typing == "" and bw._board.rows.size() == 1,
+		"Start enters the six-letter word, and its tiles turn over")
+	check(bw._board.letters == 6 and answer.length() == 6, "the daily word has six letters, and so do the rows")
+	check(FileAccess.get_file_as_string(save).contains("earths"), "the guess is saved straight away")
+	var marks := BW.letter_marks(BW.rows_for(["earths"], answer))
 	check(bw._wheel.marks == marks, "the wheel's letters are marked from the guess")
 	await _shot("bw_after_guess")
 
@@ -129,32 +131,29 @@ func _run() -> void:
 	await _type("ab")
 	_key(KEY_ENTER)
 	await _wait(0.6)
-	check(bw._msg.text.begins_with("Not enough letters") and (bw.state.daily.guesses as Array).size() == 1,
+	check(bw._msg.text == "Not enough letters: the word has six." and (bw.state.daily.guesses as Array).size() == 1,
 		"a short word isn't counted, and says why")
-	await _type("\b\babcde")
-	check(bw.typing == "abcde", "a USB keyboard types too, and Backspace deletes")
+	await _type("\b\babcdef")
+	check(bw.typing == "abcdef", "a USB keyboard types too, and Backspace deletes")
 	_key(KEY_ENTER)
 	await _wait(0.6)
-	check(bw._msg.text == "ABCDE isn't in the word list." and (bw.state.daily.guesses as Array).size() == 1,
+	check(bw._msg.text == "ABCDEF isn't in the word list." and (bw.state.daily.guesses as Array).size() == 1,
 		"a made-up word isn't counted")
 	await _shot("bw_not_a_word")
-	await _type("\b\b\b\b\bfibre")
+	await _type("\b\b\b\b\b\bfibres")
 	_key(KEY_ENTER)
 	await _wait(0.6)
 	check(bw._msg.text.contains("UK spelling") and (bw.state.daily.guesses as Array).size() == 1,
 		"a UK spelling isn't counted in a US game, and it says so")
-	await _type("\b\b\b\b\b")
+	await _type("\b\b\b\b\b\b")
 
 	# --- the spelling switch waits for the next word -----------------------------------
 	_press(JOY_BUTTON_BACK)                          # Select: the menu, the game kept
 	await _wait(0.4)
 	check(app._screen == "bw_menu" and bw._menu_buttons.daily.text.contains("1 of 6 tries used"),
 		"Select goes to the menu, and the game is kept")
-	_press(JOY_BUTTON_DPAD_DOWN)
-	await _wait(0.2)
-	_press(JOY_BUTTON_DPAD_DOWN)
-	await _wait(0.2)
-	_press(JOY_BUTTON_A)                             # Options
+	await _move(JOY_BUTTON_DPAD_DOWN, 4)
+	_press(JOY_BUTTON_A)                             # Options (under the two retro buttons)
 	await _wait(0.4)
 	check(app._screen == "bw_options" and bw._opt_spelling.text.contains("US"), "Options shows the spelling: US")
 	_press(JOY_BUTTON_DPAD_RIGHT)
@@ -169,21 +168,18 @@ func _run() -> void:
 	check(BW.load_state().spelling == "UK" and BW.load_state().hard, "both are saved")
 	_press(JOY_BUTTON_B)
 	await _wait(0.3)
-	_press(JOY_BUTTON_DPAD_UP)
-	await _wait(0.2)
-	_press(JOY_BUTTON_DPAD_UP)
-	await _wait(0.2)
+	await _move(JOY_BUTTON_DPAD_UP, 4)
 	_press(JOY_BUTTON_A)                             # back to the daily word
 	await _wait(0.5)
 	check(bw.state.daily.spelling == "US" and not bw.state.daily.hard and _tag_texts(bw) == ["US"],
 		"a game already started keeps US spelling and no hard mode")
-	await _type("fibre")
+	await _type("fibres")
 	_key(KEY_ENTER)
 	await _wait(0.6)
-	check((bw.state.daily.guesses as Array).size() == 1, "so FIBRE still doesn't count in it")
-	await _type("\b\b\b\b\b" + answer)
+	check((bw.state.daily.guesses as Array).size() == 1, "so FIBRES still doesn't count in it")
+	await _type("\b\b\b\b\b\b" + answer)
 	_key(KEY_ENTER)
-	await _wait(2.0)
+	await _wait(2.2)
 	check(BW.result(bw.state.daily.guesses, answer) == 1 and bw._msg.text == "Two tries. Brilliant!",
 		"the right word wins, in two tries")
 	var st: Dictionary = bw.state.stats
@@ -218,12 +214,61 @@ func _run() -> void:
 	await _wait(0.4)
 	check(bw._menu_buttons.practice.text.contains("carry on"), "the practice game is kept too")
 
+	# --- the retro game ------------------------------------------------------------------
+	var name := BW.retro_name(today)
+	check(bw._menu_buttons.retro.text == "Retro game #8  ·  ready", "the menu has today's retro game: Retro game #8, ready")
+	await _move(JOY_BUTTON_DPAD_DOWN, 2)
+	_press(JOY_BUTTON_A)                             # Retro game
+	await _wait(0.5)
+	check(app._screen == "bw_game" and bw.mode == "retro" and bw._title.text == "Retro game #8" and bw._date_label.text == "Tuesday 8 December",
+		"Retro game opens today's: Retro game #8")
+	check(_tag_texts(bw) == ["%d LETTERS" % name.length(), "HARD MODE"] and bw._board.letters == name.length() and bw._wheel.letters == name.length(),
+		"its tag says how many letters the name has (%d), and the rows have that many" % name.length())
+	await _type("ab")
+	_key(KEY_ENTER)
+	await _wait(0.6)
+	check(bw._msg.text == "Not enough letters: the name has %s." % NUMBER_WORDS[name.length()] and (bw.state.retro.guesses as Array).is_empty(),
+		"a short guess isn't counted, and says how long the name is")
+	var filler := ""
+	for ch in "zqxjvkwy":
+		if not name.contains(ch):
+			filler = ch
+			break
+	await _type("\b\b" + filler.repeat(name.length()))
+	_key(KEY_ENTER)
+	await _wait(0.6 + 0.25 * name.length())
+	check(bw.state.retro.guesses == [filler.repeat(name.length())] and bw._msg.text == "",
+		"any letters count as a retro guess (%s isn't a word)" % filler.repeat(name.length()).to_upper())
+	await _shot("bw_retro")
+	await _type(name)
+	_key(KEY_ENTER)
+	await _wait(1.0 + 0.25 * name.length())
+	check(BW.result(bw.state.retro.guesses, name) == 1 and bw._msg.text == "Two tries. Brilliant!", "the right name wins")
+	st = bw.state.stats
+	check(st.retro_played == 1 and st.retro_won == 1 and st.retro_streak == 1 and st.retro_wins_in == [0, 1, 0, 0, 0, 0]
+		and st.daily_played == 1 and st.wins_in == [0, 1, 0, 0, 0, 0], "it counts in the retro stats, not the daily word's")
+	var after_text: Array = []
+	for b in bw._after.get_children():
+		after_text.append((b as Button).text)
+	check(after_text == ["Retro practice", "Menu"] and root.gui_get_focus_owner() == bw._after.get_child(0), "Retro practice and Menu buttons come up")
+	await _shot("bw_retro_won")
+	_press(JOY_BUTTON_A)                             # Retro practice
+	await _wait(0.5)
+	var rp: Dictionary = bw.state.retro_practice
+	check(bw.mode == "retro_practice" and bw._title.text == "Retro practice" and bw._date_label.text == "As many games as you like"
+		and BW.words("RETRO").has(str(rp.answer)) and bw._board.letters == str(rp.answer).length(), "retro practice gives a name from the list")
+	_press(JOY_BUTTON_BACK)
+	await _wait(0.4)
+	check(bw._menu_buttons.retro.text == "Retro game #8  ·  solved in 2" and bw._menu_stats.get_child(1).text.begins_with("Retro game:  won 1 of 1  ·  streak 1"),
+		"the menu shows the retro game solved, and its streak")
+
 	# --- kept after a restart ----------------------------------------------------------
 	await _close(app)
 	app = await _launch()
 	bw = app.bw
-	check(bw.state.stats.daily_won == 1 and bw.state.spelling == "UK" and bw.state.hard and (bw.state.practice.guesses as Array).size() == 1,
-		"after a restart the stats, settings and practice game are all there")
+	check(bw.state.stats.daily_won == 1 and bw.state.spelling == "UK" and bw.state.hard and (bw.state.practice.guesses as Array).size() == 1
+		and bw.state.stats.retro_won == 1 and BW.result(bw.state.retro.guesses, BW.retro_name(today)) == 1,
+		"after a restart the stats (retro too), settings and practice game are all there")
 	check(app._carts.boxedword.mine.text == "Streak 1", "the cartridge shows the streak")
 	app.show_boxedword()
 	await _wait(0.3)
@@ -269,6 +314,16 @@ func _hard_pair(answer: String) -> Array:
 			second = w
 			break
 	return [first, second]
+
+
+const NUMBER_WORDS := {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+
+
+## Press the D-pad this many times.
+func _move(button: JoyButton, times: int) -> void:
+	for i in times:
+		_press(button)
+		await _wait(0.2)
 
 
 func _tag_texts(bw: Node) -> Array:

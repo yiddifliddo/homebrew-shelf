@@ -1,9 +1,12 @@
 extends Node
-## Homebrew Shelf v0.9.2 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
+## Homebrew Shelf v0.10.0 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
 ## makes this and it adds its screens to the app). The rules and the saving are in
 ## scripts/boxedword.gd, the sounds in scripts/boxedword_sound.gd.
-##   bw_menu     Daily word, Practice, Options, How to play, and the stats
-##   bw_game     the wooden box of letter tiles and the label maker; the stats when it's over
+##   bw_menu     Daily word, Practice, Retro game, Retro practice, Options, How to play,
+##               and the stats
+##   bw_game     the wooden box of letter tiles and the label maker; the stats when it's
+##               over. Words are six letters; a retro game's name is 4 to 8, and the
+##               tiles get smaller to fit a long one.
 ##   bw_options  spelling (US or UK) and hard mode
 ##   bw_help     how to play
 ## Marks have a shape as well as a colour, so they can be told apart without colour:
@@ -24,7 +27,8 @@ const BW = preload("res://scripts/boxedword.gd")
 const BWSound = preload("res://scripts/boxedword_sound.gd")
 const UiTheme = preload("res://scripts/ui_theme.gd")
 
-const TILE := 100.0
+const TILE := 90.0                    # six to a row (a little smaller than 0.9's five)
+const RIGHT_H := 720.0                # the column beside the box: room for the stats at the end
 const TILE_GAP := 12.0
 const BOX_PAD := 30.0
 const TURNS := {"ui_left": -1, "ui_right": 1, "ui_up": -5, "ui_down": 5}     # letters the wheel turns
@@ -34,12 +38,13 @@ const HOLD_REPEAT := 0.08             # ... one letter every this many seconds
 const GAME_HINTS := [["D-pad", "Turn the wheel"], ["A", "Stamp"], ["B", "Delete"], ["Start", "Enter"], ["Select", "Menu"]]
 const OVER_HINTS := [["D-pad", "Choose"], ["A", "OK"], ["B", "Menu"]]
 const KEY := [[BW.RIGHT, "Right place"], [BW.PLACE, "Wrong place"], [BW.NONE, "Not in the word"]]
+const NUMBER_WORDS := {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 const WIN_WORDS := ["First try! Unbelievable.", "Two tries. Brilliant!", "Three tries. Very good!",
 	"Four tries. Nicely done.", "Five tries. Got it!", "Six tries. Just in time!"]
 
 var main: Node
 var state: Dictionary
-var mode := "daily"                   # the game on screen: "daily" or "practice"
+var mode := "daily"                   # the game on screen: "daily", "practice", "retro" or "retro_practice"
 var typing := ""                      # the word being typed
 var rng := RandomNumberGenerator.new()
 var _date: Dictionary
@@ -50,6 +55,7 @@ var _cheers: Array = []               # one player for each celebration note, so
 var _busy := false                    # while the tiles turn over
 
 var _menu_buttons := {}
+const MENU := ["daily", "practice", "retro", "retro_practice", "options", "help"]
 var _menu_focus := "daily"
 var _menu_stats: VBoxContainer
 
@@ -71,10 +77,12 @@ var _opt_hard: Button
 var _opt_sound: Label
 
 
-## A box of letter tiles: the game's 6 x 5, the menu's, and How to play's examples.
+## A box of letter tiles: the game's 6 rows, the menu's, and How to play's examples.
 ## rows: [{word, marks}] - a mark of -1 shows a plain cream tile, and a row shorter than
-## five letters leaves empty slots. With tape on (the game), the row being typed is a strip
-## of label tape with the letters stamped into it.
+## the letters leaves empty slots. With tape on (the game), the row being typed is a strip
+## of label tape with the letters stamped into it. Its size is fixed (area, for six
+## letters); set_letters() changes how many tiles a row has, smaller to fit up to eight,
+## centred in the area.
 class Tiles extends Control:
 	const UiT = preload("res://scripts/ui_theme.gd")
 	const TAPE := Color("b0322a")
@@ -92,24 +100,40 @@ class Tiles extends Control:
 	const RIGHT_TILE := Color("3fa34d")           # right place: a solid green tile
 	const RIGHT_EDGE := Color("22612b")
 	var tile := 100.0
+	var base_tile := 100.0
 	var gap := 12.0
 	var lines := 6
+	var letters := 6
+	var area := Vector2.ZERO
 	var rows: Array = []
 	var typing := ""
 	var tape := false
 	var typing_row := true        # the tape row shows while the game is being played
-	var reveal_row := -1          # the row turning over, and how far (0 to 5 tiles)
-	var reveal := 5.0
+	var reveal_row := -1          # the row turning over, and how far (0 to its last tile)
+	var reveal := 99.0
 	var shake := 0.0              # 0 to 1: the typed row shaking (a word that doesn't count)
 	var hop_row := -1             # the winning row hopping, 0 to 1
 	var hop := 0.0
 
-	func _init(t: float = 100.0, g: float = 12.0, n: int = 6) -> void:
+	func _init(t: float = 100.0, g: float = 12.0, n: int = 6, l: int = 6) -> void:
 		tile = t
+		base_tile = t
 		gap = g
 		lines = n
+		letters = l
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		custom_minimum_size = Vector2(5 * tile + 4 * gap, n * tile + (n - 1) * gap)
+		area = Vector2(l * t + (l - 1) * g, n * t + (n - 1) * g)
+		custom_minimum_size = area
+
+	## How many tiles a row has: the tiles shrink to fit more than the area was made for.
+	func set_letters(n: int) -> void:
+		letters = n
+		tile = minf(base_tile, (area.x - gap * (n - 1)) / n)
+		queue_redraw()
+
+	## Where the first tile goes, so the tiles sit in the middle of the area.
+	func origin() -> Vector2:
+		return (area - Vector2(letters * tile + (letters - 1) * gap, lines * tile + (lines - 1) * gap)) / 2.0
 
 	func set_reveal(v: float) -> void:
 		reveal = v
@@ -124,12 +148,13 @@ class Tiles extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
+		var o := origin()
 		for r in lines:
 			if tape and r == rows.size() and typing_row:
-				_draw_tape(r * (tile + gap))
+				_draw_tape(o.y + r * (tile + gap))
 				continue
-			for c in 5:
-				var rect := Rect2(c * (tile + gap), r * (tile + gap), tile, tile)
+			for c in letters:
+				var rect := Rect2(o.x + c * (tile + gap), o.y + r * (tile + gap), tile, tile)
 				var letter := ""
 				var kind := -2
 				var squash := 1.0
@@ -164,10 +189,11 @@ class Tiles extends Control:
 	## stamped so far as raised white letters, a little uneven like real ones.
 	func _draw_tape(y: float) -> void:
 		var dx := sin(shake * PI * 6.0) * 16.0 * (1.0 - shake) if shake > 0.0 else 0.0
-		var band := Rect2(dx - 8.0, y + tile * 0.1, 5 * tile + 4 * gap + 16.0, tile * 0.8)
+		dx += origin().x
+		var band := Rect2(dx - 8.0, y + tile * 0.1, letters * tile + (letters - 1) * gap + 16.0, tile * 0.8)
 		draw_style_box(_tape_box(), band)
 		draw_rect(Rect2(band.position + Vector2(10, 7), Vector2(band.size.x - 20, band.size.y * 0.14)), Color(1, 1, 1, 0.13))
-		for c in 5:
+		for c in letters:
 			var rect := Rect2(dx + c * (tile + gap), y, tile, tile)
 			if c < typing.length():
 				emboss(self, rect, typing[c], c)
@@ -282,6 +308,7 @@ class LabelMaker extends Control:
 	var target := 0             # the letter it is turning to
 	var marks := {}             # letter -> the best mark it has had
 	var typing := ""            # the word being typed, on the tape coming out
+	var letters := 6            # how many it can have (the stamped letters are closer for more)
 	var press := 0.0            # 0 to 1: the lever squeezed to stamp
 
 	func _init() -> void:
@@ -367,8 +394,9 @@ class LabelMaker extends Control:
 		draw_colored_polygon(band, Tiles.TAPE)
 		draw_line(Vector2(r.position.x, r.end.y - 2), Vector2(r.end.x, r.end.y - 2), Tiles.TAPE_EDGE, 4.0)
 		draw_line(r.position + Vector2(0, 6), Vector2(r.end.x - 16, r.position.y + 6), Color(1, 1, 1, 0.15), 4.0)
+		var step := minf(46.0, 250.0 / maxf(1.0, letters))
 		for i in typing.length():
-			var cell := Rect2(Vector2(r.position.x + 62.0 + i * 46.0, r.position.y - 3.0), Vector2(46, 46))
+			var cell := Rect2(Vector2(r.position.x + 62.0 + i * step, r.position.y - 3.0), Vector2(step, 46))
 			Tiles.emboss(self, cell, typing[i], i)
 
 	func _wheel(c: Vector2) -> void:
@@ -429,7 +457,7 @@ func build() -> void:
 	_tick = AudioStreamPlayer.new()
 	_tick.volume_db = -6.0
 	add_child(_tick)
-	for n in BW.LETTERS:
+	for n in BW.RETRO_LONGEST:                        # a long retro name can have eight greens
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -5.0
 		p.stream = _sounds["cheer%d" % n]
@@ -504,18 +532,25 @@ func streak_text() -> String:
 	return ("Streak %d" % s) if s > 0 else " "
 
 
-func _stat_lines(into: VBoxContainer, size: int) -> void:
+## The stats for words, or for retro games.
+func _stat_lines(into: VBoxContainer, size: int, retro: bool = false) -> void:
 	var s: Dictionary = state.stats
+	if retro:
+		into.add_child(UiTheme.label("Retro game:  played %d  ·  won %d  ·  streak %d  ·  best %d" % [
+			s.retro_played, s.retro_won, BW.streak_now(state, _number(), true), s.retro_best], size, UiTheme.CREAM))
+		into.add_child(UiTheme.label("Retro practice:  played %d  ·  won %d" % [s.retro_practice_played, s.retro_practice_won], size, UiTheme.CREAM))
+		return
 	into.add_child(UiTheme.label("Daily word:  played %d  ·  won %d  ·  streak %d  ·  best %d" % [
 		s.daily_played, s.daily_won, BW.streak_now(state, _number()), s.best], size, UiTheme.CREAM))
 	into.add_child(UiTheme.label("Practice:  played %d  ·  won %d" % [s.practice_played, s.practice_won], size, UiTheme.CREAM))
 
 
-## Wins in 1 to 6 tries, as bars.
-func _win_bars(into: VBoxContainer) -> void:
+## Wins in 1 to 6 tries, as bars (words, or retro games).
+func _win_bars(into: VBoxContainer, retro: bool = false) -> void:
 	into.add_child(UiTheme.label("Wins in ... tries", 24, UiTheme.TAN))
+	var wins: Array = state.stats.retro_wins_in if retro else state.stats.wins_in
 	var most := 1
-	for n in state.stats.wins_in:
+	for n in wins:
 		most = maxi(most, int(n))
 	for i in BW.TRIES:
 		var row := HBoxContainer.new()
@@ -523,7 +558,7 @@ func _win_bars(into: VBoxContainer) -> void:
 		var l := UiTheme.label(str(i + 1), 24, UiTheme.TAN)
 		l.custom_minimum_size = Vector2(22, 0)
 		row.add_child(l)
-		var n := int(state.stats.wins_in[i])
+		var n := int(wins[i])
 		var bar := ColorRect.new()
 		bar.color = UiTheme.ORANGE if n > 0 else Color("3a2414")
 		bar.custom_minimum_size = Vector2(16 + 440.0 * n / most, 24)
@@ -540,34 +575,43 @@ func _build_menu() -> void:
 	row.add_theme_constant_override("separation", 80)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(row)
-	var demo := Tiles.new(112.0, 14.0, 2)
+	var left := VBoxContainer.new()                  # the tiles, and the stats under them
+	left.alignment = BoxContainer.ALIGNMENT_CENTER
+	left.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	left.add_theme_constant_override("separation", 30)
+	row.add_child(left)
+	var demo := Tiles.new(112.0, 14.0, 2, 5)
 	demo.rows = [{"word": "boxed", "marks": [2, 2, 2, 2, 2]}, {"word": "word", "marks": [1, 2, 0, 1]}]
-	row.add_child(_box(demo, 34.0))
+	left.add_child(_box(demo, 34.0))
+	_menu_stats = VBoxContainer.new()
+	_menu_stats.add_theme_constant_override("separation", 6)
+	left.add_child(_menu_stats)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.add_theme_constant_override("separation", 14)
 	row.add_child(right)
 	right.add_child(UiTheme.logo("BoxedWord", 84))
-	right.add_child(main._wrap("A word game, made by Yiddifliddi for Homebrew Shelf. Guess the hidden five-letter word in six tries.", 26, UiTheme.TAN))
+	right.add_child(main._wrap("A word game, made by Yiddifliddi for Homebrew Shelf. Guess the hidden six-letter word, or a retro game's name, in six tries.", 26, UiTheme.TAN))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 6)
 	right.add_child(gap)
-	for item in [["daily", open_daily], ["practice", open_practice], ["options", show_options], ["help", show_help]]:
-		var b := _button("", 720, item[1])
-		b.focus_entered.connect(func(): _menu_focus = item[0])
+	var actions := {"daily": open_daily, "practice": open_practice, "retro": open_retro,
+		"retro_practice": open_retro_practice, "options": show_options, "help": show_help}
+	for key in MENU:
+		var b := _button("", 720, actions[key])
+		b.custom_minimum_size.y = 68
+		b.add_theme_font_size_override("font_size", 31)
+		b.focus_entered.connect(func(): _menu_focus = key)
 		right.add_child(b)
-		_menu_buttons[item[0]] = b
-	var keys := ["daily", "practice", "options", "help"]
+		_menu_buttons[key] = b
+	var keys := MENU
 	for i in keys.size():
 		var b: Button = _menu_buttons[keys[i]]
 		b.focus_neighbor_top = b.get_path_to(_menu_buttons[keys[maxi(0, i - 1)]])
 		b.focus_neighbor_bottom = b.get_path_to(_menu_buttons[keys[mini(keys.size() - 1, i + 1)]])
 		b.focus_neighbor_left = b.get_path_to(b)
 		b.focus_neighbor_right = b.get_path_to(b)
-	_menu_stats = VBoxContainer.new()
-	_menu_stats.add_theme_constant_override("separation", 4)
-	right.add_child(main._guarded(_menu_stats))
 
 
 func show_menu() -> void:
@@ -581,24 +625,40 @@ func show_menu() -> void:
 func _refresh_menu() -> void:
 	var today := BW.today()
 	var n := BW.daily_number(today)
-	var note := "ready"
-	if int(state.daily.number) == n:
-		var res := BW.result(state.daily.guesses, BW.daily_word(today))
-		if res == 1:
-			note = "solved in %d" % (state.daily.guesses as Array).size()
-		elif res == -1:
-			note = "not solved"
-		elif not (state.daily.guesses as Array).is_empty():
-			note = "%d of 6 tries used" % (state.daily.guesses as Array).size()
-	(_menu_buttons.daily as Button).text = "%s  ·  %s" % [BW.daily_title(n), note]
-	var p: Dictionary = state.practice
-	var going := str(p.answer) != "" and BW.result(p.guesses, str(p.answer)) == 0 and not (p.guesses as Array).is_empty()
-	(_menu_buttons.practice as Button).text = "Practice  ·  carry on" if going else "Practice  ·  a new word"
+	(_menu_buttons.daily as Button).text = "%s  ·  %s" % [BW.daily_title(n), _note(state.daily, BW.daily_word(today), n)]
+	(_menu_buttons.retro as Button).text = "%s  ·  %s" % [BW.retro_title(n), _note(state.retro, BW.retro_name(today), n)]
+	(_menu_buttons.practice as Button).text = "Practice  ·  carry on" if _going(state.practice) else "Practice  ·  a new word"
+	(_menu_buttons.retro_practice as Button).text = "Retro practice  ·  carry on" if _going(state.retro_practice) else "Retro practice  ·  a new game"
 	(_menu_buttons.options as Button).text = "Options"
 	(_menu_buttons.help as Button).text = "How to play"
 	_clear(_menu_stats)
-	_stat_lines(_menu_stats, 24)
-	_menu_stats.add_child(UiTheme.label("Spelling: %s  ·  Hard mode: %s" % [state.spelling, "on" if state.hard else "off"], 24, UiTheme.TAN))
+	var s: Dictionary = state.stats
+	_menu_stats.add_child(main._wrap("Daily word:  won %d of %d  ·  streak %d  ·  best %d" % [
+		s.daily_won, s.daily_played, BW.streak_now(state, n), s.best], 26, UiTheme.CREAM))
+	_menu_stats.add_child(main._wrap("Retro game:  won %d of %d  ·  streak %d  ·  best %d" % [
+		s.retro_won, s.retro_played, BW.streak_now(state, n, true), s.retro_best], 26, UiTheme.CREAM))
+	_menu_stats.add_child(main._wrap("Practice: won %d of %d  ·  Retro practice: won %d of %d" % [
+		s.practice_won, s.practice_played, s.retro_practice_won, s.retro_practice_played], 24, UiTheme.TAN))
+	_menu_stats.add_child(main._wrap("Spelling: %s  ·  Hard mode: %s" % [state.spelling, "on" if state.hard else "off"], 24, UiTheme.TAN))
+
+
+## How today's daily game stands, for its menu button.
+func _note(game: Dictionary, answer: String, n: int) -> String:
+	if int(game.number) != n:
+		return "ready"
+	var res := BW.result(game.guesses, answer)
+	if res == 1:
+		return "solved in %d" % (game.guesses as Array).size()
+	if res == -1:
+		return "not solved"
+	if not (game.guesses as Array).is_empty():
+		return "%d of 6 tries used" % (game.guesses as Array).size()
+	return "ready"
+
+
+## A practice game that's been started and isn't over.
+func _going(p: Dictionary) -> bool:
+	return str(p.answer) != "" and BW.result(p.guesses, str(p.answer)) == 0 and not (p.guesses as Array).is_empty()
 
 
 # --- the game --------------------------------------------------------------------------
@@ -615,7 +675,7 @@ func _build_game() -> void:
 	var right := VBoxContainer.new()                 # as tall as the box, beside it
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	right.custom_minimum_size = Vector2(0, box.custom_minimum_size.y)
+	right.custom_minimum_size = Vector2(0, maxf(box.custom_minimum_size.y, RIGHT_H))
 	right.add_theme_constant_override("separation", 12)
 	row.add_child(right)
 	var top := HBoxContainer.new()
@@ -708,11 +768,18 @@ func stamp() -> void:
 
 
 func _game() -> Dictionary:
-	return state.daily if mode == "daily" else state.practice
+	return state[mode]
 
 
 func _answer() -> String:
-	return BW.daily_word(_date) if mode == "daily" else str(state.practice.answer)
+	match mode:
+		"daily": return BW.daily_word(_date)
+		"retro": return BW.retro_name(_date)
+	return str(_game().answer)
+
+
+func _retro() -> bool:
+	return mode.begins_with("retro")
 
 
 func open_daily() -> void:
@@ -725,15 +792,32 @@ func open_practice() -> void:
 	_open_game()
 
 
+func open_retro() -> void:
+	mode = "retro"
+	_open_game()
+
+
+func open_retro_practice() -> void:
+	mode = "retro_practice"
+	_open_game()
+
+
 func _open_game() -> void:
 	_date = BW.today()
-	if mode == "daily":
-		BW.daily_game(state, _date)
-	else:
-		var p: Dictionary = state.practice
-		var over := str(p.answer) != "" and BW.result(p.guesses, str(p.answer)) != 0
-		if str(p.answer) == "" or over or ((p.guesses as Array).is_empty() and BW.spelling_of(str(p.spelling)) != state.spelling):
-			_new_practice()
+	match mode:
+		"daily":
+			BW.daily_game(state, _date)
+		"retro":
+			BW.retro_game(state, _date)
+		"practice":
+			var p: Dictionary = state.practice
+			var over := str(p.answer) != "" and BW.result(p.guesses, str(p.answer)) != 0
+			if str(p.answer) == "" or over or ((p.guesses as Array).is_empty() and BW.spelling_of(str(p.spelling)) != state.spelling):
+				_new_practice()
+		"retro_practice":
+			var p: Dictionary = state.retro_practice
+			if str(p.answer) == "" or BW.result(p.guesses, str(p.answer)) != 0:
+				_new_practice()
 	BW.take_settings(state, _game())
 	BW.save_state(state)
 	typing = ""
@@ -743,6 +827,12 @@ func _open_game() -> void:
 
 
 func _new_practice() -> void:
+	if mode == "retro_practice":
+		var r: Dictionary = state.retro_practice
+		r.answer = BW.random_retro(rng, str(r.answer))
+		r.guesses = []
+		r.hard = state.hard
+		return
 	var p: Dictionary = state.practice
 	p.answer = BW.random_practice_word(state.spelling, rng, str(p.answer))
 	p.guesses = []
@@ -757,17 +847,30 @@ func _over() -> bool:
 func _refresh_game() -> void:
 	var g := _game()
 	var rows := BW.rows_for(g.guesses, _answer())
+	var n := _answer().length()
+	_board.set_letters(n)
+	_wheel.letters = n
 	_board.rows = rows
 	_board.typing = typing
 	_wheel.typing = typing
 	_board.reveal_row = -1
-	_board.reveal = 5.0
+	_board.reveal = 99.0
 	_board.shake = 0.0
 	_board.queue_redraw()
-	_title.text = BW.daily_title(int(state.daily.number)) if mode == "daily" else "Practice"
-	_date_label.text = BW.date_text(_date) if mode == "daily" else "As many words as you like"
+	match mode:
+		"daily": _title.text = BW.daily_title(int(state.daily.number))
+		"retro": _title.text = BW.retro_title(int(state.retro.number))
+		"practice": _title.text = "Practice"
+		_: _title.text = "Retro practice"
+	match mode:
+		"practice": _date_label.text = "As many words as you like"
+		"retro_practice": _date_label.text = "As many games as you like"
+		_: _date_label.text = BW.date_text(_date)
 	_clear(_tags)
-	_tags.add_child(UiTheme.chip(str(g.spelling), UiTheme.CREAM, UiTheme.ESPRESSO, 24, 14, 2))
+	if _retro():                                     # names are the same in US and UK
+		_tags.add_child(UiTheme.chip("%d LETTERS" % n, UiTheme.MUSTARD, UiTheme.ESPRESSO, 24, 14, 2))
+	else:
+		_tags.add_child(UiTheme.chip(str(g.spelling), UiTheme.CREAM, UiTheme.ESPRESSO, 24, 14, 2))
 	if g.hard:
 		_tags.add_child(UiTheme.chip("HARD MODE", UiTheme.RUST, UiTheme.CREAM, 24, 14, 2))
 	_wheel.marks = BW.letter_marks(rows)
@@ -785,14 +888,15 @@ func _refresh_game() -> void:
 	if res == 1:
 		_msg.text = WIN_WORDS[(g.guesses as Array).size() - 1]
 	else:
-		_msg.text = "Out of tries. The word was %s." % _answer().to_upper()
-	_stat_lines(_stats, 26)
-	_win_bars(_stats)
+		_msg.text = "Out of tries. The %s was %s." % ["game" if _retro() else "word", _answer().to_upper()]
+	_stat_lines(_stats, 26, _retro())
+	_win_bars(_stats, _retro())
 	var first: Button
-	if mode == "practice":
-		first = _button("Next word", 360, _next_word)
-	else:
-		first = _button("Practice", 360, open_practice)
+	match mode:
+		"practice": first = _button("Next word", 360, _next_word)
+		"retro_practice": first = _button("Next game", 360, _next_word)
+		"retro": first = _button("Retro practice", 360, open_retro_practice)
+		_: first = _button("Practice", 360, open_practice)
 	first.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_after.add_child(first)
 	var menu := _button("Menu", 240, show_menu)
@@ -810,7 +914,7 @@ func _refresh_game() -> void:
 
 func _next_word() -> void:
 	_new_practice()
-	BW.take_settings(state, state.practice)
+	BW.take_settings(state, _game())
 	BW.save_state(state)
 	typing = ""
 	_msg.text = ""
@@ -818,7 +922,7 @@ func _next_word() -> void:
 
 
 func type_letter(ch: String) -> void:
-	if _busy or _over() or typing.length() >= BW.LETTERS:
+	if _busy or _over() or typing.length() >= _answer().length():
 		return
 	typing += ch.to_lower()
 	_msg.text = ""
@@ -850,8 +954,12 @@ func enter() -> void:
 		return
 	var g := _game()
 	var problem := ""
-	if typing.length() < BW.LETTERS:
-		problem = "Not enough letters: the word has five."
+	var n := _answer().length()
+	if typing.length() < n:
+		problem = "Not enough letters: the %s has %s." % ["name" if _retro() else "word", NUMBER_WORDS.get(n, str(n))]
+	elif _retro():                                   # any letters count as a retro guess
+		if g.hard:
+			problem = BW.hard_problem(typing, BW.rows_for(g.guesses, _answer()))
 	elif not BW.is_word(typing, str(g.spelling)):
 		var other := "UK" if str(g.spelling) == "US" else "US"
 		if BW.is_word(typing, other):
@@ -872,7 +980,8 @@ func enter() -> void:
 	var rows := BW.rows_for(g.guesses, _answer())
 	var res := BW.result(g.guesses, _answer())
 	if res != 0:
-		BW.record(state, mode == "daily", res == 1, (g.guesses as Array).size(), int(state.daily.number))
+		var number := int(state.retro.number) if mode == "retro" else int(state.daily.number)
+		BW.record(state, mode, res == 1, (g.guesses as Array).size(), number)
 	BW.save_state(state)
 	_busy = true
 	_board.rows = rows
@@ -886,7 +995,7 @@ func enter() -> void:
 	var tw := _board.create_tween()
 	var marks: Array = rows[rows.size() - 1].marks
 	var greens := 0
-	for c in BW.LETTERS:
+	for c in marks.size():
 		tw.tween_callback(_play.bind("knock"))
 		tw.tween_method(_board.set_reveal, float(c), c + 0.5, 0.1)
 		if int(marks[c]) == BW.RIGHT:                   # it shows green halfway over: celebrate
@@ -927,7 +1036,7 @@ func _build_options() -> void:
 	v.add_child(main._guarded(col))
 	_opt_spelling = _button("", 720, _toggle_spelling)
 	col.add_child(_opt_spelling)
-	col.add_child(main._wrap("US: COLOR, FIBER, LITER.  UK: COLOUR, FIBRE, LITRE. It decides which spellings count as words, and which words practice can give you. The daily word is always one that's spelt the same both ways.", 26, UiTheme.TAN))
+	col.add_child(main._wrap("US: CENTER, FIBERS, SOMBER.  UK: CENTRE, FIBRES, SOMBRE. It decides which spellings count as words, and which words practice can give you. The daily word is always one that's spelt the same both ways, and retro game names are the same either way.", 26, UiTheme.TAN))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 18)
 	col.add_child(gap)
@@ -985,26 +1094,29 @@ func _build_help() -> void:
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(row)
 	var text := VBoxContainer.new()
-	text.add_theme_constant_override("separation", 12)
+	text.add_theme_constant_override("separation", 10)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.add_child(main._guarded(text))
 	for t in [
-		"Guess the hidden five-letter word in six tries. Spell a real word on the label maker and press Start to check it: each letter is then marked, as shown on the right.",
-		"A letter can be in the word more than once. If you use it more times than the word has it, the extra ones are dark.",
-		"Daily word: one a day, the same for everyone that day, with a streak for days in a row. Practice: as many words as you like.",
+		"Guess the hidden six-letter word in six tries. Spell a real word on the label maker and press Start: each letter is then marked, as shown on the right.",
+		"A letter can be in the word more than once. Used more times than the word has it, the extra ones are dark.",
+		"Daily word: one a day, the same for everyone, with a streak for days in a row. Practice: as many as you like.",
+		"Retro game: guess a classic 70s to 90s game's name, one word of 4 to 8 letters (the tiles show how many). Any letters count. One a day with its own streak, and retro practice.",
 		"Hard mode (in Options): every letter you've found has to be used in your next guesses.",
-		"The label maker: Left and Right turn the letter wheel one letter (hold to keep turning), Up and Down five. A stamps the letter at the pointer, B takes the last one off, Start enters the word and Select goes to the menu (your game is kept).",
+		"The label maker: Left and Right turn the wheel one letter (hold to keep turning), Up and Down five. A stamps the letter at the pointer, B takes the last one off, Start enters it and Select goes to the menu (your game is kept).",
 		"A USB keyboard works too: type the letters, then Enter. Backspace deletes and Esc goes to the menu."]:
-		text.add_child(main._wrap(t, 28, UiTheme.CREAM))
+		text.add_child(main._wrap(t, 26, UiTheme.CREAM))
 	var examples := VBoxContainer.new()
 	examples.add_theme_constant_override("separation", 10)
-	examples.custom_minimum_size = Vector2(620, 0)
-	row.add_child(main._guarded(examples))
-	for ex in [["boxed", [2, -1, -1, -1, -1], "B is in the word, in the right place: a solid green tile."],
-			["timer", [-1, -1, 1, -1, -1], "M is in the word, but somewhere else: a light tile with an orange ring."],
-			["shelf", [-1, -1, -1, -1, 0], "F isn't in the word: a dark tile."]]:
-		var t := Tiles.new(84.0, 10.0, 1)
+	var ex_frame: ScrollContainer = main._guarded(examples)
+	ex_frame.size_flags_horizontal = Control.SIZE_FILL       # a fixed width; the text has the rest
+	ex_frame.custom_minimum_size = Vector2(600, 0)
+	row.add_child(ex_frame)
+	for ex in [["bright", [2, -1, -1, -1, -1, -1], "B is in the word, in the right place: a solid green tile."],
+			["summit", [-1, -1, 1, -1, -1, -1], "M is in the word, but somewhere else: a light tile with an orange ring."],
+			["thrift", [-1, -1, -1, -1, 0, -1], "F isn't in the word: a dark tile."]]:
+		var t := Tiles.new(68.0, 10.0, 1)
 		t.rows = [{"word": ex[0], "marks": ex[1]}]
 		examples.add_child(t)
 		examples.add_child(main._wrap(ex[2], 26, UiTheme.TAN))

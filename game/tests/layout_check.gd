@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.9.2 - checks that every game fits on the screen: each game on the
+## Homebrew Shelf v0.10.0 - checks that every game fits on the screen: each game on the
 ## GitHub list (and any Homebrew Hub games saved in a cache folder) is shown in a
 ## console's games list and on its details screen in the real app. Neither screen may be
 ## wider than the 1920 x 1080 picture or run off the bottom (so Install and Back stay in
@@ -214,9 +214,14 @@ func _boxedword(app: Node, width: float, height: float) -> void:
 	var st: Dictionary = BW.blank()
 	var n: int = BW.daily_number(BW.today())
 	st.hard = true
-	st.stats = {"daily_played": 99999, "daily_won": 99999, "streak": 9999, "best": 9999, "last_win": n,
-		"practice_played": 99999, "practice_won": 99999, "wins_in": [9999, 9999, 9999, 9999, 9999, 9999]}
-	st.daily = {"number": n, "guesses": ["earth", "cabin"], "spelling": "US", "hard": true}
+	for k in st.stats:                               # every count as big as it gets
+		if k.ends_with("wins_in"):
+			st.stats[k] = [9999, 9999, 9999, 9999, 9999, 9999]
+		elif k.ends_with("last_win") or k.ends_with("last_daily"):
+			st.stats[k] = n
+		else:
+			st.stats[k] = 99999 if k.ends_with("played") or k.ends_with("won") else 9999
+	st.daily = {"number": n, "guesses": ["earths", "cabins"], "spelling": "US", "hard": true}
 	bw.state = st
 	var heights := DisplayServer.get_name() != "headless"
 	var bottom: float = height - float((app.get_script() as GDScript).get_script_constant_map().FOOTER_H)
@@ -225,18 +230,18 @@ func _boxedword(app: Node, width: float, height: float) -> void:
 	await _bw_fits(app, "bw_menu", width, height, bad)
 	bw.mode = "daily"
 	bw._date = BW.today()
-	bw.typing = "fib"
+	bw.typing = "fibr"
 	app._show("bw_game")
 	bw._refresh_game()
-	bw._msg.text = "FIBRE is the UK spelling. This word uses US spelling (Options)."
+	bw._msg.text = "FIBRES is the UK spelling. This word uses US spelling (Options)."
 	await _bw_fits(app, "bw_game", width, height, bad)
 	var maker: Rect2 = bw._wheel.get_parent().get_global_rect()
 	if heights and (maker.end.y > bottom + 0.5 or maker.end.x > width - 80.0 + 0.5):
 		bad.append("the label maker runs off (%s)" % maker)
-	var words := ["earth", "cabin", "shelf", "timer", "boxed", "speed"]
+	var words := ["earths", "cabins", "bright", "summit", "thrift", "crater"]
 	words.erase(BW.daily_word(bw._date))
 	while words.size() < 6:
-		words.append("lemon" if not words.has("lemon") else "grape")
+		words.append("lemony" if not words.has("lemony") else "grapes")
 	st.daily.guesses = words
 	bw.typing = ""
 	bw._refresh_game()
@@ -244,6 +249,31 @@ func _boxedword(app: Node, width: float, height: float) -> void:
 	for b in bw._after.get_children():
 		if heights and (b as Control).get_global_rect().end.y > bottom + 0.5:
 			bad.append("the %s button runs off the bottom" % (b as Button).text)
+	# retro names: the longest (eight letters, smaller tiles) and the shortest (four)
+	for size in [BW.RETRO_LONGEST, BW.RETRO_SHORTEST]:
+		var name := ""
+		for w in BW.words("RETRO"):
+			if w.length() == size:
+				name = w
+				break
+		var tries := []
+		for i in 5:
+			tries.append("abcdefghij".substr(i, size))
+		st.retro_practice = {"answer": name, "guesses": tries, "hard": true}
+		bw.mode = "retro_practice"
+		bw.typing = name.substr(0, size - 1)
+		bw._refresh_game()
+		bw._msg.text = "Hard mode: use the %s you found." % name[0].to_upper()
+		await _bw_fits(app, "bw_game (retro, %d letters)" % size, width, height, bad)
+		var board: Control = bw._board
+		var o: Vector2 = board.origin()
+		if o.x < -0.5 or o.y < -0.5 or board.letters != size or (size == BW.RETRO_LONGEST and board.tile >= board.base_tile):
+			bad.append("the %d-letter retro board doesn't fit its box" % size)
+		st.retro_practice.guesses.append(name)
+		bw.typing = ""
+		bw._refresh_game()
+		await _bw_fits(app, "bw_game (retro won, %d letters)" % size, width, height, bad)
+	bw.mode = "daily"
 	bw.show_options()
 	await _bw_fits(app, "bw_options", width, height, bad)
 	bw.show_help()

@@ -1,5 +1,67 @@
 # Homebrew Shelf - development log
 
+## v0.10.0
+
+**Asked for by Yiddifliddi:** "Can we expand to 6 words. Also I'd like to have a retro
+game mode where they can guess the name of the retro game is that possible".
+
+**Agreed:**
+- **6 letters only:** every BoxedWord word is six letters, and the five-letter game
+  goes.
+- **Classic retro games:** famous 70s to 90s arcade, console and home computer games,
+  names only (no logos, pictures or music).
+- **One-word names:** 4 to 8 letters, any letters count as a guess, six tries.
+- **Both:** a daily retro game (the same for everyone, with its own streak) and retro
+  practice.
+
+Pictures of the menu, the six-letter daily word, the daily retro game, an eight-letter
+retro name, How to play, and a clip with sound (a retro practice game, GAUNTLET,
+LEMONADE, LEMMINGS) were shown first, and approved ("Yes, release 0.10.0").
+
+**How it was built:**
+- **The word lists:** `tools/make_boxedword_words.py` makes six-letter lists from SCOWL
+  as before: 2,406 daily words, 28 US-only and 40 UK-only practice words, and about
+  20,000 guesses. Plurals and other inflected forms are left out of the answers: -s,
+  -es, -ed, -ies, -ied and -ing endings, plus -er and -est when the shorter word is
+  common. A short `DROP` list keeps out odd answers the rules miss. 53 six-letter
+  fingerprints were added to `tools/boxedword_blocked.txt`, and its daily order still
+  uses the same `SEED`.
+- **The retro names:** 168 names are in `tools/boxedword_retro.txt`, each with its year
+  and machine. The tool shuffles them into a fixed order into `RETRO`.
+- **The rules (`boxedword.gd`):** `LETTERS` is 6. `mark()`, `hard_problem()` and
+  `letter_marks()` work for any length. The retro game uses `retro_name()` (numbered
+  like the daily word from 1 December, so 8 December is #8), `retro_title()`,
+  `retro_game()`, `random_retro()` and `retro_guess_ok()`. `record()` takes the mode
+  ("daily", "practice", "retro" or "retro_practice"), and the retro modes count in
+  their own stats (`retro_played`, `retro_streak`, `retro_wins_in` ...).
+- **Saved games:** a daily number is only ever counted once (`last_daily`,
+  `retro_last_daily`). A 0.9 save carries on:
+  - if today's five-letter daily was finished (won, or six tries), it was counted, so
+    `last_daily` is set to today and the new six-letter word isn't counted again;
+  - if it was only started, the new word counts;
+  - five-letter guesses and practice words are dropped.
+- **The screens (`boxedword_ui.gd`):**
+  - **Tiles:** the box is sized for six 90-pixel tiles, and `Tiles.set_letters()`
+    shrinks them to fit up to eight, centred.
+  - **Retro tags and messages:** a mustard "N LETTERS" tag instead of the spelling.
+    The "not enough letters" message names the length ("the name has seven").
+  - **Label tape:** the letters stamped on the tape sit closer together for long
+    names.
+  - **Menu:** six buttons (`MENU`), with the stats moved under the tiles on the left
+    so everything fits.
+  - **Sound:** the celebration goes up to eight notes (G, A, C, D, E, G, A, C).
+
+**Tests:**
+- **Unit checks:** 32 new ones in `_v0100_checks`. The older BoxedWord checks now use
+  six-letter words: LEVEES against BRIDLE, TEEPEE against THRICE, CENTER and FIBRES,
+  and DONUTS, CATSUP, RACOON and LYCHEE as second spellings.
+- **`boxedword_check.gd`:** plays the six-letter daily word, then the daily retro game
+  (a short guess, a guess of any letters, the win), then retro practice.
+- **`layout_check.gd`:** fills an eight-letter and a four-letter retro board.
+- **Layout fixes:** it found the game screen 14 pixels too wide, the stats beside a
+  finished game cut off, and How to play too tall. These were fixed with 90-pixel
+  tiles, a fixed-height stats column and a wider text column.
+
 ## v0.9.2
 
 **Reported by Yiddifliddi:** BoxedWord doesn't play the way they expect a guess-the-word

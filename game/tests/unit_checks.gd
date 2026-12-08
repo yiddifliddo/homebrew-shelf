@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.9.2 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.10.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -246,6 +246,7 @@ func _initialize() -> void:
 	_v090_checks()
 	_v091_checks()
 	_v092_checks()
+	_v0100_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -824,33 +825,34 @@ func _v090_checks() -> void:
 	var R := BW.RIGHT
 	var P := BW.PLACE
 	var N := BW.NONE
-	check(BW.mark("chafe", "chafe") == [R, R, R, R, R], "the right word is all right places")
-	check(BW.mark("speed", "abide") == [N, N, P, N, P], "SPEED against a word with one E marks only one E (and the D somewhere else)")
-	check(BW.mark("eerie", "there") == [P, N, P, N, R], "a right place is counted before somewhere else: EERIE against THERE")
-	check(BW.mark("llama", "hello") == [P, P, N, N, N], "two L's guessed and two in the word: both marked")
-	check(BW.mark("Earth", "CHAFE") == BW.mark("earth", "chafe"), "capital letters make no difference")
-	var rows := BW.rows_for(["earth"], "chafe")
-	check(BW.letter_marks(rows) == {"e": P, "a": P, "r": N, "t": N, "h": P}, "the letter wheel gets each letter's mark")
-	check(BW.letter_marks(BW.rows_for(["earth", "chafe"], "chafe")).a == R, "a letter keeps its best mark")
-	check(BW.result([], "chafe") == 0 and BW.result(["earth", "chafe"], "chafe") == 1
-		and BW.result(["earth", "earth", "earth", "earth", "earth", "earth"], "chafe") == -1, "a game is won, lost (six tries) or still going")
+	# (six-letter words since 0.10.0)
+	check(BW.mark("chafed", "chafed") == [R, R, R, R, R, R], "the right word is all right places")
+	check(BW.mark("levees", "bridle") == [P, P, N, N, N, N], "LEVEES against a word with one E marks only one E")
+	check(BW.mark("teepee", "thrice") == [R, N, N, N, N, R], "a right place is counted before somewhere else: TEEPEE against THRICE")
+	check(BW.mark("llamas", "hollow") == [P, P, N, N, N, N], "two L's guessed and two in the word: both marked")
+	check(BW.mark("Earths", "CHAFED") == BW.mark("earths", "chafed"), "capital letters make no difference")
+	var rows := BW.rows_for(["earths"], "chafed")
+	check(BW.letter_marks(rows) == {"e": P, "a": P, "r": N, "t": N, "h": P, "s": N}, "the letter wheel gets each letter's mark")
+	check(BW.letter_marks(BW.rows_for(["earths", "chafed"], "chafed")).a == R, "a letter keeps its best mark")
+	check(BW.result([], "chafed") == 0 and BW.result(["earths", "chafed"], "chafed") == 1
+		and BW.result(["earths", "earths", "earths", "earths", "earths", "earths"], "chafed") == -1, "a game is won, lost (six tries) or still going")
 	# hard mode
-	var r2 := BW.rows_for(["cabin"], "chafe")
-	check(BW.hard_problem("crane", r2) == "", "hard mode: a guess using what's been found is fine")
-	check(BW.hard_problem("brave", r2) == "Hard mode: letter 1 must be C.", "hard mode: a right letter must stay in its place")
-	check(BW.hard_problem("cliff", r2) == "Hard mode: use the A you found.", "hard mode: a letter found somewhere else must be used")
+	var r2 := BW.rows_for(["cabins"], "chafed")
+	check(BW.hard_problem("crater", r2) == "", "hard mode: a guess using what's been found is fine")
+	check(BW.hard_problem("brainy", r2) == "Hard mode: letter 1 must be C.", "hard mode: a right letter must stay in its place")
+	check(BW.hard_problem("cliffs", r2) == "Hard mode: use the A you found.", "hard mode: a letter found somewhere else must be used")
 	# the words
 	var ok_words := true
 	var seen := {}
 	for name in ["DAILY", "PRACTICE_US", "PRACTICE_UK", "GUESS_BOTH", "GUESS_US", "GUESS_UK"]:
 		for w in BW.words(name):
-			if w.length() != 5 or w != w.to_lower() or not w.is_valid_identifier() or w.contains("_"):
+			if w.length() != BW.LETTERS or w != w.to_lower() or not w.is_valid_identifier() or w.contains("_"):
 				ok_words = false
 			if name.begins_with("DAILY") or name.begins_with("PRACTICE"):
 				if seen.has(w):
 					ok_words = false
 				seen[w] = true
-	check(ok_words, "every word is five plain letters, and no answer is listed twice")
+	check(ok_words and BW.LETTERS == 6, "every word is six plain letters, and no answer is listed twice")
 	var daily := BW.words("DAILY")
 	check(daily.size() > 1500 and BW.words("PRACTICE_US").size() > 10 and BW.words("PRACTICE_UK").size() > 10 and BW.words("GUESS_BOTH").size() > 10000,
 		"there are %d daily words, practice words for each spelling and %d words to guess with" % [daily.size(), BW.words("GUESS_BOTH").size()])
@@ -868,8 +870,8 @@ func _v090_checks() -> void:
 		if not BW.is_word(w, "UK") or BW.is_word(w, "US"):
 			uk_only = false
 	check(us_only and uk_only, "US practice words are US spellings only, and UK ones UK only")
-	check(BW.is_word("color", "US") and not BW.is_word("color", "UK") and BW.is_word("fibre", "UK") and not BW.is_word("fibre", "US")
-		and BW.is_word("COLOR", "US") and not BW.is_word("abcde", "US"), "COLOR counts in US and FIBRE in UK, not the other way round")
+	check(BW.is_word("center", "US") and not BW.is_word("center", "UK") and BW.is_word("fibres", "UK") and not BW.is_word("fibres", "US")
+		and BW.is_word("CENTER", "US") and not BW.is_word("abcdef", "US"), "CENTER counts in US and FIBRES in UK, not the other way round")
 	var blocked := {}
 	var list_file := ProjectSettings.globalize_path("res://").path_join("../tools/boxedword_blocked.txt").simplify_path()
 	for line in FileAccess.get_file_as_string(list_file).split("\n"):
@@ -883,7 +885,7 @@ func _v090_checks() -> void:
 	# the daily word
 	var first := {"year": 2026, "month": 12, "day": 1}
 	check(BW.daily_number(first) == 1 and BW.daily_word(first) == daily[0], "1 December 2026 is daily word #1 (since 0.9.2)")
-	check("".join(daily).sha256_text() == "a531cf5b3f27728da243a943d130fae184641f9e73928471c9ad87bb015e8967",
+	check("".join(daily).sha256_text() == "7ac66d29928e1d143e089836e9403502b5fb72e1058c8aae9f6b98e606fc8e7c",
 		"the daily words' order is fixed, so everyone gets the same word on the same day")
 	var next := {"year": 2026, "month": 12, "day": 2}
 	var year_on := {"year": 2027, "month": 12, "day": 1}
@@ -897,8 +899,8 @@ func _v090_checks() -> void:
 	rng.seed = 5
 	var fine := true
 	for i in 200:
-		var w := BW.random_practice_word("UK", rng, "chafe")
-		if w == "chafe" or not BW.practice_words("UK").has(w) or BW.words("PRACTICE_US").has(w):
+		var w := BW.random_practice_word("UK", rng, "chafed")
+		if w == "chafed" or not BW.practice_words("UK").has(w) or BW.words("PRACTICE_US").has(w):
 			fine = false
 	check(fine, "a practice word is never the one just played, and never the other spelling's")
 	# what is saved
@@ -909,7 +911,7 @@ func _v090_checks() -> void:
 	st.hard = true
 	BW.take_settings(st, game)
 	check(game.spelling == "UK" and game.hard, "an unstarted game takes a change in Options")
-	game.guesses.append("earth")
+	game.guesses.append("earths")
 	st.spelling = "US"
 	st.hard = false
 	BW.take_settings(st, game)
@@ -917,17 +919,17 @@ func _v090_checks() -> void:
 	check(BW.daily_game(st, first) == game and BW.daily_game(st, next).guesses.is_empty() and st.daily.number == 2,
 		"the daily game carries on today, and a new one starts the next day")
 	st = BW.blank()
-	BW.record(st, true, true, 3, 1)
-	BW.record(st, true, true, 2, 2)
+	BW.record(st, "daily", true, 3, 1)
+	BW.record(st, "daily", true, 2, 2)
 	check(st.stats.streak == 2 and st.stats.best == 2 and BW.streak_now(st, 2) == 2 and BW.streak_now(st, 3) == 2,
 		"wins on days in a row make a streak, and it still stands the next day")
 	check(BW.streak_now(st, 4) == 0, "a day missed loses the streak")
-	BW.record(st, true, true, 1, 4)
+	BW.record(st, "daily", true, 1, 4)
 	check(st.stats.streak == 1 and st.stats.best == 2, "a win after a missed day starts again at 1")
-	BW.record(st, true, false, 6, 5)
+	BW.record(st, "daily", false, 6, 5)
 	check(st.stats.streak == 0 and st.stats.daily_played == 4 and st.stats.daily_won == 3, "a lost daily word ends the streak")
-	BW.record(st, false, true, 4, 0)
-	BW.record(st, false, false, 6, 0)
+	BW.record(st, "practice", true, 4, 0)
+	BW.record(st, "practice", false, 6, 0)
 	check(st.stats.practice_played == 2 and st.stats.practice_won == 1 and st.stats.wins_in == [1, 1, 1, 1, 0, 0] and st.stats.streak == 0,
 		"practice is counted on its own, and doesn't touch the streak")
 	var path := BW.save_path()
@@ -939,9 +941,9 @@ func _v090_checks() -> void:
 		"what's saved comes back the same")
 	FileAccess.open(path, FileAccess.WRITE).store_string("not { json")
 	check(BW.load_state() == BW.blank(), "a damaged save starts afresh")
-	FileAccess.open(path, FileAccess.WRITE).store_string('{"spelling": "UK", "stats": {"best": 4, "wins_in": [1]}, "daily": {"guesses": ["earth", "toolong", 7]}}')
+	FileAccess.open(path, FileAccess.WRITE).store_string('{"spelling": "UK", "stats": {"best": 4, "wins_in": [1]}, "daily": {"guesses": ["earths", "toolong", 7]}}')
 	var part := BW.load_state()
-	check(part.spelling == "UK" and part.stats.best == 4 and part.stats.wins_in == [1, 0, 0, 0, 0, 0] and part.daily.guesses == ["earth"]
+	check(part.spelling == "UK" and part.stats.best == 4 and part.stats.wins_in == [1, 0, 0, 0, 0, 0] and part.daily.guesses == ["earths"]
 		and part.practice.answer == "", "a partial or odd save keeps what's good and fills in the rest")
 	FileAccess.open(path, FileAccess.WRITE).store_string('{"spelling": "Martian"}')
 	check(BW.load_state().spelling == "US", "an unknown spelling becomes US")
@@ -1019,12 +1021,12 @@ func _v092_checks() -> void:
 		and BWUI.KEY[2] == [BW.NONE, "Not in the word"], "the game screen's key: Right place, Wrong place, Not in the word")
 	var sounds := BWSound.make()
 	var cheers := true
-	for n in BW.LETTERS:
+	for n in BW.RETRO_LONGEST:
 		if not sounds.has("cheer%d" % n) or (sounds["cheer%d" % n] as AudioStreamWAV).data.size() < 4000:
 			cheers = false
-	check(cheers, "a celebration for each letter that turns green, five in all")
+	check(cheers, "a celebration for each letter that turns green, eight in all (for a long retro name, since 0.10.0)")
 	var notes: Array = BWSound.CHEER_NOTES
-	var rising := notes.size() == BW.LETTERS
+	var rising := notes.size() == BW.RETRO_LONGEST
 	for n in range(1, notes.size()):
 		rising = rising and float(notes[n]) > float(notes[n - 1])
 	check(rising, "... each a note higher than the one before")
@@ -1032,11 +1034,139 @@ func _v092_checks() -> void:
 	check(ui.contains("if int(marks[c]) == BW.RIGHT:") and ui.contains("tw.tween_callback(_cheer.bind(greens))"),
 		"... played as each green tile shows when the row turns over")
 	var second := true
-	for w in ["donut", "snuck", "nosey", "aunty"]:
+	for w in ["donuts", "catsup", "racoon", "lychee"]:
 		second = second and BW.is_word(w, "US") and BW.is_word(w, "UK")
-	check(second, "second spellings count as guesses in US and UK spelling (DONUT, SNUCK, NOSEY, AUNTY)")
-	check(not BW.words("DAILY").has("donut") and not BW.words("PRACTICE_US").has("donut") and not BW.words("PRACTICE_UK").has("donut"),
+	check(second, "second spellings count as guesses in US and UK spelling (DONUTS, CATSUP, RACOON, LYCHEE)")
+	check(not BW.words("DAILY").has("donuts") and not BW.words("PRACTICE_US").has("donuts") and not BW.words("PRACTICE_UK").has("donuts"),
 		"... but are never the answer")
+
+
+
+## v0.10.0: BoxedWord's words are six letters, and there's a retro game mode: guess a
+## classic game's name (one word, 4 to 8 letters), a daily one with its own streak and
+## retro practice. A 0.9 save carries on: stats and streak kept, today not counted twice.
+func _v0100_checks() -> void:
+	var R := BW.RIGHT
+	var P := BW.PLACE
+	var N := BW.NONE
+	var retro := BW.words("RETRO")
+	var fine := retro.size() == 168
+	var seen := {}
+	for w in retro:
+		fine = fine and w.length() >= BW.RETRO_SHORTEST and w.length() <= BW.RETRO_LONGEST and BW._letters_only(w) and not seen.has(w)
+		seen[w] = true
+	check(fine and BW.RETRO_SHORTEST == 4 and BW.RETRO_LONGEST == 8, "168 retro game names, each one word of 4 to 8 plain letters, none twice")
+	var src := ProjectSettings.globalize_path("res://").path_join("../tools/boxedword_retro.txt").simplify_path()
+	var listed := {}
+	for line in FileAccess.get_file_as_string(src).split("\n"):
+		var name := line.get_slice("#", 0).strip_edges()
+		if name != "":
+			listed[name] = true
+	var same := listed.size() == retro.size()
+	for w in retro:
+		same = same and listed.has(w)
+	check(same, "... the same names as tools/boxedword_retro.txt")
+	var blocked := {}
+	var list_file := ProjectSettings.globalize_path("res://").path_join("../tools/boxedword_blocked.txt").simplify_path()
+	for line in FileAccess.get_file_as_string(list_file).split("\n"):
+		if line.length() == 64 and not line.begins_with("#"):
+			blocked[line] = true
+	var clean := true
+	for w in retro:
+		clean = clean and not blocked.has(w.sha256_text())
+	check(clean, "no retro name is a blocked word")
+	# the daily retro game
+	var first := {"year": 2026, "month": 12, "day": 1}
+	check(BW.retro_name(first) == retro[0] and BW.retro_name({"year": 2026, "month": 12, "day": 2}) == retro[1],
+		"1 December 2026 is retro game #1, and each day the next name")
+	check("".join(retro).sha256_text() == "8283bd98e4cbbd61822a18cfd82019ccf14ef36fa1209e96c4d9dc853ed96fa0",
+		"the retro names' order is fixed, so everyone gets the same game on the same day")
+	check(BW.retro_name_for(169) == retro[0] and BW.retro_name_for(0) == retro[167], "after the last name, they start again")
+	check(BW.retro_title(8) == "Retro game #8" and BW.retro_title(0) == "Retro game", "the retro game's title has its number (none before 1 December)")
+	# guessing a name
+	check(BW.retro_guess_ok("zzzzzzz", "shinobi") and BW.retro_guess_ok("TETRIS", "tetris"), "any letters count as a retro guess")
+	check(not BW.retro_guess_ok("tetri", "tetris") and not BW.retro_guess_ok("tetr1s", "tetris") and not BW.retro_guess_ok("", ""),
+		"... as long as it's the name's length, in plain letters")
+	check(BW.mark("shinobi", "shinobi").size() == 7 and BW.mark("shinobi", "shinobi").count(R) == 7, "a seven-letter name: seven marks")
+	check(BW.mark("ninja", "rogue") == [N, N, N, N, N] and BW.mark("mercs", "pacmen") == [P, P, N, P, N],
+		"names of other lengths are marked the same way")
+	check(BW.mark("outcast", "outcast") == [R, R, R, R, R, R, R] and BW.result(["outcast"], "outcast") == 1, "the right name wins")
+	var rr := BW.rows_for(["bomberzz"], "bombjack")
+	check(BW.hard_problem("bombjack", rr) == "" and BW.hard_problem("zombjack", rr) == "Hard mode: letter 1 must be B.",
+		"hard mode works on retro names too")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var pick_ok := true
+	for i in 200:
+		var w := BW.random_retro(rng, "tetris")
+		pick_ok = pick_ok and w != "tetris" and retro.has(w)
+	check(pick_ok, "retro practice picks a name from the list, never the one just played")
+	# its own streak, and nothing counted twice
+	var st := BW.blank()
+	var game := BW.retro_game(st, first)
+	check(game.number == 1 and game.guesses.is_empty() and not game.has("spelling"), "a new daily retro game: no spelling, names are the same in US and UK")
+	BW.record(st, "retro", true, 3, 1)
+	BW.record(st, "retro", true, 4, 2)
+	check(st.stats.retro_streak == 2 and st.stats.retro_best == 2 and st.stats.retro_played == 2 and st.stats.retro_won == 2
+		and st.stats.retro_wins_in == [0, 0, 1, 1, 0, 0], "retro wins on days in a row make a retro streak")
+	check(st.stats.daily_played == 0 and st.stats.streak == 0 and st.stats.wins_in == [0, 0, 0, 0, 0, 0] and BW.streak_now(st, 2) == 0
+		and BW.streak_now(st, 2, true) == 2, "... kept apart from the daily word's")
+	BW.record(st, "retro", true, 1, 2)
+	check(st.stats.retro_played == 2 and st.stats.retro_streak == 2, "the same daily retro game is never counted twice")
+	BW.record(st, "daily", true, 2, 2)
+	BW.record(st, "daily", false, 6, 2)
+	check(st.stats.daily_played == 1 and st.stats.daily_won == 1, "the same daily word is never counted twice")
+	BW.record(st, "retro_practice", true, 5, 0)
+	BW.record(st, "retro_practice", false, 6, 0)
+	check(st.stats.retro_practice_played == 2 and st.stats.retro_practice_won == 1 and st.stats.retro_wins_in[4] == 1
+		and st.stats.practice_played == 0, "retro practice is counted on its own")
+	# a 0.9 save (five-letter words)
+	var path := BW.save_path()
+	var had := FileAccess.file_exists(path)
+	var old := FileAccess.get_file_as_string(path) if had else ""
+	FileAccess.open(path, FileAccess.WRITE).store_string(
+		'{"daily": {"number": 8, "guesses": ["earth", "chafe", "crane", "tried", "bloke", "spine"]}, "practice": {"answer": "chafe", "guesses": ["earth"]},'
+		+ ' "retro_practice": {"answer": "notagame", "guesses": ["zzzzzzzz"]}, "stats": {"daily_played": 7, "daily_won": 6, "streak": 0, "best": 5, "last_win": 7}}')
+	st = BW.load_state()
+	check(st.stats.last_daily == 8 and st.daily.number == 8 and st.daily.guesses.is_empty() and st.stats.daily_played == 7 and st.stats.best == 5,
+		"a 0.9 save: today's finished five-letter game is put aside, its stats kept")
+	check(st.practice.answer == "" and st.practice.guesses.is_empty() and st.retro_practice.answer == "" and st.retro_practice.guesses.is_empty(),
+		"... a five-letter practice word is swapped for a new one, and a name that isn't on the list is dropped")
+	var today8 := {"year": 2026, "month": 12, "day": 8}
+	check(BW.daily_game(st, today8).guesses.is_empty() and BW.daily_word(today8).length() == 6, "... and today's six-letter word can still be played")
+	BW.record(st, "daily", true, 2, 8)
+	check(st.stats.daily_played == 7 and st.stats.daily_won == 6, "... but isn't counted, as today's game already was")
+	FileAccess.open(path, FileAccess.WRITE).store_string('{"daily": {"number": 8, "guesses": ["earth", "chafe"]}, "stats": {"daily_played": 7, "daily_won": 7, "streak": 3, "best": 3, "last_win": 7}}')
+	st = BW.load_state()
+	BW.record(st, "daily", true, 2, 8)
+	check(st.stats.daily_played == 8 and st.stats.streak == 4 and st.stats.best == 4,
+		"a five-letter game left half played wasn't counted, so today's six-letter word is, and the streak goes on")
+	FileAccess.open(path, FileAccess.WRITE).store_string('{"daily": {"number": 8, "guesses": ["earth", "chafe"]}, "stats": {"daily_played": 8, "streak": 4, "last_win": 8}}')
+	check(BW.load_state().stats.last_daily == 8, "a five-letter game won today was counted: today isn't counted again")
+	var name8 := BW.retro_name_for(8)
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify({"retro": {"number": 8, "guesses": ["abc", name8, "toolongname", 4]},
+		"retro_practice": {"answer": "TETRIS", "guesses": ["zzzzzz", "ab"]}}))
+	st = BW.load_state()
+	check(st.retro.guesses == [name8] and st.retro_practice.answer == "TETRIS" and st.retro_practice.guesses == ["zzzzzz"],
+		"retro guesses that don't fit the name are dropped from a save")
+	DirAccess.remove_absolute(path)
+	if had:
+		FileAccess.open(path, FileAccess.WRITE).store_string(old)
+	# the screens
+	var t = BWUI.Tiles.new(100.0, 12.0, 6)
+	var area: Vector2 = t.area
+	t.set_letters(8)
+	var eight: float = t.tile
+	var fits: bool = 8 * eight + 7 * 12.0 <= area.x + 0.01 and t.origin().x >= -0.01
+	t.set_letters(4)
+	check(area.x == 6 * 100.0 + 5 * 12.0 and eight < 100.0 and fits and t.tile == 100.0 and t.origin().x > 0.0,
+		"the tiles get smaller to fit an eight-letter name, and a short one sits in the middle")
+	t.free()
+	check(BWUI.MENU == ["daily", "practice", "retro", "retro_practice", "options", "help"], "the menu: Daily word, Practice, Retro game, Retro practice, Options, How to play")
+	check(BWUI.NUMBER_WORDS[7] == "seven" and BWUI.NUMBER_WORDS[6] == "six", "'Not enough letters: the name has seven.'")
+	var ui := FileAccess.get_file_as_string("res://scripts/boxedword_ui.gd")
+	check(ui.contains("elif _retro():") and ui.contains("BW.record(state, mode, res == 1"), "a retro guess skips the word check, and each mode counts in its own stats")
+	check(BWSound.CHEER_NOTES.size() == BW.RETRO_LONGEST, "a celebration note for each of up to eight greens")
 
 
 func _bytes(n: int) -> PackedByteArray:

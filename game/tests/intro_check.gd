@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.9.2 - checks the start-up screen with the real app: the first
+## Homebrew Shelf v0.10.0 - checks the start-up screen with the real app: the first
 ## launch waits for A, later launches move on by themselves, a button skips it, and
 ## the shelf underneath never moves while it shows. No network needed.
 ## Run:  godot --headless --path game --script res://tests/intro_check.gd -- --roms=<tmp> --es=http://127.0.0.1:9

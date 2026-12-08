@@ -1,0 +1,173 @@
+# Homebrew Shelf v0.10.0 - BoxedWord's retro game names: one-word names of classic
+# games from the 1970s to the 1990s, 4 to 8 letters, one a line (after # is a note:
+# the year it came out and where). tools/make_boxedword_words.py shuffles them into
+# the order the daily retro games come up. Only the names are used: no logos,
+# pictures, music or anything else from the games. The names belong to their owners.
+pong        # 1972, arcade
+tank        # 1974, arcade
+gunfight    # 1975, arcade
+breakout    # 1976, arcade
+blockade    # 1976, arcade
+circus      # 1977, arcade
+combat      # 1977, home console
+galaxian    # 1979, arcade
+berzerk     # 1980, arcade
+phoenix     # 1980, arcade
+carnival    # 1980, arcade
+warlords    # 1980, arcade
+zork        # 1980, home computer
+rogue       # 1980, home computer
+defender    # 1981, arcade
+frogger     # 1981, arcade
+galaga      # 1981, arcade
+scramble    # 1981, arcade
+tempest     # 1981, arcade
+venture     # 1981, arcade
+vanguard    # 1981, arcade
+stargate    # 1981, arcade
+gorf        # 1981, arcade
+amidar      # 1981, arcade
+turbo       # 1981, arcade
+kaboom      # 1981, home console
+ultima      # 1981, home computer
+wizardry    # 1981, home computer
+zaxxon      # 1982, arcade
+joust       # 1982, arcade
+robotron    # 1982, arcade
+xevious     # 1982, arcade
+pengo       # 1982, arcade
+sinistar    # 1982, arcade
+gravitar    # 1982, arcade
+kangaroo    # 1982, arcade
+pooyan      # 1982, arcade
+bubbles     # 1982, arcade
+tron        # 1982, arcade
+pitfall     # 1982, home console
+atlantis    # 1982, home console
+gyruss      # 1983, arcade
+tapper      # 1983, arcade
+mappy       # 1983, arcade
+enduro      # 1983, home console
+jumpman     # 1983, home computer
+jetpac      # 1983, home computer
+archon      # 1983, home computer
+paperboy    # 1984, arcade
+flicky      # 1984, arcade
+elite       # 1984, home computer
+tetris      # 1984, home computer
+karateka    # 1984, home computer
+dropzone    # 1984, home computer
+gauntlet    # 1985, arcade
+commando    # 1985, arcade
+gradius     # 1985, arcade
+gunsmoke    # 1985, arcade
+nemesis     # 1985, arcade
+twinbee     # 1985, arcade
+repton      # 1985, home computer
+arkanoid    # 1986, arcade
+rampage     # 1986, arcade
+rygar       # 1986, arcade
+darius      # 1986, arcade
+jackal      # 1986, arcade
+renegade    # 1986, arcade
+zelda       # 1986, console
+metroid     # 1986, console
+solaris     # 1986, home console
+thrust      # 1986, home computer
+uridium     # 1986, home computer
+druid       # 1986, home computer
+sentinel    # 1986, home computer
+contra      # 1987, arcade
+rastan      # 1987, arcade
+xybots      # 1987, arcade
+shinobi     # 1987, arcade
+zillion     # 1987, console
+faxanadu    # 1987, console
+nebulus     # 1987, home computer
+wizball     # 1987, home computer
+zynaps      # 1987, home computer
+exolon      # 1987, home computer
+driller     # 1987, home computer
+krakout     # 1987, home computer
+nethack     # 1987, home computer
+narc        # 1988, arcade
+truxton     # 1988, arcade
+parodius    # 1988, arcade
+exile       # 1988, home computer
+xenon       # 1988, home computer
+strider     # 1989, arcade
+klax        # 1989, arcade
+toki        # 1989, arcade
+pang        # 1989, arcade
+cadash      # 1989, arcade
+volfied     # 1989, arcade
+puzznic     # 1989, arcade
+bonk        # 1989, console
+populous    # 1989, home computer
+simcity     # 1989, home computer
+rampart     # 1990, arcade
+raiden      # 1990, arcade
+mercs       # 1990, arcade
+columns     # 1990, arcade
+solstice    # 1990, console
+turrican    # 1990, home computer
+angband     # 1990, home computer
+loom        # 1990, home computer
+sonic       # 1991, console
+yoshi       # 1991, console
+lemmings    # 1991, home computer
+ecco        # 1992, console
+axelay      # 1992, console
+lunar       # 1992, console
+kirby       # 1992, console
+zool        # 1992, home computer
+putty       # 1992, home computer
+agony       # 1992, home computer
+caesar      # 1992, home computer
+batsugun    # 1993, arcade
+plok        # 1993, console
+lufia       # 1993, console
+bubsy       # 1993, console
+doom        # 1993, home computer
+myst        # 1993, home computer
+settlers    # 1993, home computer
+frontier    # 1993, home computer
+tekken      # 1994, arcade
+gunbird     # 1994, arcade
+heretic     # 1994, home computer
+warcraft    # 1994, home computer
+marathon    # 1994, home computer
+ristar      # 1995, console
+rayman      # 1995, console
+wipeout     # 1995, console
+loaded      # 1995, console
+warhawk     # 1995, console
+suikoden    # 1995, console
+hexen       # 1995, home computer
+descent     # 1995, home computer
+worms       # 1995, home computer
+tyrian      # 1995, home computer
+crusader    # 1995, home computer
+pokemon     # 1996, console
+nights      # 1996, console
+quake       # 1996, home computer
+diablo      # 1996, home computer
+turok       # 1997, console
+croc        # 1997, console
+klonoa      # 1997, console
+grandia     # 1997, console
+fallout     # 1997, home computer
+riven       # 1997, home computer
+outlaws     # 1997, home computer
+blood       # 1997, home computer
+spyro       # 1998, console
+medievil    # 1998, console
+glover      # 1998, console
+unreal      # 1998, home computer
+thief       # 1998, home computer
+driver      # 1999, console
+shenmue     # 1999, console
+rollcage    # 1999, console
+outcast     # 1999, home computer
+kingpin     # 1999, home computer
+pharaoh     # 1999, home computer

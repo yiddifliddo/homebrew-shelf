@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.9.2 - BoxedWord's sounds, made in code (no recording is used):
+## Homebrew Shelf v0.10.0 - BoxedWord's sounds, made in code (no recording is used):
 ## the letter wheel clicking round a notch, a crunch as a letter is stamped into the
 ## label tape, a wooden tap when a letter is taken off, a knock as each tile turns over,
 ## a bright "ta-DA" with a sparkle as each letter turns green (a note higher for each green
@@ -8,11 +8,12 @@ extends RefCounted
 
 const RATE := 22050
 const PEAK := 0.6
-## The celebration's notes, one for each green in a row: G, A, C, D, E rising.
-const CHEER_NOTES := [783.99, 880.0, 1046.5, 1174.66, 1318.51]
+## The celebration's notes, one for each green in a row (up to eight, for a long retro
+## game's name): G, A, C, D, E, G, A, C rising.
+const CHEER_NOTES := [783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0]
 
 
-## {click, stamp, tap, knock, cheer0 ... cheer4, win, buzz: AudioStreamWAV}
+## {click, stamp, tap, knock, cheer0 ... cheer7, win, buzz: AudioStreamWAV}
 static func make() -> Dictionary:
 	var d := {
 		"click": _wav(_click(), 0.3),

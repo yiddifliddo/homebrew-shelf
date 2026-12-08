@@ -9,7 +9,7 @@
 > only game that comes with Homebrew Shelf is BoxedWord, a word game made for it.
 > Homebrew Shelf never provides BIOS files or commercial games.
 
-Version 0.9.2 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.10.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -20,7 +20,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.9.2,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.10.0,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -35,11 +35,12 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
     TIC-80, the fantasy console, with 42 hand-checked games from their makers' GitHub
     projects or their makers' own uploads on [tic80.com](https://tic80.com) (see
     [TIC-80 games](#tic-80-games)). At the end, **BoxedWord** (below).
-- **BoxedWord, a word game built in:** guess the hidden five-letter word in six tries,
+- **BoxedWord, a word game built in:** guess the hidden six-letter word in six tries,
   spelling each guess on an 80s label maker: turn its letter wheel and stamp the
   letters onto label tape. A new daily word every day (the same for everyone, and no
   internet needed), practice words as often as you like, US or UK spelling, hard mode
-  and stats. See [BoxedWord](#boxedword).
+  and stats. And a **Retro game** mode: guess the name of a classic 70s to 90s game,
+  with a new one every day. See [BoxedWord](#boxedword).
 - **Ports:** whole PC games that run natively on Batocera, installed into its Ports
   folder the way Batocera's wiki lays them out. The first is **Rush of Power**, a Cold
   War strategy game.
@@ -86,13 +87,13 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![The shelf wall scrolled down to the Arduboy and TIC-80](docs/screenshots/shelf-wall.png) | ![An Arduboy game from the Arduboy Collection](docs/screenshots/arduboy.png) |
 | ![TIC-80 games, with the cover from inside the cartridge](docs/screenshots/tic80-list.png) | ![A TIC-80 game from its maker's upload on tic80.com](docs/screenshots/tic80.png) |
 | ![BoxedWord: stamping a word with the label maker](docs/screenshots/boxedword.png) | ![BoxedWord: the daily word solved, with the stats](docs/screenshots/boxedword-won.png) |
-| ![BoxedWord's menu](docs/screenshots/boxedword-menu.png) | ![BoxedWord: How to play](docs/screenshots/boxedword-help.png) |
-| ![Homebrew Shelf's preview picture in Batocera's Ports list: its shelf](game/art/screenshot.png) | ![Homebrew Shelf's box art in Batocera's Ports list](game/art/cover.png) |
-| ![The start-up picture, shown while Homebrew Shelf loads](game/art/splash.png) | |
+| ![BoxedWord's menu](docs/screenshots/boxedword-menu.png) | ![BoxedWord: the daily retro game solved](docs/screenshots/boxedword-retro.png) |
+| ![BoxedWord: How to play](docs/screenshots/boxedword-help.png) | ![Homebrew Shelf's preview picture in Batocera's Ports list: its shelf](game/art/screenshot.png) |
+| ![Homebrew Shelf's box art in Batocera's Ports list](game/art/cover.png) | ![The start-up picture, shown while Homebrew Shelf loads](game/art/splash.png) |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.9.2-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.10.0-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -316,10 +317,10 @@ games.
 BoxedWord is a word game made by Yiddifliddi for Homebrew Shelf, and it comes with it
 (nothing is downloaded). Its cartridge is at the end of the third shelf, after the
 Arduboy and TIC-80, and shows your daily streak. Its menu has **Daily word**,
-**Practice**, **Options** and **How to play**, with your stats underneath; **B** goes back
-to the shelf.
+**Practice**, **Retro game**, **Retro practice**, **Options** and **How to play**, with
+your stats under the tiles beside them; **B** goes back to the shelf.
 
-**How to play:** guess the hidden five-letter word in six tries. Spell a real word and
+**How to play:** guess the hidden six-letter word in six tries. Spell a real word and
 press **Start** to check it. Each letter's tile then turns over to show its mark, which
 has a shape as well as a colour, so the marks can be told apart without colour:
 
@@ -332,7 +333,7 @@ A key to the three ("Right place · Wrong place · Not in the word") is under th
 on the game screen, while you play and after.
 
 A letter can be in the word more than once. If you use it more times than the word has
-it, only as many are marked as the word has, right places first (SPEED against a word
+it, only as many are marked as the word has, right places first (LEVEES against a word
 with one E marks one E), and the rest are dark.
 
 **The label maker:** letters are chosen the way an 80s embossing label maker does it.
@@ -356,7 +357,8 @@ A USB keyboard works too: type the letters (the wheel turns to each one), **Ente
 enters the word, **Backspace** deletes and **Esc** goes to the menu. A word that doesn't
 count (too short, not in the word list, the other spelling, or one hard mode doesn't
 allow) shakes and says why, and doesn't use up a try. When a game is over, the label
-maker makes way for your stats, with **Practice** (or **Next word**) and **Menu**.
+maker makes way for your stats, with **Practice** (or **Next word**, **Retro practice**
+or **Next game**) and **Menu**.
 
 - **Daily word:** one a day, numbered from #1 on 1 December 2026 (8 December is #8).
   If your Batocera's clock is set to a date before that, it's just called "Daily
@@ -365,11 +367,21 @@ maker makes way for your stats, with **Practice** (or **Next word**) and **Menu*
   Solve it on days in a row to build a streak; a day missed, or a daily word not
   solved, starts it again.
 - **Practice:** as many words as you like, picked at random.
+- **Retro game:** guess the name of a classic arcade, console or home computer game
+  from the 70s to the 90s: one word of 4 to 8 letters, like PONG, TETRIS or LEMMINGS.
+  The tiles show how many letters the name has (a tag says too), and they get smaller to
+  fit a long name. Any letters count as a guess, as there's no word list of names, and
+  each letter is marked the same way as a word's. One a day, numbered like the daily
+  word (8 December is retro game #8) and the same for everyone, with its own streak.
+  There are 168 names, from 1972 to 1999, in `tools/boxedword_retro.txt`. Only the
+  names are used: no logos, pictures or music.
+- **Retro practice:** as many retro game names as you like, picked at random.
 - **Options:**
   - **Spelling: US or UK** (US at first; **Left / Right** or **A** switches it). It
-    decides which spellings count as words (FIBER and LITER in US, FIBRE and LITRE in
-    UK) and which words practice can give you. The daily word is always one that's
-    spelt the same both ways, so it's the same word whichever you choose.
+    decides which spellings count as words (CENTER and FIBERS in US, CENTRE and FIBRES
+    in UK) and which words practice can give you. The daily word is always one that's
+    spelt the same both ways, so it's the same word whichever you choose. Retro game
+    names are the same either way.
   - **Hard mode** (off at first): every letter you've found has to be used in your next
     guesses, a solid green one in the same place and a ringed one somewhere.
   - A change starts with your next word: a game you've already started keeps the
@@ -377,6 +389,7 @@ maker makes way for your stats, with **Practice** (or **Next word**) and **Menu*
   - **Sound** follows Homebrew Shelf's: **X** on the shelf turns it off or on.
 - **Stats:** daily words played and won, your streak and best streak, practice words
   played and won, and how many tries your wins took, on the menu and when a game ends.
+  Retro games have stats of their own, the same way.
 - **Saved:** your games, settings and stats are saved after every guess, in Homebrew
   Shelf's own folder (`boxedword.json`, next to `settings.cfg`), so they're kept when you
   quit and when Homebrew Shelf updates itself. A damaged save never stops the game: it
@@ -385,10 +398,10 @@ maker makes way for your stats, with **Practice** (or **Next word**) and **Menu*
   Word Lists) by Kevin Atkinson, version 2020.12.07 (licence in `licenses/SCOWL.txt`).
   Answers are everyday words from its commonest lists, never plurals, past tenses or
   odd forms, and never rude or hurtful words: those are kept out by their fingerprints
-  in `tools/boxedword_blocked.txt`, so they aren't written out anywhere. There are 1,938
-  daily words (then they start again), and about 11,400 words count as guesses,
-  including everyday second spellings like DONUT, SNUCK and NOSEY (in US and UK
-  spelling; they're never the answer).
+  in `tools/boxedword_blocked.txt`, so they aren't written out anywhere. There are 2,406
+  six-letter daily words (then they start again), and about 20,000 words count as
+  guesses, including everyday second spellings like DONUTS, CATSUP and RACOON (in US and
+  UK spelling; they're never the answer).
 
 ## The GitHub list
 
@@ -692,7 +705,9 @@ BoxedWord's words (`game/scripts/boxedword_words.gd`) are made by
 [wordlist.aspell.net](http://wordlist.aspell.net/) and give it the unpacked folder). It
 picks the answers, puts the daily words in a fixed shuffled order (its `SEED` must never
 change, or everyone's daily word would change), and leaves out every word whose
-fingerprint is in `tools/boxedword_blocked.txt` (the file says how to add one).
+fingerprint is in `tools/boxedword_blocked.txt` (the file says how to add one). The
+retro game names are in `tools/boxedword_retro.txt` (one a line, with its year and
+machine after a #); the tool puts them in a fixed shuffled order too.
 The weekly download check (`.github/workflows/check-downloads.yml`) can also be run by
 hand from the **Actions** tab.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
@@ -727,6 +742,8 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson (version 2020.12.07),
   copyright 2000-2018 by Kevin Atkinson, with thanks to Alan Beale; used under its
   licence, which is in `licenses/SCOWL.txt` and comes with every copy of Homebrew Shelf.
+  The retro game mode uses only the names of classic games, as words to guess; the
+  names belong to their owners, who have nothing to do with BoxedWord.
 - **Loading screen, floppy drive sound, dot font and QR code maker:** made for Homebrew
   Shelf, in its own code (MIT licence). QR Code is a registered trademark of DENSO WAVE
   INCORPORATED.
@@ -738,6 +755,35 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.10.0
+
+- **BoxedWord's words have six letters.** Every daily word, practice word and guess is
+  now six letters long (it was five). The tiles are a little smaller so six fit in the
+  box. There are 2,406 daily words, and about 20,000 words count as guesses.
+- **A Retro game mode:** guess the name of a classic 70s to 90s game, one word of 4 to 8
+  letters (PONG, TETRIS, LEMMINGS ...), in six tries. Any letters count as a guess, and
+  the tiles shrink to fit a long name. There's a daily retro game, the same for
+  everyone, with its own streak and stats, and **Retro practice** for as many as you
+  like. 168 names, from 1972 to 1999. Names only: no logos, pictures or music.
+- **The celebration goes up to eight notes,** for a long retro name all in green.
+- **BoxedWord's menu** has the two new buttons, and the stats are now under the tiles
+  on the left, so everything fits.
+- **How to play** explains the six-letter words and the retro game.
+- **Your BoxedWord save carries on:** your stats and streak are kept. Today's daily word
+  is a new six-letter one after you update. If you'd already finished today's
+  five-letter word, it was counted, so the new one isn't counted again; if you'd only
+  started it, the new one counts. A five-letter practice word is swapped for a new
+  six-letter one.
+- **For developers:** `tools/boxedword_retro.txt` (new) holds the retro game names, and
+  `tools/make_boxedword_words.py` makes six-letter lists and the retro list (53 more
+  six-letter fingerprints in `tools/boxedword_blocked.txt`). 32 more unit checks (the
+  retro names, their daily order, any-letter guesses, marking names of every length,
+  the retro streak, nothing counted twice, a 0.9 save carrying on, the tiles shrinking
+  to fit). `tests/boxedword_check.gd` plays a retro game and retro practice, and
+  `tests/layout_check.gd` checks eight- and four-letter retro boards fit. The tour
+  takes the retro game's screenshots.
+- Screenshots retaken with 0.10.0.
 
 ### 0.9.2
 

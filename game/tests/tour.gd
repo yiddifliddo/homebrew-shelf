@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.9.2 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.10.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch --today=2026-12-08
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
@@ -247,7 +247,7 @@ func _run() -> void:
 
 ## BoxedWord, from the TIC-80 beside it and back: the daily word (give --today=2026-12-08,
 ## so it is daily word #8), spelt on the label maker's wheel with the D-pad and A, then
-## Options and How to play.
+## Options, How to play and the daily retro game (retro game #8).
 func _boxedword() -> void:
 	_press(JOY_BUTTON_DPAD_RIGHT)               # BoxedWord, at the end of the third shelf
 	await _wait(0.4)
@@ -257,10 +257,10 @@ func _boxedword() -> void:
 	await _shot("25_boxedword_menu")
 	_press(JOY_BUTTON_A)                        # Daily word
 	await _wait(0.8)
-	await _spell("ear")
+	await _spell("gar")
 	await _wait(0.3)
 	await _shot("26_boxedword_stamping")        # stamped onto the label tape
-	await _spell("th")
+	await _spell("den")
 	_press(JOY_BUTTON_START)                    # enter: the tiles turn over
 	await _wait(2.0)
 	await _shot("27_boxedword_guess")
@@ -270,7 +270,7 @@ func _boxedword() -> void:
 	await _shot("28_boxedword_won")
 	_press(JOY_BUTTON_B)                        # the menu
 	await _wait(0.6)
-	for i in 2:
+	for i in 4:                                 # past Practice, Retro game and Retro practice
 		_press(JOY_BUTTON_DPAD_DOWN)
 		await _wait(0.3)
 	_press(JOY_BUTTON_A)                        # Options
@@ -284,6 +284,27 @@ func _boxedword() -> void:
 	await _wait(0.8)
 	await _shot("30_boxedword_help")
 	_press(JOY_BUTTON_B)
+	await _wait(0.6)
+	for i in 3:                                 # up from How to play to Retro game
+		_press(JOY_BUTTON_DPAD_UP)
+		await _wait(0.3)
+	_press(JOY_BUTTON_A)                        # today's retro game
+	await _wait(0.8)
+	var name := BW.retro_name(BW.today())
+	var guess := ""
+	for g in ["pong", "ninja", "contra", "tempest", "defender", "zork", "rally", "tetris", "gradius", "galaxian"]:
+		if g.length() == name.length() and g != name:
+			guess = g
+			break
+	await _spell(guess)
+	_press(JOY_BUTTON_START)                    # any letters count as a retro guess
+	await _wait(2.0)
+	await _shot("30a_boxedword_retro")
+	await _spell(name)
+	_press(JOY_BUTTON_START)
+	await _wait(2.6)
+	await _shot("30b_boxedword_retro_won")
+	_press(JOY_BUTTON_B)                        # the menu
 	await _wait(0.6)
 	_press(JOY_BUTTON_B)                        # the shelf: its cartridge shows the streak
 	await _wait(1.0)
