@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.9.0 - catalogue rules, kept free of networking so they can be tested.
+## Homebrew Shelf v0.9.1 - catalogue rules, kept free of networking so they can be tested.
 ##
 ## Turns an entry into what Batocera needs: which file to download, which ROM folder
 ## it goes in, what to call it, and the gamelist entry EmulationStation shows.

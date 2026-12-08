@@ -1,5 +1,40 @@
 # Homebrew Shelf - development log
 
+## v0.9.1
+
+**Asked about by Yiddifliddi:** "Did you add a preview screen to the ports list for the
+app", with their photo of the Ports list showing Homebrew Shelf with a blank panel,
+"HomebrewShelf" as its name and "Unknown" date and players. That photo was taken on
+0.8.0, before the Ports entry (0.8.1) and its preview picture (0.8.2) existed; the
+entry fills in the first time a newer version starts.
+
+**Found while checking:** the 0.9.0 preview picture (`game/art/screenshot.png`) said
+"loading ..." on every console's cartridge. The tour took its shelf shot after a fixed
+4 seconds, and that run the counts from Homebrew Hub took longer. The README
+screenshots were fine (taken later in the tour).
+
+**Agreed:** a 0.9.1 with the top shelves as the preview (as in 0.8.2, now with the
+counts), plus the fix for the log error after an install when Batocera's game-list
+service doesn't answer (found during 0.9.0; the message showed, but the console's name
+was handed to a message with no gap for it). Then, asked and agreed ("Sure"): a safety
+net, so the Ports entry is sent again next start if Batocera doesn't take it.
+
+**Checked against Batocera's own code:** EmulationStation's `/addgames/ports` (in
+`HttpServerThread.cpp` and `Gamelist.cpp`) finds an existing game by its full path and
+updates its name, pictures, date and players, which is what Homebrew Shelf sends
+(`/userdata/roms/ports/HomebrewShelf.sh`). It answers 200 ("OK"), 201 ("Game added.
+System not updated") or 204 ("No game added / updated") when it found nothing to
+update. Homebrew Shelf counted any 2xx as done, so a 204 would never have been tried
+again until the next version.
+
+**How it was built:** `main.gd` gets `installed_text()`, which only names the console
+in the message that has a gap for it. The installer's `_es_send()` returns
+EmulationStation's answer (0 for none), and `_es_post()` (used for installing games,
+unchanged) is built on it. `self_listing.gd` only records the entry as listed on 200 or
+201 (`accepted()`). The tour waits until every console's count has loaded (up to 60
+seconds) before the shelf shot, and fails rather than save a "loading ..." picture. The
+preview was remade from the new shot with `tests/make_art.gd --shelf=`.
+
 ## v0.9.0
 
 **Asked for by Yiddifliddi:** a word game of their own, to sit with Homebrew Shelf. The

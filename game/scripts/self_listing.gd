@@ -1,12 +1,13 @@
 extends RefCounted
-## Homebrew Shelf v0.9.0 - Homebrew Shelf's own entry in Batocera's Ports list.
+## Homebrew Shelf v0.9.1 - Homebrew Shelf's own entry in Batocera's Ports list.
 ##
 ## Homebrew Shelf adds every game it installs to Batocera's game lists, and adds itself
 ## too: when it runs from Batocera's Ports folder, it saves its pictures into
 ## ports/images/ (a picture of its shelf as the preview, its wood-grain cover as the
 ## box art, and its logo) and sends its entry (name, description, pictures, date,
 ## players) to EmulationStation's local service, the same way it adds a game. It does
-## this once per version, and again if a picture has gone. The pictures come with the
+## this once per version, and again if a picture has gone, or if EmulationStation didn't
+## answer or didn't take the entry last time. The pictures come with the
 ## app (game/art/, made by tests/make_art.gd from the app's own drawing code and its own
 ## shelf); nothing is downloaded and nothing leaves the machine.
 
@@ -91,8 +92,16 @@ static func save_art(ports: String) -> bool:
 	return true
 
 
+## Whether EmulationStation took the entry, from what /addgames answered: 200 ("OK") or
+## 201 ("Game added"). 204 means "No game added / updated": it didn't find the game, so
+## nothing changed in the Ports list.
+static func accepted(code: int) -> bool:
+	return code == 200 or code == 201
+
+
 ## List Homebrew Shelf in the Ports list if it needs it. post(path, xml) sends to
-## EmulationStation and returns whether it was accepted (the installer's _es_post).
+## EmulationStation and returns its HTTP status, or 0 for no answer (the installer's
+## _es_send). Only an entry it took is recorded; otherwise it tries again next start.
 ## {done, why}: done is true when it listed itself just now.
 static func run(post: Callable) -> Dictionary:
 	var ports := ports_for(Updater.app_dir())
@@ -102,8 +111,11 @@ static func run(post: Callable) -> Dictionary:
 		return {"done": false, "why": "already listed for this version"}
 	if not save_art(ports):
 		return {"done": false, "why": "its pictures couldn't be saved in %s" % ports.path_join("images")}
-	if not await post.call("/addgames/ports", xml(ports)):
-		return {"done": false, "why": "EmulationStation's service didn't answer"}
+	var code: int = await post.call("/addgames/ports", xml(ports))
+	if code == 0:
+		return {"done": false, "why": "EmulationStation's service didn't answer; it tries again next start"}
+	if not accepted(code):
+		return {"done": false, "why": "EmulationStation's service didn't take it (it answered %d); it tries again next start" % code}
 	DirAccess.make_dir_recursive_absolute(_record().get_base_dir())
 	var f := FileAccess.open(_record(), FileAccess.WRITE)
 	if f:

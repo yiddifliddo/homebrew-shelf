@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.9.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.9.1 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -20,6 +20,7 @@ const Hub = preload("res://scripts/hub_client.gd")
 const SelfListing = preload("res://scripts/self_listing.gd")
 const BW = preload("res://scripts/boxedword.gd")
 const BWSound = preload("res://scripts/boxedword_sound.gd")
+const Main = preload("res://scripts/main.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -241,6 +242,7 @@ func _initialize() -> void:
 	_v081_checks()
 	_v082_checks()
 	_v090_checks()
+	_v091_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -769,7 +771,7 @@ func _v081_checks() -> void:
 		DirAccess.remove_absolute(p)
 	for d in [tp.path_join("images"), app, tp.path_join(".data"), tp, tmp]:
 		DirAccess.remove_absolute(d)
-	check(FileAccess.get_file_as_string("res://scripts/main.gd").contains("SelfListing.run(installer._es_post)"),
+	check(FileAccess.get_file_as_string("res://scripts/main.gd").contains("SelfListing.run(installer._es_send)"),
 		"the app lists itself each time it starts (it only sends anything when it needs to)")
 
 
@@ -972,6 +974,24 @@ func _make_zip(path: String, files: Dictionary) -> void:
 		zp.write_file(str(files[name]).to_utf8_buffer())
 		zp.close_file()
 	zp.close()
+
+
+## v0.9.1: the message after an install. When Batocera's game-list service didn't answer,
+## the console's name was given to a message with no gap for it, which wrote an error to
+## the log (the message itself still showed). And the Ports entry's safety net.
+func _v091_checks() -> void:
+	check(Main.installed_text(true, "GB") == "Installed! Find it under Game Boy in Batocera.",
+		"installed and listed: the message names the console")
+	check(Main.installed_text(true, "NOPE") == "Installed! Find it under its console in Batocera.",
+		"an unknown console still gives a sensible message")
+	check(Main.installed_text(false, "GB") == "Installed. Batocera will list it after Game Settings > Update Gamelists.",
+		"installed but not listed: says how to list it, with no console name to fit in")
+	check(not Main.installed_text(false, "GBC").contains("%"), "no gap left in the message")
+	# Its Ports entry only counts as done when EmulationStation took it: 204 is its
+	# "No game added / updated", and then it tries again next start.
+	check(SelfListing.accepted(200) and SelfListing.accepted(201), "EmulationStation's OK and Game added count as listed")
+	check(not SelfListing.accepted(204) and not SelfListing.accepted(0) and not SelfListing.accepted(403)
+		and not SelfListing.accepted(404), "No game added, no answer, forbidden and not found don't")
 
 
 func _bytes(n: int) -> PackedByteArray:

@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.9.0 - BoxedWord, the word game built into Homebrew Shelf: its rules,
+## Homebrew Shelf v0.9.1 - BoxedWord, the word game built into Homebrew Shelf: its rules,
 ## its words and what it saves. (Its screens are in scripts/boxedword_ui.gd.)
 ##
 ## Guess the hidden five-letter word in six tries. After each guess every letter is

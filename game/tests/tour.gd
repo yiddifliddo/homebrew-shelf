@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.9.0 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.9.1 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch --today=2026-12-08
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
@@ -11,6 +11,7 @@ extends Node
 ## <tmp>/ports/.data/HomebrewShelf to update; set HBS_CAN_RESTART=1 to show Restart).
 
 const Settings = preload("res://scripts/settings.gd")
+const Catalog = preload("res://scripts/catalog.gd")
 const BW = preload("res://scripts/boxedword.gd")
 
 var out_dir := ""
@@ -30,8 +31,12 @@ func _run() -> void:
 	_press(JOY_BUTTON_DPAD_RIGHT)               # ignored: only A carries on
 	await _wait(0.3)
 	_press(JOY_BUTTON_A)
-	await _wait(4.0)                            # counts load from Homebrew Hub
-	await _shot("01_shelf")
+	if not await _counts_loaded(60.0):          # counts load from Homebrew Hub
+		print("TOUR FAILED: the shelf still says \"loading ...\" after 60 seconds")
+		get_tree().quit(1)
+		return
+	await _wait(0.5)
+	await _shot("01_shelf")                     # the Ports preview is made from this one
 	_press(JOY_BUTTON_X)                        # sound off (the hint changes) ...
 	await _wait(0.4)
 	await _shot("01b_shelf_sound_off")
@@ -386,6 +391,27 @@ func _press(button: JoyButton) -> void:
 
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+
+## Wait (up to limit seconds) until every console's game count has come from Homebrew
+## Hub, so no cartridge says "loading ..." or "offline". 01_shelf becomes the Ports
+## preview picture (tests/make_art.gd --shelf=), so it must show the counts.
+func _counts_loaded(limit: float) -> bool:
+	var waited := 0.0
+	while waited < limit:
+		if _all_counts():
+			return true
+		await _wait(0.25)
+		waited += 0.25
+	return _all_counts()
+
+
+func _all_counts() -> bool:
+	for p in Catalog.PLATFORMS:
+		var c = main._counts.get(p, null)
+		if c == null or int(c) < 0:
+			return false
+	return true
 
 
 func _shot(name: String) -> void:

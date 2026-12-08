@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.9.0 - makes BoxedWord's word lists (game/scripts/boxedword_words.gd)
+"""Homebrew Shelf v0.9.1 - makes BoxedWord's word lists (game/scripts/boxedword_words.gd)
 from SCOWL, Kevin Atkinson's free English word lists (http://wordlist.aspell.net/).
 
 Download SCOWL's release (scowl-2020.12.07.tar.gz, from the wordlist project on
@@ -122,7 +122,7 @@ def main() -> None:
     guess_both = sorted(guess_both)
 
     text = '''extends RefCounted
-## Homebrew Shelf v0.9.0 - BoxedWord's words, made by tools/make_boxedword_words.py from
+## Homebrew Shelf v0.9.1 - BoxedWord's words, made by tools/make_boxedword_words.py from
 ## SCOWL %s (Kevin Atkinson's free English word lists; licence in licenses/SCOWL.txt).
 ## Don't edit by hand: run the tool again. Each line holds %d five-letter words, run together.
 

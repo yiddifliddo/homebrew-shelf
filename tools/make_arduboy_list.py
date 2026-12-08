@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.9.0 - turns the hand-checked Arduboy games into the app's list.
+"""Homebrew Shelf v0.9.1 - turns the hand-checked Arduboy games into the app's list.
 
     python3 tools/make_arduboy_list.py
 

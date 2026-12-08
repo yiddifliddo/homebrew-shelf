@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.9.0 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.9.1 - the app, dressed as a 1970s wood-grain games console:
 ## a wall of shelves of console cartridges (it scrolls), a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, your fan patches, and the games you have installed with
@@ -957,6 +957,14 @@ static func _shorten(text: String, limit: int) -> String:
 	return (cut.substr(0, space) if space > limit / 2 else cut).strip_edges() + " ..."
 
 
+## The message under the TV after an install. Only the first one names the console:
+## the second has no gap for it (giving it one anyway wrote an error to the log).
+static func installed_text(registered: bool, platform: String) -> String:
+	if registered:
+		return "Installed! Find it under %s in Batocera." % Catalog.NAMES.get(platform, "its console")
+	return "Installed. Batocera will list it after Game Settings > Update Gamelists."
+
+
 func _install_or_remove() -> void:
 	if _busy:
 		return
@@ -985,8 +993,7 @@ func _install_or_remove() -> void:
 			await screen.finish()                  # the loading screen catches up, says READY
 			_drive_stop()
 			screen.stop()
-			_det_status.text = ("Installed! Find it under %s in Batocera." if r.registered
-				else "Installed. Batocera will list it after Game Settings > Update Gamelists.") % Catalog.NAMES.get(str(entry.get("platform", "")), "its console")
+			_det_status.text = installed_text(r.registered, str(entry.get("platform", "")))
 		else:
 			screen.fail()
 			_drive_stop()
@@ -1190,7 +1197,7 @@ func _update_pressed() -> void:
 ## Homebrew Shelf's own entry in Batocera's Ports list: its cover, logo and description,
 ## once per version (see self_listing.gd). Nothing is shown; it tries again next start.
 func _list_self() -> void:
-	var r: Dictionary = await SelfListing.run(installer._es_post)
+	var r: Dictionary = await SelfListing.run(installer._es_send)
 	print("Ports list: %s" % ("Homebrew Shelf added with its preview picture, box art and logo" if r.done else r.why))
 
 

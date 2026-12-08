@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.9.0 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
+## Homebrew Shelf v0.9.1 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
 ## makes this and it adds its screens to the app). The rules and the saving are in
 ## scripts/boxedword.gd, the sounds in scripts/boxedword_sound.gd.
 ##   bw_menu     Daily word, Practice, Options, How to play, and the stats

@@ -9,7 +9,7 @@
 > only game that comes with Homebrew Shelf is BoxedWord, a word game made for it.
 > Homebrew Shelf never provides BIOS files or commercial games.
 
-Version 0.9.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.9.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -20,7 +20,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.9.0,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.9.1,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -92,7 +92,7 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.9.0-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.9.1-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -107,7 +107,10 @@ Ports: a picture of its shelf as the preview, its wood-grain cover as the box ar
 logo, its description, the date of the version and 1 player (from 0.8.2). The pictures
 are saved in `ports/images/` as `HomebrewShelf-image.png`, `HomebrewShelf-thumb.png` and
 `HomebrewShelf-marquee.png`. It does this again after each update, so the description
-shows the new version, and if a picture has been deleted. If the entry still has no
+shows the new version, and if a picture has been deleted. If Batocera doesn't answer,
+or answers without taking the entry, it tries again the next time it starts (from
+0.9.1; before, an entry Batocera didn't take wasn't tried again until the next
+version). If the entry still has no
 picture, check the version at the bottom right of the shelf (0.8.0 and earlier don't do
 this) and update with **Y**.
 
@@ -727,6 +730,30 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.9.1
+
+- **The Ports preview picture shows the game counts again.** In 0.9.0, Homebrew
+  Shelf's preview picture in Batocera's Ports list (a picture of its shelf) said
+  "loading ..." on every console's cartridge, because the picture was taken before the
+  counts had come from Homebrew Hub. It's retaken with the counts showing. As with
+  every new version, Homebrew Shelf puts the new picture in the Ports list the first
+  time 0.9.1 starts.
+- **No error in the log after an install** when Batocera's game-list service doesn't
+  answer. The message ("Installed. Batocera will list it after Game Settings > Update
+  Gamelists.") always showed, but it was handed the console's name with no gap to put
+  it in, so an error was written to the log as well.
+- **A safety net for the Ports entry.** If Batocera answers but doesn't take Homebrew
+  Shelf's entry (its "No game added / updated"), Homebrew Shelf sends it again the next
+  time it starts. Before, that answer counted as done, so the picture, name, date and
+  players weren't tried again until the next version. (If Batocera doesn't answer at
+  all, it already tried again next start.)
+- **For developers:** the screenshot tour now waits until every console's count has
+  loaded before it takes the shelf picture the Ports preview is made from (instead of
+  a fixed 4 seconds), and stops with "TOUR FAILED" if any still says "loading ..."
+  after 60 seconds. `tests/self_list_check.gd` checks the "No game added / updated"
+  answer is tried again. 6 more unit checks.
+- Screenshots retaken with 0.9.1.
 
 ### 0.9.0
 

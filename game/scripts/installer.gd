@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.9.0 - installs and removes games.
+## Homebrew Shelf v0.9.1 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/ (a TIC-80 game's picture is the cover inside its
@@ -451,6 +451,13 @@ func uninstall(slug: String) -> Dictionary:
 
 ## POST to EmulationStation's local service. True if it accepted.
 func _es_post(path: String, xml: String) -> bool:
+	var code: int = await _es_send(path, xml)
+	return code >= 200 and code < 300
+
+
+## POST to EmulationStation's local service, and what it answered: its HTTP status
+## (200 OK, 201 added, 204 "No game added / updated"), or 0 if it didn't answer.
+func _es_send(path: String, xml: String) -> int:
 	var req := HTTPRequest.new()
 	add_child(req)
 	req.timeout = 8.0
@@ -458,10 +465,10 @@ func _es_post(path: String, xml: String) -> bool:
 		["Content-type: application/x-www-form-urlencoded", "Accept: text/plain"], HTTPClient.METHOD_POST, xml)
 	if err != OK:
 		req.queue_free()
-		return false
+		return 0
 	var res: Array = await req.request_completed
 	req.queue_free()
-	return res[0] == HTTPRequest.RESULT_SUCCESS and int(res[1]) >= 200 and int(res[1]) < 300
+	return int(res[1]) if res[0] == HTTPRequest.RESULT_SUCCESS else 0
 
 
 func _registry_path() -> String:

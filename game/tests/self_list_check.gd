@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.9.0 - end-to-end check of Homebrew Shelf listing itself in
+## Homebrew Shelf v0.9.1 - end-to-end check of Homebrew Shelf listing itself in
 ## Batocera's Ports list, in a made-up Ports folder, against a stand-in for
 ## EmulationStation's service.
 ## Run:  godot --headless --path game --script res://tests/self_list_check.gd -- --app-dir=/tmp/ports/.data/HomebrewShelf --es=<mock url>
@@ -35,21 +35,25 @@ func _run() -> void:
 	root.add_child(inst)
 
 	check(SelfListing.ports_for(Updater.app_dir()) == "", "no launcher in the Ports folder: it doesn't list itself")
-	var r: Dictionary = await SelfListing.run(inst._es_post)
+	var r: Dictionary = await SelfListing.run(inst._es_send)
 	check(not r.done and not FileAccess.file_exists(SelfListing.media(ports).image), "... and saves nothing (%s)" % r.why)
 	var f := FileAccess.open(ports.path_join(Updater.LAUNCHER), FileAccess.WRITE)
 	f.store_string("#!/bin/bash\n")
 	f.close()
 	check(SelfListing.ports_for(Updater.app_dir()) == ports, "with HomebrewShelf.sh there, it knows its Ports folder")
 
-	var refused := func(_path: String, _xml: String) -> bool: return false
+	var refused := func(_path: String, _xml: String) -> int: return 0
 	r = await SelfListing.run(refused)
 	check(not r.done and SelfListing.listed_version() == "", "EmulationStation not answering: nothing is recorded, so it tries again next start (%s)" % r.why)
+	var not_taken := func(_path: String, _xml: String) -> int: return 204
+	r = await SelfListing.run(not_taken)
+	check(not r.done and SelfListing.listed_version() == "",
+		"EmulationStation answering 204 (No game added / updated): nothing is recorded, so it tries again next start (%s)" % r.why)
 
 	var sent := []
-	var capture := func(path: String, xml: String) -> bool:
+	var capture := func(path: String, xml: String) -> int:
 		sent.append([path, xml])
-		return true
+		return 200
 	r = await SelfListing.run(capture)
 	check(r.done and sent.size() == 1 and sent[0][0] == "/addgames/ports", "it sends its entry to /addgames/ports")
 	var xml: String = sent[0][1] if sent.size() > 0 else ""
@@ -76,7 +80,7 @@ func _run() -> void:
 	check(r.done and sent.size() == 1 and FileAccess.file_exists(m.marquee), "a picture that has gone is put back, and the entry sent again")
 
 	DirAccess.remove_absolute(Settings.data_dir().path_join("listed.json"))
-	r = await SelfListing.run(inst._es_post)
+	r = await SelfListing.run(inst._es_send)
 	check(r.done, "EmulationStation's service (the stand-in) accepted the entry")
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
