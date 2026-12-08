@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.10.1 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.11.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch --today=2026-12-08
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
@@ -247,7 +247,9 @@ func _run() -> void:
 
 ## BoxedWord, from the TIC-80 beside it and back: the daily word (give --today=2026-12-08,
 ## so it is daily word #8), spelt on the label maker's wheel with the D-pad and A, then
-## Options, How to play and the daily retro game (retro game #8).
+## Options, How to play, the daily retro game (retro game #8) and Library (with the
+## pretend games from tests/fixtures/library put in the ROMs folder for it, and taken
+## out again after).
 func _boxedword() -> void:
 	_press(JOY_BUTTON_DPAD_RIGHT)               # BoxedWord, at the end of the third shelf
 	await _wait(0.4)
@@ -270,7 +272,7 @@ func _boxedword() -> void:
 	await _shot("28_boxedword_won")
 	_press(JOY_BUTTON_B)                        # the menu
 	await _wait(0.6)
-	for i in 4:                                 # past Practice, Retro game and Retro practice
+	for i in 5:                                 # past Practice, Retro game, Retro practice and Library
 		_press(JOY_BUTTON_DPAD_DOWN)
 		await _wait(0.3)
 	_press(JOY_BUTTON_A)                        # Options
@@ -285,7 +287,7 @@ func _boxedword() -> void:
 	await _shot("30_boxedword_help")
 	_press(JOY_BUTTON_B)
 	await _wait(0.6)
-	for i in 3:                                 # up from How to play to Retro game
+	for i in 4:                                 # up from How to play to Retro game
 		_press(JOY_BUTTON_DPAD_UP)
 		await _wait(0.3)
 	_press(JOY_BUTTON_A)                        # today's retro game
@@ -306,11 +308,76 @@ func _boxedword() -> void:
 	await _shot("30b_boxedword_retro_won")
 	_press(JOY_BUTTON_B)                        # the menu
 	await _wait(0.6)
+	var added := _add_library_games()
+	for i in 2:                                 # down to Library
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.3)
+	_press(JOY_BUTTON_A)                        # Library: it looks through the games first
+	await _wait(0.5)
+	for i in 300:
+		if not main.bw._scanning:
+			break
+		await _wait(0.1)
+	await _wait(0.6)
+	await _shot("30c_boxedword_library")
+	_press(JOY_BUTTON_A)                        # Play
+	await _wait(0.8)
+	var lib_name := str(main.bw.state.library.answer)
+	var tries := []
+	for w in Array(main.bw._library_names) + Array(BW.words("RETRO")):
+		if str(w).length() == lib_name.length() and w != lib_name and not tries.has(w) and tries.size() < 4:
+			tries.append(w)
+	while tries.size() < 4:
+		tries.append("z".repeat(lib_name.length()))
+	for w in tries:
+		await _spell(w)
+		_press(JOY_BUTTON_START)
+		await _wait(0.8 + 0.25 * lib_name.length())
+	await _wait(0.4)
+	await _shot("30d_boxedword_library_clue")   # after 4 guesses: which consoles it's on
+	await _spell(lib_name)
+	_press(JOY_BUTTON_START)
+	await _wait(1.4 + 0.25 * lib_name.length())
+	await _shot("30e_boxedword_library_won")
+	_press(JOY_BUTTON_B)                        # the menu
+	await _wait(0.6)
+	for f in added:                             # the pretend games come out again
+		_remove_dir(f)
 	_press(JOY_BUTTON_B)                        # the shelf: its cartridge shows the streak
 	await _wait(1.0)
 	await _shot("31_shelf_boxedword_streak")
 	_press(JOY_BUTTON_DPAD_LEFT)                # back to the TIC-80
 	await _wait(0.4)
+
+
+## Put the pretend games from tests/fixtures/library/roms into the ROMs folder, for
+## Library's screenshots: only console folders that aren't there already. Returns the
+## folders made, to take out again.
+func _add_library_games() -> Array:
+	var from := ProjectSettings.globalize_path("res://tests/fixtures/library/roms")
+	var made := []
+	for sub in DirAccess.get_directories_at(from):
+		var to := Settings.roms_root().path_join(sub)
+		if not DirAccess.dir_exists_absolute(to):
+			_copy_dir(from.path_join(sub), to)
+			made.append(to)
+	return made
+
+
+func _copy_dir(from: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	for f in DirAccess.get_files_at(from):
+		DirAccess.copy_absolute(from.path_join(f), to.path_join(f))
+	for sub in DirAccess.get_directories_at(from):
+		_copy_dir(from.path_join(sub), to.path_join(sub))
+
+
+func _remove_dir(dir: String) -> void:
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	for sub in DirAccess.get_directories_at(dir):
+		_remove_dir(dir.path_join(sub))
+	DirAccess.remove_absolute(dir)
 
 
 ## Spell a word on BoxedWord's letter wheel: Left and Right turn it a letter, Up and Down

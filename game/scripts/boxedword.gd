@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.10.1 - BoxedWord, the word game built into Homebrew Shelf: its rules,
+## Homebrew Shelf v0.11.0 - BoxedWord, the word game built into Homebrew Shelf: its rules,
 ## its words and what it saves. (Its screens are in scripts/boxedword_ui.gd.)
 ##
 ## Guess the hidden six-letter word in six tries (five letters before 0.10.0). After
@@ -11,6 +11,9 @@ extends RefCounted
 ## Retro game (since 0.10.0): the hidden answer is the name of a classic game, one word
 ## of 4 to 8 letters, and any letters count as a guess. A daily one (with its own
 ## streak) and retro practice, as for the words.
+## Library (since 0.11.0): the hidden name is one of the player's own games, one word of
+## 4 to 8 letters, as many as they like, with a clue after 4 guesses: which consoles it's
+## on (scripts/boxedword_library.gd finds the names).
 ## Spelling is US (COLOR) or UK (COLOUR), US to start. It decides which spellings
 ## count as words and which practice words can come up; the daily word is always spelt
 ## the same both ways. A game keeps the spelling and hard mode it started with, so a
@@ -23,7 +26,8 @@ const Settings = preload("res://scripts/settings.gd")
 
 const LETTERS := 6                    # a word's letters (5 before 0.10.0)
 const RETRO_SHORTEST := 4             # a retro game name's letters, at least ...
-const RETRO_LONGEST := 8              # ... and at most
+const RETRO_LONGEST := 8              # ... and at most (a Library name too)
+const LIBRARY_CLUE := 4               # Library's clue shows after this many guesses
 const TRIES := 6
 const NONE := 0
 const PLACE := 1
@@ -36,15 +40,17 @@ const MONTHS := ["January", "February", "March", "April", "May", "June", "July",
 	"August", "September", "October", "November", "December"]
 const WEEKDAYS := ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
-const MODES := ["daily", "practice", "retro", "retro_practice"]
+const MODES := ["daily", "practice", "retro", "retro_practice", "library"]
 
 static var _lists := {}          # "DAILY" etc. -> PackedStringArray
 static var _guesses := {}        # "US" / "UK" -> {word: true}
+static var _blocked := {}        # fingerprint -> true
 
 
 # --- the words --------------------------------------------------------------------------
 ## One of the lists in boxedword_words.gd as words: DAILY, PRACTICE_US, PRACTICE_UK,
-## GUESS_BOTH, GUESS_US, GUESS_UK or RETRO (the retro game names).
+## GUESS_BOTH, GUESS_US, GUESS_UK, RETRO (the retro game names) or BLOCKED (the
+## fingerprints of rude or hurtful words).
 static func words(name: String) -> PackedStringArray:
 	if not _lists.has(name):
 		var lines: Array = []
@@ -56,16 +62,25 @@ static func words(name: String) -> PackedStringArray:
 			"GUESS_US": lines = Words.GUESS_US
 			"GUESS_UK": lines = Words.GUESS_UK
 			"RETRO": lines = Words.RETRO
+			"BLOCKED": lines = Words.BLOCKED
 		var out := PackedStringArray()
 		for line in lines:
 			var s := str(line)
-			if name == "RETRO":                      # names of different lengths, spaced
+			if name == "RETRO" or name == "BLOCKED":   # different lengths, spaced
 				out.append_array(s.split(" ", false))
 				continue
 			for i in range(0, s.length(), LETTERS):
 				out.append(s.substr(i, LETTERS))
 		_lists[name] = out
 	return _lists[name]
+
+
+## {fingerprint: true} for the words that are never answers (Library leaves them out).
+static func blocked() -> Dictionary:
+	if _blocked.is_empty():
+		for h in words("BLOCKED"):
+			_blocked[h] = true
+	return _blocked
 
 
 ## "US" or "UK" (anything else counts as US).
@@ -109,7 +124,8 @@ static func _pick(pool: PackedStringArray, rng: RandomNumberGenerator, avoid: St
 	return w
 
 
-## Whether a retro guess can be checked: as long as the name, plain letters a to z.
+## Whether a retro (or Library) guess can be checked: as long as the name, plain letters
+## a to z.
 ## (Any letters count: there is no list of names to guess from.)
 static func retro_guess_ok(guess: String, name: String) -> bool:
 	return guess.length() == name.length() and _letters_only(guess.to_lower())
@@ -252,7 +268,7 @@ static func date_text(date: Dictionary) -> String:
 
 # --- what is saved ----------------------------------------------------------------------
 ## Everything BoxedWord keeps: the settings, the daily and practice games (words and
-## retro), and the stats. last_daily: the daily number last counted in the stats, so a
+## retro), the Library game (its name and the consoles it's on), and the stats. last_daily: the daily number last counted in the stats, so a
 ## daily game is never counted twice (and a 0.9 player's five-letter game that day
 ## isn't counted again when today's six-letter word is played).
 static func blank() -> Dictionary:
@@ -263,11 +279,13 @@ static func blank() -> Dictionary:
 		"practice": {"answer": "", "guesses": [], "spelling": "US", "hard": false},
 		"retro": {"number": 0, "guesses": [], "hard": false},
 		"retro_practice": {"answer": "", "guesses": [], "hard": false},
+		"library": {"answer": "", "systems": [], "guesses": [], "hard": false},
 		"stats": {"daily_played": 0, "daily_won": 0, "streak": 0, "best": 0, "last_win": -1000000,
 			"last_daily": -1000000, "practice_played": 0, "practice_won": 0, "wins_in": [0, 0, 0, 0, 0, 0],
 			"retro_played": 0, "retro_won": 0, "retro_streak": 0, "retro_best": 0, "retro_last_win": -1000000,
 			"retro_last_daily": -1000000, "retro_practice_played": 0, "retro_practice_won": 0,
-			"retro_wins_in": [0, 0, 0, 0, 0, 0]},
+			"retro_wins_in": [0, 0, 0, 0, 0, 0], "library_played": 0, "library_won": 0,
+			"library_wins_in": [0, 0, 0, 0, 0, 0]},
 	}
 
 
@@ -310,7 +328,17 @@ static func load_state() -> Dictionary:
 		g.guesses = _clean(g.guesses, LETTERS)
 	d.retro.guesses = _clean(d.retro.guesses, retro_name_for(int(d.retro.number)).length())
 	d.retro_practice.guesses = _clean(d.retro_practice.guesses, name.length())
-	for k in ["wins_in", "retro_wins_in"]:
+	var lib := str(d.library.answer).to_lower()
+	if lib.length() < RETRO_SHORTEST or lib.length() > RETRO_LONGEST or not _letters_only(lib):
+		lib = ""
+	d.library.answer = lib
+	d.library.guesses = _clean(d.library.guesses, lib.length()) if lib != "" else []
+	var systems := []
+	for s in d.library.systems:                          # console folders: text only
+		if s is String:
+			systems.append(s)
+	d.library.systems = systems
+	for k in ["wins_in", "retro_wins_in", "library_wins_in"]:
 		var wins := []
 		for i in TRIES:
 			wins.append(int(d.stats[k][i]) if i < (d.stats[k] as Array).size() else 0)
@@ -372,12 +400,12 @@ static func take_settings(state: Dictionary, game: Dictionary) -> void:
 		game.hard = state.hard
 
 
-## Count a finished game in the stats: mode is "daily", "practice", "retro" or
-## "retro_practice". Wins in a row on the daily word (or the daily retro game) make its
-## streak. A daily number is only ever counted once.
+## Count a finished game in the stats: mode is "daily", "practice", "retro",
+## "retro_practice" or "library". Wins in a row on the daily word (or the daily retro
+## game) make its streak. A daily number is only ever counted once.
 static func record(state: Dictionary, mode: String, won: bool, tries: int, number: int) -> void:
 	var s: Dictionary = state.stats
-	var p := "retro_" if mode.begins_with("retro") else ""
+	var p := "retro_" if mode.begins_with("retro") else ("library_" if mode == "library" else "")
 	if mode == "daily" or mode == "retro":
 		var played := "daily_played" if p == "" else "retro_played"
 		var wins := "daily_won" if p == "" else "retro_won"
@@ -392,6 +420,10 @@ static func record(state: Dictionary, mode: String, won: bool, tries: int, numbe
 			s[p + "best"] = maxi(int(s[p + "best"]), int(s[p + "streak"]))
 		else:
 			s[p + "streak"] = 0
+	elif mode == "library":
+		s.library_played = int(s.library_played) + 1
+		if won:
+			s.library_won = int(s.library_won) + 1
 	else:
 		s[p + "practice_played"] = int(s[p + "practice_played"]) + 1
 		if won:

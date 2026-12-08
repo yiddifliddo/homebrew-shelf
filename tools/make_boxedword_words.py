@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.10.1 - makes BoxedWord's word lists (game/scripts/boxedword_words.gd)
+"""Homebrew Shelf v0.11.0 - makes BoxedWord's word lists (game/scripts/boxedword_words.gd)
 from SCOWL, Kevin Atkinson's free English word lists (http://wordlist.aspell.net/), and
 its retro game names from tools/boxedword_retro.txt.
 
@@ -27,6 +27,9 @@ What it makes (every word is six letters, a to z; five before 0.10.0):
     classic games, 4 to 8 letters, shuffled once (with the same seed) into the order
     the daily retro games come up. Any letters count as a guess in retro mode, so there
     is no guess list for them.
+  - the blocked words' fingerprints (since 0.11.0): tools/boxedword_blocked.txt, for
+    Library mode, which takes its names from the player's own games and leaves out any
+    whose fingerprint is on the list.
 """
 import hashlib
 import os
@@ -141,6 +144,13 @@ def retro_names() -> list:
     return names
 
 
+def blocked_lines(hashes: set) -> str:
+    """The fingerprints, sorted, four to a line with a space between them."""
+    out = sorted(hashes)
+    lines = ['\t"%s",' % " ".join(out[i:i + 4]) for i in range(0, len(out), 4)]
+    return "[\n" + "\n".join(lines) + "\n]"
+
+
 def main() -> None:
     if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
@@ -181,9 +191,10 @@ def main() -> None:
     random.Random(SEED).shuffle(retro)
 
     text = '''extends RefCounted
-## Homebrew Shelf v0.10.1 - BoxedWord's words, made by tools/make_boxedword_words.py from
+## Homebrew Shelf v0.11.0 - BoxedWord's words, made by tools/make_boxedword_words.py from
 ## SCOWL %s (Kevin Atkinson's free English word lists; licence in licenses/SCOWL.txt),
-## and its retro game names, from tools/boxedword_retro.txt.
+## its retro game names, from tools/boxedword_retro.txt, and the blocked words'
+## fingerprints, from tools/boxedword_blocked.txt.
 ## Don't edit by hand: run the tool again. Each line holds %d six-letter words, run
 ## together (RETRO: %d names, with a space between them).
 
@@ -203,11 +214,15 @@ const GUESS_UK := %s
 ## Retro game names (4 to 8 letters), in the order the daily retro games come up.
 ## Retro practice picks from them too.
 const RETRO := %s
+
+## SHA-256 fingerprints of rude or hurtful words (tools/boxedword_blocked.txt), so the
+## words themselves aren't written out: Library mode never uses a name on this list.
+const BLOCKED := %s
 ''' % (version, PER_LINE, PER_LINE, chunks(daily), chunks(practice_us), chunks(practice_uk),
-       chunks(guess_both), chunks(guess_us), chunks(guess_uk), spaced(retro))
+       chunks(guess_both), chunks(guess_us), chunks(guess_uk), spaced(retro), blocked_lines(block))
     open(OUT, "w", encoding="utf-8", newline="\n").write(text)
-    print("SCOWL %s: %d daily words, %d + %d practice extras (US, UK), %d + %d + %d guesses (both, US, UK); %d retro game names"
-          % (version, len(daily), len(practice_us), len(practice_uk), len(guess_both), len(guess_us), len(guess_uk), len(retro)))
+    print("SCOWL %s: %d daily words, %d + %d practice extras (US, UK), %d + %d + %d guesses (both, US, UK); %d retro game names; %d blocked fingerprints"
+          % (version, len(daily), len(practice_us), len(practice_uk), len(guess_both), len(guess_us), len(guess_uk), len(retro), len(block)))
     print("wrote " + os.path.relpath(OUT, ROOT))
 
 

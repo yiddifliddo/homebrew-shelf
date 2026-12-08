@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.10.1 - the start-up screen.
+## Homebrew Shelf v0.11.0 - the start-up screen.
 ##
 ## An old TV switching on (a white line that opens into the picture), the sunset
 ## stripes sliding in, the logo dropping onto a wood-grain panel, the version, and

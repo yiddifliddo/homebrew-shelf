@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.10.1 - checks that every game fits on the screen: each game on the
+## Homebrew Shelf v0.11.0 - checks that every game fits on the screen: each game on the
 ## GitHub list (and any Homebrew Hub games saved in a cache folder) is shown in a
 ## console's games list and on its details screen in the real app. Neither screen may be
 ## wider than the 1920 x 1080 picture or run off the bottom (so Install and Back stay in
@@ -273,9 +273,50 @@ func _boxedword(app: Node, width: float, height: float) -> void:
 		bw.typing = ""
 		bw._refresh_game()
 		await _bw_fits(app, "bw_game (retro won, %d letters)" % size, width, height, bad)
+	# Library: an eight-letter name, the clue at its longest, and huge numbers
+	var keep_lib: Dictionary = bw._library
+	var keep_names: PackedStringArray = bw._library_names
+	var keep_loaded: bool = bw._library_loaded
+	var long_day := int(Time.get_unix_time_from_datetime_dict({"year": 2026, "month": 9, "day": 30, "hour": 12, "minute": 0, "second": 0}))
+	bw._library = {"version": 1, "games": 1234567, "scanned": long_day, "names": {"wordtris": ["gba", "ngpc", "wswanc", "pcenginecd", "gb"]}}
+	bw._library_names = PackedStringArray()
+	bw._library_names.resize(123456)
+	bw._library_loaded = true
+	st.library = {"answer": "wordtris", "systems": ["gba", "ngpc", "wswanc", "pcenginecd", "gb", "nes", "snes", "psx", "n64",
+		"megadrive", "gamegear", "saturn", "dreamcast", "lynx"], "guesses": ["abcdefgh", "bcdefghi", "cdefghij", "defghijk"], "hard": true}
+	bw.mode = "library"
+	bw.typing = "wordtri"
+	app._show("bw_game")
+	bw._refresh_game()
+	bw._msg.text = "Hard mode: use the W you found."
+	await _bw_fits(app, "bw_game (library, clue)", width, height, bad)
+	st.library.guesses.append_array(["efghijkl", "fghijklm"])
+	bw.typing = ""
+	bw._refresh_game()
+	await _bw_fits(app, "bw_game (library lost, huge stats)", width, height, bad)
+	for b in bw._after.get_children():
+		if heights and (b as Control).get_global_rect().end.y > bottom + 0.5:
+			bad.append("the %s button runs off the bottom (Library)" % (b as Button).text)
+	bw._scanning = true
+	bw._scan_progress = [999, 999, 1234567, "ngpc"]
+	bw.show_library()
+	await _bw_fits(app, "bw_library (looking)", width, height, bad)
+	bw._scanning = false
+	bw._refresh_library()
+	await _bw_fits(app, "bw_library (found)", width, height, bad)
+	for b in bw._lib_buttons.get_children():
+		if heights and (b as Control).get_global_rect().end.y > bottom + 0.5:
+			bad.append("the %s button runs off the bottom (Library's screen)" % (b as Button).text)
+	bw._library_names = PackedStringArray()
+	bw._refresh_library()
+	await _bw_fits(app, "bw_library (no names)", width, height, bad)
+	bw._library_names.resize(123456)
 	bw.mode = "daily"
 	bw.show_options()
 	await _bw_fits(app, "bw_options", width, height, bad)
+	bw._library = keep_lib
+	bw._library_names = keep_names
+	bw._library_loaded = keep_loaded
 	bw.show_help()
 	await _bw_fits(app, "bw_help", width, height, bad)
 	bw.state = keep

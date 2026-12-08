@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.10.1 - BoxedWord's sounds, made in code (no recording is used):
+## Homebrew Shelf v0.11.0 - BoxedWord's sounds, made in code (no recording is used):
 ## the letter wheel clicking round a notch, a crunch as a letter is stamped into the
 ## label tape, a wooden tap when a letter is taken off, a knock as each tile turns over,
 ## a bright "ta-DA" with a sparkle as each letter turns green (a note higher for each green

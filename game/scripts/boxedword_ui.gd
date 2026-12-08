@@ -1,13 +1,16 @@
 extends Node
-## Homebrew Shelf v0.10.1 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
+## Homebrew Shelf v0.11.0 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
 ## makes this and it adds its screens to the app). The rules and the saving are in
 ## scripts/boxedword.gd, the sounds in scripts/boxedword_sound.gd.
-##   bw_menu     Daily word, Practice, Retro game, Retro practice, Options, How to play,
-##               and the stats
+##   bw_menu     Daily word, Practice, Retro game, Retro practice, Library, Options,
+##               How to play, and the stats
 ##   bw_game     the wooden box of letter tiles and the label maker; the stats when it's
-##               over. Words are six letters; a retro game's name is 4 to 8, and the
-##               tiles get smaller to fit a long one.
-##   bw_options  spelling (US or UK) and hard mode
+##               over. Words are six letters; a retro game's name (or a Library one) is
+##               4 to 8, and the tiles get smaller to fit a long one.
+##   bw_library  Library (since 0.11.0): looking through the player's own games for names
+##               (the first time, or again from Options), how far it's got, and what it
+##               found. It carries on if B goes back to the menu.
+##   bw_options  spelling (US or UK), hard mode, and looking through the games again
 ##   bw_help     how to play
 ## Marks have a shape as well as a colour, so they can be told apart without colour:
 ## right place = a solid green tile, somewhere else = a light tile with a thick orange
@@ -24,6 +27,8 @@ extends Node
 ## and Space, Backspace, Enter and Esc.
 
 const BW = preload("res://scripts/boxedword.gd")
+const BWLib = preload("res://scripts/boxedword_library.gd")
+const Settings = preload("res://scripts/settings.gd")
 const BWSound = preload("res://scripts/boxedword_sound.gd")
 const UiTheme = preload("res://scripts/ui_theme.gd")
 
@@ -44,7 +49,7 @@ const WIN_WORDS := ["First try! Unbelievable.", "Two tries. Brilliant!", "Three 
 
 var main: Node
 var state: Dictionary
-var mode := "daily"                   # the game on screen: "daily", "practice", "retro" or "retro_practice"
+var mode := "daily"                   # the game on screen: "daily", "practice", "retro", "retro_practice" or "library"
 var typing := ""                      # the word being typed
 var rng := RandomNumberGenerator.new()
 var _date: Dictionary
@@ -55,7 +60,7 @@ var _cheers: Array = []               # one player for each celebration note, so
 var _busy := false                    # while the tiles turn over
 
 var _menu_buttons := {}
-const MENU := ["daily", "practice", "retro", "retro_practice", "options", "help"]
+const MENU := ["daily", "practice", "retro", "retro_practice", "library", "options", "help"]
 var _menu_focus := "daily"
 var _menu_stats: VBoxContainer
 
@@ -74,7 +79,20 @@ var _stick := {}                      # the analog stick: which directions are p
 
 var _opt_spelling: Button
 var _opt_hard: Button
+var _opt_library: Button
+var _opt_library_note: Label
 var _opt_sound: Label
+
+var _library := {}                    # what the last look through the games found (see boxedword_library.gd)
+var _library_names := PackedStringArray()
+var _scan_thread: Thread
+var _scanning := false
+var _scan_progress := [0, 0, 0, ""]   # folders done, all folders, games so far, the folder just done
+var _lib_status: Label
+var _lib_count: Label
+var _lib_buttons: HBoxContainer
+var _library_loaded := false
+var _scan_stop := [false]              # set to stop looking (the app is closing)
 
 
 ## A box of letter tiles: the game's 6 rows, the menu's, and How to play's examples.
@@ -467,6 +485,7 @@ func build() -> void:
 	_build_game()
 	_build_options()
 	_build_help()
+	_build_library()
 
 
 # --- shared --------------------------------------------------------------------------
@@ -532,10 +551,15 @@ func streak_text() -> String:
 	return ("Streak %d" % s) if s > 0 else " "
 
 
-## The stats for words, or for retro games.
-func _stat_lines(into: VBoxContainer, size: int, retro: bool = false) -> void:
+## The stats for words, retro games ("retro") or Library ("library").
+func _stat_lines(into: VBoxContainer, size: int, kind: String = "words") -> void:
 	var s: Dictionary = state.stats
-	if retro:
+	if kind == "library":
+		into.add_child(UiTheme.label("Library:  played %d  ·  won %d" % [s.library_played, s.library_won], size, UiTheme.CREAM))
+		into.add_child(UiTheme.label("%s names from your %s games" % [BWLib.grouped(_library_names.size()),
+			BWLib.grouped(int(_library.get("games", 0)))], size, UiTheme.CREAM))
+		return
+	if kind == "retro":
 		into.add_child(UiTheme.label("Retro game:  played %d  ·  won %d  ·  streak %d  ·  best %d" % [
 			s.retro_played, s.retro_won, BW.streak_now(state, _number(), true), s.retro_best], size, UiTheme.CREAM))
 		into.add_child(UiTheme.label("Retro practice:  played %d  ·  won %d" % [s.retro_practice_played, s.retro_practice_won], size, UiTheme.CREAM))
@@ -545,10 +569,12 @@ func _stat_lines(into: VBoxContainer, size: int, retro: bool = false) -> void:
 	into.add_child(UiTheme.label("Practice:  played %d  ·  won %d" % [s.practice_played, s.practice_won], size, UiTheme.CREAM))
 
 
-## Wins in 1 to 6 tries, as bars (words, or retro games).
-func _win_bars(into: VBoxContainer, retro: bool = false) -> void:
+## Wins in 1 to 6 tries, as bars (words, retro games or Library).
+func _win_bars(into: VBoxContainer, kind: String = "words") -> void:
 	into.add_child(UiTheme.label("Wins in ... tries", 24, UiTheme.TAN))
-	var wins: Array = state.stats.retro_wins_in if retro else state.stats.wins_in
+	var wins: Array = state.stats.wins_in
+	if kind != "words":
+		wins = state.stats[kind + "_wins_in"]
 	var most := 1
 	for n in wins:
 		most = maxi(most, int(n))
@@ -589,18 +615,18 @@ func _build_menu() -> void:
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	right.add_theme_constant_override("separation", 14)
+	right.add_theme_constant_override("separation", 12)
 	row.add_child(right)
 	right.add_child(UiTheme.logo("BoxedWord", 84))
-	right.add_child(main._wrap("A word game, made by Yiddifliddi for Homebrew Shelf. Guess the hidden six-letter word, or a retro game's name, in six tries.", 26, UiTheme.TAN))
+	right.add_child(main._wrap("A word game, made by Yiddifliddi for Homebrew Shelf. Guess the hidden six-letter word, or a game's name, in six tries.", 26, UiTheme.TAN))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 6)
 	right.add_child(gap)
 	var actions := {"daily": open_daily, "practice": open_practice, "retro": open_retro,
-		"retro_practice": open_retro_practice, "options": show_options, "help": show_help}
+		"retro_practice": open_retro_practice, "library": open_library, "options": show_options, "help": show_help}
 	for key in MENU:
 		var b := _button("", 720, actions[key])
-		b.custom_minimum_size.y = 68
+		b.custom_minimum_size.y = 64                  # seven to fit (68 for six before 0.11.0)
 		b.add_theme_font_size_override("font_size", 31)
 		b.focus_entered.connect(func(): _menu_focus = key)
 		right.add_child(b)
@@ -629,6 +655,7 @@ func _refresh_menu() -> void:
 	(_menu_buttons.retro as Button).text = "%s  ·  %s" % [BW.retro_title(n), _note(state.retro, BW.retro_name(today), n)]
 	(_menu_buttons.practice as Button).text = "Practice  ·  carry on" if _going(state.practice) else "Practice  ·  a new word"
 	(_menu_buttons.retro_practice as Button).text = "Retro practice  ·  carry on" if _going(state.retro_practice) else "Retro practice  ·  a new game"
+	(_menu_buttons.library as Button).text = "Library  ·  " + _library_note()
 	(_menu_buttons.options as Button).text = "Options"
 	(_menu_buttons.help as Button).text = "How to play"
 	_clear(_menu_stats)
@@ -639,7 +666,8 @@ func _refresh_menu() -> void:
 		s.retro_won, s.retro_played, BW.streak_now(state, n, true), s.retro_best], 26, UiTheme.CREAM))
 	_menu_stats.add_child(main._wrap("Practice: won %d of %d  ·  Retro practice: won %d of %d" % [
 		s.practice_won, s.practice_played, s.retro_practice_won, s.retro_practice_played], 24, UiTheme.TAN))
-	_menu_stats.add_child(main._wrap("Spelling: %s  ·  Hard mode: %s" % [state.spelling, "on" if state.hard else "off"], 24, UiTheme.TAN))
+	_menu_stats.add_child(main._wrap("Library: won %d of %d  ·  Spelling: %s  ·  Hard mode: %s" % [
+		s.library_won, s.library_played, state.spelling, "on" if state.hard else "off"], 24, UiTheme.TAN))
 
 
 ## How today's daily game stands, for its menu button.
@@ -654,6 +682,17 @@ func _note(game: Dictionary, answer: String, n: int) -> String:
 	if not (game.guesses as Array).is_empty():
 		return "%d of 6 tries used" % (game.guesses as Array).size()
 	return "ready"
+
+
+## How Library stands, for its menu button.
+func _library_note() -> String:
+	if _scanning:
+		return "looking through your games"
+	if _library_data().is_empty():
+		return "your own games"
+	if _library_names.is_empty():
+		return "no names found"
+	return "carry on" if _going(state.library) else "a new game"
 
 
 ## A practice game that's been started and isn't over.
@@ -687,7 +726,7 @@ func _build_game() -> void:
 	_tags.add_theme_constant_override("separation", 10)
 	_tags.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(_tags)
-	_date_label = UiTheme.label("", 28, UiTheme.TAN)
+	_date_label = main._wrap("", 28, UiTheme.TAN)       # Library's clue can take two lines
 	right.add_child(_date_label)
 	_key = HBoxContainer.new()                        # what the marks mean, always on show
 	_key.add_theme_constant_override("separation", 10)
@@ -782,6 +821,16 @@ func _retro() -> bool:
 	return mode.begins_with("retro")
 
 
+## A game's name to guess (retro or Library), not a word: any letters count.
+func _named() -> bool:
+	return _retro() or mode == "library"
+
+
+## Which stats the game on screen counts in: "words", "retro" or "library".
+func _kind() -> String:
+	return "retro" if _retro() else ("library" if mode == "library" else "words")
+
+
 func open_daily() -> void:
 	mode = "daily"
 	_open_game()
@@ -802,6 +851,18 @@ func open_retro_practice() -> void:
 	_open_game()
 
 
+## Library: the first time, it looks through the games first (bw_library shows how far
+## it's got, then Play). If it found no names, that screen says so.
+func open_library() -> void:
+	if _scanning or _library_data().is_empty() or _library_names.is_empty():
+		if not _scanning and _library_data().is_empty():
+			start_scan()
+		show_library()
+		return
+	mode = "library"
+	_open_game()
+
+
 func _open_game() -> void:
 	_date = BW.today()
 	match mode:
@@ -814,8 +875,8 @@ func _open_game() -> void:
 			var over := str(p.answer) != "" and BW.result(p.guesses, str(p.answer)) != 0
 			if str(p.answer) == "" or over or ((p.guesses as Array).is_empty() and BW.spelling_of(str(p.spelling)) != state.spelling):
 				_new_practice()
-		"retro_practice":
-			var p: Dictionary = state.retro_practice
+		"retro_practice", "library":
+			var p: Dictionary = state[mode]
 			if str(p.answer) == "" or BW.result(p.guesses, str(p.answer)) != 0:
 				_new_practice()
 	BW.take_settings(state, _game())
@@ -827,6 +888,13 @@ func _open_game() -> void:
 
 
 func _new_practice() -> void:
+	if mode == "library":
+		var l: Dictionary = state.library
+		l.answer = BWLib.pick(_library_names, rng, str(l.answer))
+		l.systems = ((_library.names as Dictionary).get(l.answer, []) as Array).duplicate()
+		l.guesses = []
+		l.hard = state.hard
+		return
 	if mode == "retro_practice":
 		var r: Dictionary = state.retro_practice
 		r.answer = BW.random_retro(rng, str(r.answer))
@@ -861,13 +929,16 @@ func _refresh_game() -> void:
 		"daily": _title.text = BW.daily_title(int(state.daily.number))
 		"retro": _title.text = BW.retro_title(int(state.retro.number))
 		"practice": _title.text = "Practice"
+		"library": _title.text = "Library"
 		_: _title.text = "Retro practice"
 	match mode:
 		"practice": _date_label.text = "As many words as you like"
 		"retro_practice": _date_label.text = "As many games as you like"
+		"library": _date_label.text = _clue_text()
 		_: _date_label.text = BW.date_text(_date)
+	_date_label.add_theme_color_override("font_color", UiTheme.MUSTARD if mode == "library" and _clue_shown() else UiTheme.TAN)
 	_clear(_tags)
-	if _retro():                                     # names are the same in US and UK
+	if _named():                                     # names are the same in US and UK
 		_tags.add_child(UiTheme.chip("%d LETTERS" % n, UiTheme.MUSTARD, UiTheme.ESPRESSO, 24, 14, 2))
 	else:
 		_tags.add_child(UiTheme.chip(str(g.spelling), UiTheme.CREAM, UiTheme.ESPRESSO, 24, 14, 2))
@@ -888,13 +959,13 @@ func _refresh_game() -> void:
 	if res == 1:
 		_msg.text = WIN_WORDS[(g.guesses as Array).size() - 1]
 	else:
-		_msg.text = "Out of tries. The %s was %s." % ["game" if _retro() else "word", _answer().to_upper()]
-	_stat_lines(_stats, 26, _retro())
-	_win_bars(_stats, _retro())
+		_msg.text = "Out of tries. The %s was %s." % ["game" if _named() else "word", _answer().to_upper()]
+	_stat_lines(_stats, 26, _kind())
+	_win_bars(_stats, _kind())
 	var first: Button
 	match mode:
 		"practice": first = _button("Next word", 360, _next_word)
-		"retro_practice": first = _button("Next game", 360, _next_word)
+		"retro_practice", "library": first = _button("Next game", 360, _next_word)
 		"retro": first = _button("Retro practice", 360, open_retro_practice)
 		_: first = _button("Practice", 360, open_practice)
 	first.alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -910,6 +981,23 @@ func _refresh_game() -> void:
 		b.focus_neighbor_top = b.get_path_to(b)
 		b.focus_neighbor_bottom = b.get_path_to(b)
 	first.grab_focus.call_deferred()
+
+
+## Library's clue: once 4 guesses are in (or the game is over), which consoles the game
+## is on; before that, when it will show.
+func _clue_shown() -> bool:
+	var g: Dictionary = state.library
+	return (g.guesses as Array).size() >= BW.LIBRARY_CLUE or BW.result(g.guesses, str(g.answer)) != 0
+
+
+func _clue_text() -> String:
+	var g: Dictionary = state.library
+	if not _clue_shown():
+		return "From your own games  ·  a clue after %d guesses" % BW.LIBRARY_CLUE
+	var c := BWLib.clue(g.systems)
+	if BW.result(g.guesses, str(g.answer)) != 0:
+		return c
+	return "Clue: " + c.left(1).to_lower() + c.substr(1)
 
 
 func _next_word() -> void:
@@ -956,8 +1044,8 @@ func enter() -> void:
 	var problem := ""
 	var n := _answer().length()
 	if typing.length() < n:
-		problem = "Not enough letters: the %s has %s." % ["name" if _retro() else "word", NUMBER_WORDS.get(n, str(n))]
-	elif _retro():                                   # any letters count as a retro guess
+		problem = "Not enough letters: the %s has %s." % ["name" if _named() else "word", NUMBER_WORDS.get(n, str(n))]
+	elif _named():                                   # any letters count as a retro or Library guess
 		if g.hard:
 			problem = BW.hard_problem(typing, BW.rows_for(g.guesses, _answer()))
 	elif not BW.is_word(typing, str(g.spelling)):
@@ -1016,6 +1104,8 @@ func _turned(res: int, row: int) -> void:
 		tw.tween_callback(func(): _board.hop_row = -1)
 	elif res == -1:
 		_play("buzz")
+	elif mode == "library" and row + 1 == BW.LIBRARY_CLUE:     # the clue has just come up
+		_play("tap")
 
 
 func back() -> void:
@@ -1043,19 +1133,26 @@ func _build_options() -> void:
 	_opt_hard = _button("", 720, _toggle_hard)
 	col.add_child(_opt_hard)
 	col.add_child(main._wrap("Every letter you've found has to be used in your next guesses: a solid green letter in the same place, and a ringed letter somewhere.", 26, UiTheme.TAN))
+	var gap_l := Control.new()
+	gap_l.custom_minimum_size = Vector2(0, 18)
+	col.add_child(gap_l)
+	_opt_library = _button("Library:  look through my games again", 720, _look_again)
+	col.add_child(_opt_library)
+	_opt_library_note = main._wrap("", 26, UiTheme.TAN)
+	col.add_child(_opt_library_note)
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(0, 18)
 	col.add_child(gap2)
 	_opt_sound = UiTheme.label("", 28, UiTheme.CREAM)
 	col.add_child(_opt_sound)
 	col.add_child(main._wrap("A change starts with your next word: a game you've started keeps its spelling and hard mode.", 26, UiTheme.MUSTARD))
-	for b in [_opt_spelling, _opt_hard]:
+	var opts := [_opt_spelling, _opt_hard, _opt_library]
+	for i in opts.size():
+		var b: Button = opts[i]
 		b.focus_neighbor_left = b.get_path_to(b)
 		b.focus_neighbor_right = b.get_path_to(b)
-	_opt_spelling.focus_neighbor_top = _opt_spelling.get_path_to(_opt_spelling)
-	_opt_spelling.focus_neighbor_bottom = _opt_spelling.get_path_to(_opt_hard)
-	_opt_hard.focus_neighbor_top = _opt_hard.get_path_to(_opt_spelling)
-	_opt_hard.focus_neighbor_bottom = _opt_hard.get_path_to(_opt_hard)
+		b.focus_neighbor_top = b.get_path_to(opts[maxi(0, i - 1)])
+		b.focus_neighbor_bottom = b.get_path_to(opts[mini(opts.size() - 1, i + 1)])
 
 
 func show_options() -> void:
@@ -1068,6 +1165,7 @@ func show_options() -> void:
 func _refresh_options() -> void:
 	_opt_spelling.text = "Spelling:  %s   ◀ ▶" % state.spelling
 	_opt_hard.text = "Hard mode:  %s" % ("On" if state.hard else "Off")
+	_opt_library_note.text = _library_summary()
 	_opt_sound.text = "Sound: %s. Press X on the shelf to turn it %s." % (["On", "off"] if main._sound_on else ["Off", "on"])
 
 
@@ -1083,6 +1181,170 @@ func _toggle_hard() -> void:
 	BW.save_state(state)
 	_refresh_options()
 	_play("tap")
+
+
+# --- library ---------------------------------------------------------------------------
+func _build_library() -> void:
+	var v: VBoxContainer = main._screen_root("bw_library")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 80)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
+	var left := VBoxContainer.new()
+	left.alignment = BoxContainer.ALIGNMENT_CENTER
+	left.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	row.add_child(left)
+	var demo := Tiles.new(80.0, 12.0, 1, 7)
+	demo.rows = [{"word": "library", "marks": [2, 2, 1, 2, 0, 2, 2]}]
+	left.add_child(_box(demo, 30.0))
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation", 16)
+	row.add_child(right)
+	right.add_child(UiTheme.heading("Library", 64, UiTheme.CREAM))
+	right.add_child(main._wrap("Guess the names of your own games: one word of 4 to 8 letters, like TETRIS. Any letters count, and after %d guesses a clue shows which consoles it's on." % BW.LIBRARY_CLUE, 28, UiTheme.CREAM))
+	right.add_child(main._wrap("The names come from the game lists and ROM folders on this Batocera (%s). They're looked through once and remembered: after adding games, choose Look through my games again in Options. Nothing is sent anywhere." % Settings.roms_root(), 24, UiTheme.TAN))
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 8)
+	right.add_child(gap)
+	_lib_status = main._wrap("", 32, UiTheme.MUSTARD)
+	right.add_child(_lib_status)
+	_lib_count = main._wrap("", 26, UiTheme.CREAM)
+	right.add_child(_lib_count)
+	_lib_buttons = HBoxContainer.new()
+	_lib_buttons.add_theme_constant_override("separation", 20)
+	right.add_child(_lib_buttons)
+
+
+func show_library() -> void:
+	main._show("bw_library")
+	_refresh_library()
+
+
+func _refresh_library() -> void:
+	_clear(_lib_buttons)
+	if _scanning:
+		main._case("BOXEDWORD", [["B", "Menu"]])
+		_lib_status.text = "Looking through your games ..."
+		var p := _scan_progress
+		if int(p[1]) > 0:
+			_lib_count.text = "%s so far  ·  %s (%d of %d)" % [_count(int(p[2]), "game"), BWLib.console_name(str(p[3])), p[0], p[1]]
+		else:
+			_lib_count.text = "Starting ..."
+		get_viewport().gui_release_focus()
+		return
+	main._case("BOXEDWORD", [["D-pad", "Choose"], ["A", "OK"], ["B", "Menu"]])
+	var games := int(_library_data().get("games", 0))
+	var buttons := []
+	if not _library_names.is_empty():
+		_lib_status.text = "Found %s in your %s." % [_count(_library_names.size(), "name"), _count(games, "game")]
+		_lib_count.text = "Looked on %s." % _scan_date()
+		buttons = [["Play", open_library], ["Menu", show_menu]]
+	else:
+		if games > 0:
+			_lib_status.text = "No names found: none of your %s has a one-word name of 4 to 8 letters." % _count(games, "game")
+		else:
+			_lib_status.text = "No games found in %s." % Settings.roms_root()
+		_lib_count.text = "Library uses the games on this Batocera. Add some, then look again."
+		buttons = [["Look again", _look_again], ["Menu", show_menu]]
+	for b in buttons:
+		var btn := _button(str(b[0]), 300, b[1])
+		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lib_buttons.add_child(btn)
+	var kids := _lib_buttons.get_children()
+	for i in kids.size():
+		var btn: Button = kids[i]
+		btn.focus_neighbor_left = btn.get_path_to(kids[maxi(0, i - 1)])
+		btn.focus_neighbor_right = btn.get_path_to(kids[mini(kids.size() - 1, i + 1)])
+		btn.focus_neighbor_top = btn.get_path_to(btn)
+		btn.focus_neighbor_bottom = btn.get_path_to(btn)
+	(kids[0] as Button).grab_focus.call_deferred()
+
+
+## "1 game", "12,345 games"
+func _count(n: int, thing: String) -> String:
+	return "%s %s%s" % [BWLib.grouped(n), thing, "" if n == 1 else "s"]
+
+
+## The day the games were last looked through: "Tuesday 8 December".
+func _scan_date() -> String:
+	var t := Time.get_datetime_dict_from_unix_time(int(_library_data().get("scanned", 0)))
+	return BW.date_text({"year": int(t.year), "month": int(t.month), "day": int(t.day)})
+
+
+## For Options: when the games were last looked through, and what was found.
+func _library_summary() -> String:
+	if _scanning:
+		return "Looking through your games now."
+	if _library_data().is_empty():
+		return "Library looks through your games the first time you play it."
+	return "Last looked on %s: %s from %s. Look again after adding games." % [_scan_date(),
+		_count(_library_names.size(), "name"), _count(int(_library.get("games", 0)), "game")]
+
+
+func _look_again() -> void:
+	start_scan()
+	show_library()
+
+
+## What the last look found, read from its file the first time it's wanted.
+func _library_data() -> Dictionary:
+	if not _library_loaded:
+		_library_loaded = true
+		_set_library(BWLib.load_cache())
+	return _library
+
+
+func _set_library(lib: Dictionary) -> void:
+	_library = lib
+	var keys: Array = (lib.get("names", {}) as Dictionary).keys()
+	keys.sort()                                   # the same order every time, for the tests
+	_library_names = PackedStringArray(keys)
+
+
+## Look through the games on another thread, so the screens keep moving. B can go back
+## to the menu while it does.
+func start_scan() -> void:
+	if _scanning:
+		return
+	_library_data()
+	_scanning = true
+	_scan_progress = [0, 0, 0, ""]
+	_scan_stop = [false]
+	var root := Settings.roms_root()
+	var blocked := BW.blocked()
+	var step := _scan_step
+	var stop := _scan_stop
+	_scan_thread = Thread.new()
+	_scan_thread.start(func(): _scan_done.call_deferred(BWLib.scan(root, blocked, step, stop)))
+
+
+func _scan_step(done: int, total: int, games: int, system: String) -> void:
+	_scan_progress = [done, total, games, system]
+	if main and str(main._screen) == "bw_library" and _scanning:
+		_refresh_library()
+
+
+func _scan_done(lib: Dictionary) -> void:
+	if _scan_thread != null:
+		_scan_thread.wait_to_finish()
+	_scan_thread = null
+	_scanning = false
+	if lib.get("stopped", false):
+		return
+	BWLib.save_cache(lib)
+	_set_library(lib)
+	match str(main._screen):
+		"bw_library": _refresh_library()
+		"bw_menu": _refresh_menu()
+		"bw_options": _refresh_options()
+
+
+func _exit_tree() -> void:
+	if _scan_thread != null and _scan_thread.is_started():
+		_scan_stop[0] = true                        # it stops after the folder it's on
+		_scan_thread.wait_to_finish()
 
 
 # --- how to play -----------------------------------------------------------------------
@@ -1103,6 +1365,7 @@ func _build_help() -> void:
 		"A letter can be in the word more than once. Used more times than the word has it, the extra ones are dark.",
 		"Daily word: one a day, the same for everyone, with a streak for days in a row. Practice: as many as you like.",
 		"Retro game: guess a classic 70s to 90s game's name, one word of 4 to 8 letters (the tiles show how many). Any letters count. One a day with its own streak, and retro practice.",
+		"Library: the same, with names from your own games on this Batocera. After 4 guesses a clue shows which consoles it's on.",
 		"Hard mode (in Options): every letter you've found has to be used in your next guesses.",
 		"The label maker: Left and Right turn the wheel one letter (hold to keep turning), Up and Down five. A stamps the letter at the pointer, B takes the last one off, Start enters it and Select goes to the menu (your game is kept).",
 		"A USB keyboard works too: type the letters, then Enter. Backspace deletes and Esc goes to the menu."]:

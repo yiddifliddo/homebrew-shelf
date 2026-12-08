@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.10.1 - developer tool: draws Homebrew Shelf's own pictures with the
+## Homebrew Shelf v0.11.0 - developer tool: draws Homebrew Shelf's own pictures with the
 ## app's own drawing code (wood grain, logo, sunset stripes), into game/art/:
 ##   splash.png   1920 x 1080  shown by Godot from the moment the app starts, until the
 ##                             start-up screen begins (project setting boot_splash/image)

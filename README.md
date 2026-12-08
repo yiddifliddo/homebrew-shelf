@@ -9,7 +9,7 @@
 > only game that comes with Homebrew Shelf is BoxedWord, a word game made for it.
 > Homebrew Shelf never provides BIOS files or commercial games.
 
-Version 0.10.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.11.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -20,7 +20,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.10.1,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.11.0,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -39,8 +39,10 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
   spelling each guess on an 80s label maker: turn its letter wheel and stamp the
   letters onto label tape. A new daily word every day (the same for everyone, and no
   internet needed), practice words as often as you like, US or UK spelling, hard mode
-  and stats. And a **Retro game** mode: guess the name of a classic 70s to 90s game,
-  with a new one every day. See [BoxedWord](#boxedword).
+  and stats. A **Retro game** mode: guess the name of a classic 70s to 90s game, with
+  a new one every day. And a **Library** mode: guess the names of the games on your
+  own Batocera, with a clue after 4 guesses saying which consoles you have it on. See
+  [BoxedWord](#boxedword).
 - **Ports:** whole PC games that run natively on Batocera, installed into its Ports
   folder the way Batocera's wiki lays them out. The first is **Rush of Power**, a Cold
   War strategy game.
@@ -88,12 +90,13 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![TIC-80 games, with the cover from inside the cartridge](docs/screenshots/tic80-list.png) | ![A TIC-80 game from its maker's upload on tic80.com](docs/screenshots/tic80.png) |
 | ![BoxedWord: stamping a word with the label maker](docs/screenshots/boxedword.png) | ![BoxedWord: the daily word solved, with the stats](docs/screenshots/boxedword-won.png) |
 | ![BoxedWord's menu](docs/screenshots/boxedword-menu.png) | ![BoxedWord: the daily retro game solved](docs/screenshots/boxedword-retro.png) |
+| ![BoxedWord: Library mode, after looking through the games](docs/screenshots/boxedword-library.png) | ![BoxedWord: a Library game, with the clue after 4 guesses](docs/screenshots/boxedword-library-clue.png) |
 | ![BoxedWord: How to play](docs/screenshots/boxedword-help.png) | ![Homebrew Shelf's preview picture in Batocera's Ports list: its shelf](game/art/screenshot.png) |
 | ![Homebrew Shelf's box art in Batocera's Ports list](game/art/cover.png) | ![The start-up picture, shown while Homebrew Shelf loads](game/art/splash.png) |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.10.1-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.11.0-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -317,8 +320,8 @@ games.
 BoxedWord is a word game made by Yiddifliddi for Homebrew Shelf, and it comes with it
 (nothing is downloaded). Its cartridge is at the end of the third shelf, after the
 Arduboy and TIC-80, and shows your daily streak. Its menu has **Daily word**,
-**Practice**, **Retro game**, **Retro practice**, **Options** and **How to play**, with
-your stats under the tiles beside them; **B** goes back to the shelf.
+**Practice**, **Retro game**, **Retro practice**, **Library**, **Options** and **How to
+play**, with your stats under the tiles beside them; **B** goes back to the shelf.
 
 **How to play:** guess the hidden six-letter word in six tries. Spell a real word and
 press **Start** to check it. Each letter's tile then turns over to show its mark, which
@@ -376,6 +379,26 @@ or **Next game**) and **Menu**.
   There are 168 names, from 1972 to 1999, in `tools/boxedword_retro.txt`. Only the
   names are used: no logos, pictures or music.
 - **Retro practice:** as many retro game names as you like, picked at random.
+- **Library:** guess the names of the games on your own Batocera, as many as you like.
+  It plays like the retro game: one word of 4 to 8 letters, and any letters count.
+  After 4 guesses a clue shows which consoles you have it on ("Clue: you have it on
+  Game Boy, NES and PlayStation"). It's a game of your own, so it's different on every
+  Batocera, and it has its own stats; there's no daily one.
+  - **Where the names come from:** each console's game list (`gamelist.xml`) in
+    `/userdata/roms`, and the names of ROM files that aren't in a game list. Tags like
+    `(USA)` and `[!]` are taken off, and a name counts when it's one word of 4 to 8
+    letters (TETRIS, LEMMINGS; not SUPER MARIO LAND). BIOS files, hidden games,
+    pictures, videos and manuals are skipped, and so are the file names of arcade and
+    ScummVM games, which are short codes. Rude or hurtful words are kept out by the same
+    fingerprints as the words.
+  - **Looked through once:** the first time you choose Library, it looks through your
+    games in the background (with tens of thousands of games it takes a little while;
+    **B** goes back to the menu meanwhile) and says how many names it found. It
+    remembers them in `boxedword_library.json`, in Homebrew Shelf's own folder. After
+    adding or removing games, choose **Library: look through my games again** in
+    Options. It only reads your folders; nothing is sent anywhere.
+  - If none of your games has a one-word name of 4 to 8 letters, it says so, with
+    **Look again**.
 - **Options:**
   - **Spelling: US or UK** (US at first; **Left / Right** or **A** switches it). It
     decides which spellings count as words (CENTER and FIBERS in US, CENTRE and FIBRES
@@ -386,10 +409,13 @@ or **Next game**) and **Menu**.
     guesses, a solid green one in the same place and a ringed one somewhere.
   - A change starts with your next word: a game you've already started keeps the
     spelling and hard mode it began with, and is tagged with them.
+  - **Library: look through my games again:** looks through your games afresh, and
+    says when it last looked and what it found.
   - **Sound** follows Homebrew Shelf's: **X** on the shelf turns it off or on.
 - **Stats:** daily words played and won, your streak and best streak, practice words
   played and won, and how many tries your wins took, on the menu and when a game ends.
-  Retro games have stats of their own, the same way.
+  Retro games have stats of their own, the same way, and so do Library games (played,
+  won and how many tries).
 - **Saved:** your games, settings and stats are saved after every guess, in Homebrew
   Shelf's own folder (`boxedword.json`, next to `settings.cfg`), so they're kept when you
   quit and when Homebrew Shelf updates itself. A damaged save never stops the game: it
@@ -564,6 +590,9 @@ Requests go through the forms on
   `/userdata/bios`. Nothing about it is sent anywhere.
 - **Fan patches:** only reads the patches folder and your ROM folders on the machine,
   and writes the patched copy. Nothing is downloaded or sent.
+- **BoxedWord's Library mode:** only reads the game lists and ROM folders on the
+  machine (and Batocera's console names in `es_systems.cfg`), and keeps the names it
+  found in Homebrew Shelf's own folder. Nothing is downloaded or sent.
 - **Broken download reports:** the QR code is only shown on the screen; nothing is
   sent. If you scan it, your phone opens the form on GitHub, and nothing is reported
   unless you submit it.
@@ -636,7 +665,7 @@ godot --headless --path game --script res://tests/unit_checks.gd                
 godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/roms --es=<mock url>  # real Homebrew Hub, GitHub and tic80.com
 godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
 godot --headless --path game --script res://tests/intro_check.gd -- --roms=/tmp/roms --es=http://127.0.0.1:9  # the start-up screen
-xvfb-run godot --path game --script res://tests/boxedword_check.gd -- --today=2026-12-08 --roms=/tmp/roms --es=http://127.0.0.1:9 [--shots=<folder>]  # BoxedWord, end to end
+xvfb-run godot --path game --script res://tests/boxedword_check.gd -- --today=2026-12-08 --roms=/tmp/empty-roms --es=http://127.0.0.1:9 [--shots=<folder>]  # BoxedWord, end to end
 godot --headless --path game --script res://tests/patch_check.gd -- --roms=/tmp/roms --patches=/tmp/patches --es=<mock url>  # fan patches, end to end
 godot --headless --path game --script res://tests/download_check.gd -- --server=<test server> --dir=<its folder> [--long]  # slow and stopped downloads
 godot --headless --path game --script res://tests/update_check.gd -- --server=<test server> --dir=<its folder> --app-dir=/tmp/ports/.data/HomebrewShelf --update-url=<test server>/latest.json  # updating itself, end to end
@@ -653,7 +682,11 @@ xvfb-run godot --path game --script res://tests/make_art.gd -- --shelf=<tour>/01
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
 `--today=YYYY-MM-DD` sets the date BoxedWord uses, so its daily word is known (for the
-checks and the tour).
+checks and the tour). `--es-systems=<file>` reads the console names for BoxedWord's
+Library clue from another `es_systems.cfg`. `boxedword_check.gd` needs `--roms=` to be
+an empty folder: it plays Library mode with no games, then copies in the made-up games
+in `game/tests/fixtures/library/` (empty files and small game lists, no real games) and
+adds 60,000 more made-up ones to look through.
 `--bios-check=<script>` runs another script in place of `batocera-systems`.
 `--port-url=` fetches a Port's package from another address, which must still match
 the list's fingerprint. `port_check.gd` skips its "no internet" check when
@@ -707,7 +740,10 @@ picks the answers, puts the daily words in a fixed shuffled order (its `SEED` mu
 change, or everyone's daily word would change), and leaves out every word whose
 fingerprint is in `tools/boxedword_blocked.txt` (the file says how to add one). The
 retro game names are in `tools/boxedword_retro.txt` (one a line, with its year and
-machine after a #); the tool puts them in a fixed shuffled order too.
+machine after a #); the tool puts them in a fixed shuffled order too. It also copies the
+blocked fingerprints into the app (`BLOCKED`), so Library mode can leave those words out
+of your games' names. Library mode's looking through is in
+`game/scripts/boxedword_library.gd`.
 The weekly download check (`.github/workflows/check-downloads.yml`) can also be run by
 hand from the **Actions** tab.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
@@ -743,7 +779,9 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   copyright 2000-2018 by Kevin Atkinson, with thanks to Alan Beale; used under its
   licence, which is in `licenses/SCOWL.txt` and comes with every copy of Homebrew Shelf.
   The retro game mode uses only the names of classic games, as words to guess; the
-  names belong to their owners, who have nothing to do with BoxedWord.
+  names belong to their owners, who have nothing to do with BoxedWord. Library mode
+  uses the names of the games on your own Batocera, read from your own folders; they
+  belong to their owners too.
 - **Loading screen, floppy drive sound, dot font and QR code maker:** made for Homebrew
   Shelf, in its own code (MIT licence). QR Code is a registered trademark of DENSO WAVE
   INCORPORATED.
@@ -755,6 +793,32 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.11.0
+
+- **BoxedWord has a Library mode:** guess the names of the games on your own Batocera.
+  One word of 4 to 8 letters, any letters count, six tries, as many games as you like,
+  with its own stats. After 4 guesses a clue says which consoles you have it on.
+- **Where the names come from:** your consoles' game lists and ROM file names in
+  `/userdata/roms`, with tags like `(USA)` and `[!]` taken off. BIOS files, hidden
+  games, media folders, and arcade and ScummVM file names (short codes) are skipped,
+  and rude or hurtful words are kept out by their fingerprints (144 more, for names of
+  4 to 8 letters).
+- **Looked through once, in the background:** it copes with very big collections (about
+  190,000 games), shows how far it's got, and remembers what it found in
+  `boxedword_library.json`. **Options** has **Library: look through my games again**
+  for after you add games. It only reads your folders; nothing is sent.
+- **BoxedWord's menu** has the Library button, with Library's stats under the tiles,
+  and **How to play** explains it.
+- **For developers:** `game/scripts/boxedword_library.gd` (new) looks through the
+  folders. The blocked fingerprints are now in the app (`BLOCKED` in
+  `boxedword_words.gd`). 26 more unit checks (names and tags, game lists, the made-up
+  library, blocked names, stopping, console names, the clue, the saved list, Library
+  stats and saves). `tests/boxedword_check.gd` plays Library mode with no games, with a
+  made-up library, and while looking through 60,000 more; `tests/layout_check.gd`
+  checks the fullest Library screens fit. `game/tests/fixtures/library/` holds the
+  made-up games.
+- Screenshots retaken with 0.11.0, with two new ones of Library mode.
 
 ### 0.10.1
 

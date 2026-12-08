@@ -1,5 +1,78 @@
 # Homebrew Shelf - development log
 
+## v0.11.0
+
+**Asked for by Yiddifliddi:** "is it possible to have library mode where we take game
+names from the games people have installed on their Batocera installation / I have over
+190,000 games on my install for example".
+
+**Agreed:**
+- **A separate Library game,** a local challenge: different on every Batocera, as many
+  games as you like, with its own stats, and no daily one.
+- **The names:** from the games on the Batocera (game list names, and ROM file names
+  that aren't in a game list), with tags like (USA) and [!] taken off, one word of 4
+  to 8 letters, BIOS and hidden games skipped, and the blocked fingerprints kept out.
+- **Looked through once,** in the background, and remembered, so 190,000 games don't
+  slow it down. Nothing is sent.
+- **The clue:** after 4 guesses, the consoles you have it on ("Give the clue after 4
+  guesses").
+
+**How it was built:**
+- **Looking through (`boxedword_library.gd`, new):**
+  - For each console folder in the ROM folder, its `gamelist.xml` is read first (with
+    Godot's XML parser), then the files not in it (up to 3 folders deep).
+  - Skipped: hidden entries, anything with "bios" in its name or path, BIOS sets like
+    neogeo, media folders (images, videos, manuals ...), files that are never games
+    (pictures, saves, text ...), and names like README or SETUP.
+  - Arcade and ScummVM folders only use their game lists, as their file names are short
+    codes (sf2, mslug).
+  - `untagged()` takes off (...), [...] and {...}; `clean_name()` keeps a name of one
+    word, drops joiners (Pac-Man is PACMAN, Q*bert is QBERT), turns accents into plain
+    letters (Pokémon is POKEMON), and keeps 4 to 8 letters.
+  - It runs on a thread, says how far it's got, and can be stopped (when Homebrew Shelf
+    quits). 190,000 game list entries take about 6 seconds here, and the saved list is
+    about 316 KB.
+- **The clue:** console names come from Homebrew Shelf's own names, then Batocera's
+  `es_systems.cfg`, then the folder name in capitals. Up to three are named, with "and
+  N more" for the rest, kept to one line.
+- **Blocked words:** 144 more fingerprints for 4 to 8 letters were added to
+  `tools/boxedword_blocked.txt`, and `make_boxedword_words.py` now copies them all into
+  the app (`BLOCKED`), so a game's name can be checked against them. Only fingerprints
+  are in the app and the repository.
+- **The save:** `boxedword.json` gains a `library` game (its answer and consoles) and
+  `library_played`, `library_won` and `library_wins_in`. A 0.10 save carries on, and a
+  damaged library game is dropped.
+- **The screens (`boxedword_ui.gd`):**
+  - **Menu:** a seventh button, Library, with a note ("looking through your games",
+    "your own games", "carry on" ...). The buttons are 4 pixels shorter so all seven fit.
+  - **Library screen:** shows the looking through as it goes, then "Found N names in
+    your N games", with Play and Menu; or, when there are none, says why, with Look
+    again.
+  - **Game:** the "N LETTERS" tag as in the retro game. The line under the title says a
+    clue comes after 4 guesses, then shows it in mustard, with a tap sound as it
+    appears.
+  - **Options:** "Library: look through my games again", with when it last looked.
+  - **How to play:** a line about Library mode.
+
+**Tests:**
+- **Unit checks:** 361 pass (26 new, in `_v0110_checks`): the blocked list in the app
+  matches the tools file; names and tags; reading a game list; the made-up library in
+  `tests/fixtures/library/` gives exactly 12 names from 22 games; a blocked name is
+  left out; a missing folder; stopping; console names, including from an
+  `es_systems.cfg`; the clue's wording, including shortening; the saved list, and a
+  damaged one; Library stats; a 0.10 save carrying on.
+- **`boxedword_check.gd`:** 75 pass. Library mode with no games ("No games found");
+  the made-up library (12 names from 22 games); a game with no clue after 3 guesses and
+  the clue after 4; a win; Next game; the Options note; looking again while 60,000 more
+  made-up games are added, going back to the menu meanwhile; the list kept after a
+  restart.
+- **`layout_check.gd`:** the fullest Library screens fit: an eight-letter name with a
+  long clue, a lost game with huge stats, looking through, found, none found, and
+  Options with a long date.
+- **Layout fixes:** it found the menu 25 pixels too tall with seven buttons, and the
+  game screen too wide with a long clue. The buttons were made shorter, and the clue
+  kept to one line.
+
 ## v0.10.1
 
 **What happened:** 0.10.0's release build on GitHub failed (Yiddifliddi got the "All

@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<gameList>
+	<game id="1" source="ScreenScraper.fr">
+		<path>./Tetris (World) (Rev 1).gb</path>
+		<name>Tetris</name>
+		<desc>Falling blocks &amp; lines. A <![CDATA[<b>bold</b>]]> description.</desc>
+		<image>./images/Tetris (World) (Rev 1)-image.png</image>
+		<players>1-2</players>
+	</game>
+	<game>
+		<path>./Super Mario Land (World).gb</path>
+		<name>Super Mario Land</name>
+	</game>
+	<game>
+		<path>./Secret Game (USA).gb</path>
+		<name>Secret</name>
+		<hidden>true</hidden>
+	</game>
+	<game>
+		<path>./[BIOS] Nintendo Game Boy Boot ROM (World).gb</path>
+		<name>[BIOS] Game Boy Boot</name>
+	</game>
+	<game>
+		<path>./Pokemon - Red Version (USA, Europe).gb</path>
+		<name>Pokémon Red Version</name>
+		<rating/>
+	</game>
+	<folder>
+		<path>./Hacks</path>
+		<name>Hacks</name>
+		<desc>Fan hacks</desc>
+	</folder>
+</gameList>

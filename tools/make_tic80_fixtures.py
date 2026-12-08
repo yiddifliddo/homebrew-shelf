@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.10.1 - makes the test cartridges for the TIC-80 cover reader.
+"""Homebrew Shelf v0.11.0 - makes the test cartridges for the TIC-80 cover reader.
 
     pip install pillow
     python3 tools/make_tic80_fixtures.py

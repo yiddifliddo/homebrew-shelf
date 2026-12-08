@@ -1,16 +1,20 @@
 extends SceneTree
-## Homebrew Shelf v0.10.1 - end-to-end check of BoxedWord in the real app, with controller
+## Homebrew Shelf v0.11.0 - end-to-end check of BoxedWord in the real app, with controller
 ## and keyboard presses: its cartridge on the shelf, the label maker's letter wheel
 ## (turning, holding, wrapping round, stamping, deleting), entering six-letter words, words
 ## that don't count, the spelling switch waiting for the next word, hard mode, winning, the
-## stats, the retro game (any letters, its own stats, retro practice), and everything kept
-## after a restart (and a damaged save not stopping it).
+## stats, the retro game (any letters, its own stats, retro practice), Library (names
+## from a pretend ROMs folder it copies into --roms, the clue after 4 guesses, looking
+## again from Options, going back to the menu while it looks), and everything kept after
+## a restart (and a damaged save not stopping it).
 ## No network needed. --today fixes the date, so the daily word is known.
 ## Run:  godot --path game --script res://tests/boxedword_check.gd -- --today=2026-12-08
-##          --roms=<tmp> --es=http://127.0.0.1:9 [--shots=<dir>]
+##          --roms=<an empty folder> --es=http://127.0.0.1:9 [--shots=<dir>]
 
 const Settings = preload("res://scripts/settings.gd")
 const BW = preload("res://scripts/boxedword.gd")
+const BWLib = preload("res://scripts/boxedword_library.gd")
+const UiTheme = preload("res://scripts/ui_theme.gd")
 const MAIN := "res://scenes/main.tscn"
 
 var failures := 0
@@ -39,6 +43,10 @@ func _run() -> void:
 	var had := FileAccess.file_exists(save)
 	var saved := FileAccess.get_file_as_string(save) if had else ""
 	DirAccess.remove_absolute(save)
+	var lib_cache := BWLib.cache_path()
+	var had_lib := FileAccess.file_exists(lib_cache)
+	var saved_lib := FileAccess.get_file_as_string(lib_cache) if had_lib else ""
+	DirAccess.remove_absolute(lib_cache)
 	var cfg := Settings.settings_path()
 	var had_cfg := FileAccess.file_exists(cfg)
 	var saved_cfg := FileAccess.get_file_as_string(cfg) if had_cfg else ""
@@ -152,8 +160,8 @@ func _run() -> void:
 	await _wait(0.4)
 	check(app._screen == "bw_menu" and bw._menu_buttons.daily.text.contains("1 of 6 tries used"),
 		"Select goes to the menu, and the game is kept")
-	await _move(JOY_BUTTON_DPAD_DOWN, 4)
-	_press(JOY_BUTTON_A)                             # Options (under the two retro buttons)
+	await _move(JOY_BUTTON_DPAD_DOWN, 5)
+	_press(JOY_BUTTON_A)                             # Options (under the retro buttons and Library)
 	await _wait(0.4)
 	check(app._screen == "bw_options" and bw._opt_spelling.text.contains("US"), "Options shows the spelling: US")
 	_press(JOY_BUTTON_DPAD_RIGHT)
@@ -168,7 +176,7 @@ func _run() -> void:
 	check(BW.load_state().spelling == "UK" and BW.load_state().hard, "both are saved")
 	_press(JOY_BUTTON_B)
 	await _wait(0.3)
-	await _move(JOY_BUTTON_DPAD_UP, 4)
+	await _move(JOY_BUTTON_DPAD_UP, 5)
 	_press(JOY_BUTTON_A)                             # back to the daily word
 	await _wait(0.5)
 	check(bw.state.daily.spelling == "US" and not bw.state.daily.hard and _tag_texts(bw) == ["US"],
@@ -262,6 +270,96 @@ func _run() -> void:
 	check(bw._menu_buttons.retro.text == "Retro game #8  ·  solved in 2" and bw._menu_stats.get_child(1).text.begins_with("Retro game:  won 1 of 1  ·  streak 1"),
 		"the menu shows the retro game solved, and its streak")
 
+	# --- Library: names from your own games ----------------------------------------------
+	var roms := Settings.roms_root()
+	check(bw._menu_buttons.library.text == "Library  ·  your own games" and not FileAccess.file_exists(lib_cache),
+		"the menu has Library, and it hasn't looked through the games yet")
+	await _move(JOY_BUTTON_DPAD_DOWN, 2)
+	check(root.gui_get_focus_owner() == bw._menu_buttons.library, "Library is under Retro practice")
+	_press(JOY_BUTTON_A)                             # Library, with an empty ROMs folder
+	await _wait_scan(bw)
+	check(app._screen == "bw_library" and bw._lib_status.text == "No games found in %s." % roms
+		and _button_texts(bw._lib_buttons) == ["Look again", "Menu"] and root.gui_get_focus_owner() == bw._lib_buttons.get_child(0),
+		"with no games, Library says so, with Look again and Menu")
+	await _shot("bw_library_none")
+	_copy_dir(ProjectSettings.globalize_path("res://tests/fixtures/library/roms"), roms)
+	_press(JOY_BUTTON_A)                             # Look again
+	await _wait_scan(bw)
+	var today_text := BW.date_text(Time.get_date_dict_from_system())
+	check(bw._lib_status.text == "Found 12 names in your 22 games." and bw._lib_count.text == "Looked on %s." % today_text
+		and _button_texts(bw._lib_buttons) == ["Play", "Menu"] and root.gui_get_focus_owner() == bw._lib_buttons.get_child(0),
+		"after games are added, Look again finds 12 names in 22 games, with Play and Menu")
+	check(FileAccess.file_exists(lib_cache) and (BWLib.load_cache().names as Dictionary).size() == 12, "what it found is kept")
+	await _shot("bw_library_found")
+	_press(JOY_BUTTON_A)                             # Play
+	await _wait(0.5)
+	var lg: Dictionary = bw.state.library
+	var lname := str(lg.answer)
+	var n := lname.length()
+	check(app._screen == "bw_game" and bw.mode == "library" and bw._title.text == "Library" and LIBRARY_NAMES.has(lname)
+		and lg.systems == bw._library.names[lname] and bw._board.letters == n,
+		"Play gives one of the names (%s letters), and remembers which consoles it's on" % n)
+	check(_tag_texts(bw) == ["%d LETTERS" % n, "HARD MODE"] and bw._date_label.text == "From your own games  ·  a clue after 4 guesses",
+		"its tags say how long the name is; the line under the title says a clue comes after 4 guesses")
+	var lfill := ""
+	for ch in "zqxjvkwy":
+		if not lname.contains(ch):
+			lfill = ch
+			break
+	for i in 3:
+		await _type(lfill.repeat(n))
+		_key(KEY_ENTER)
+		await _wait(0.6 + 0.25 * n)
+	check((lg.guesses as Array).size() == 3 and bw._date_label.text.begins_with("From your own games"), "any letters count; no clue after 3 guesses")
+	await _type(lfill.repeat(n))
+	_key(KEY_ENTER)
+	await _wait(0.6 + 0.25 * n)
+	var clue := BWLib.clue(lg.systems)
+	check((lg.guesses as Array).size() == 4 and bw._date_label.text == "Clue: " + clue.left(1).to_lower() + clue.substr(1)
+		and bw._date_label.get_theme_color("font_color") == UiTheme.MUSTARD, "after 4 guesses the clue shows: %s" % bw._date_label.text)
+	await _shot("bw_library_clue")
+	await _type(lname)
+	_key(KEY_ENTER)
+	await _wait(1.0 + 0.25 * n)
+	st = bw.state.stats
+	check(BW.result(lg.guesses, lname) == 1 and bw._msg.text == "Five tries. Got it!" and bw._date_label.text == clue,
+		"the right name wins in five tries, and the line says which consoles it's on")
+	check(st.library_played == 1 and st.library_won == 1 and st.library_wins_in == [0, 0, 0, 0, 1, 0] and st.retro_played == 1
+		and st.retro_wins_in == [0, 1, 0, 0, 0, 0] and st.daily_played == 1, "it counts in Library's own stats")
+	check((bw._stats.get_child(0) as Label).text == "Library:  played 1  ·  won 1" and (bw._stats.get_child(1) as Label).text == "12 names from your 22 games"
+		and _button_texts(bw._after) == ["Next game", "Menu"], "the stats show it, with how many names it has, and Next game and Menu")
+	await _shot("bw_library_won")
+	_press(JOY_BUTTON_A)                             # Next game
+	await _wait(0.5)
+	check(str(lg.answer) != lname and LIBRARY_NAMES.has(str(lg.answer)) and (lg.guesses as Array).is_empty()
+		and bw._date_label.text.begins_with("From your own games"), "Next game gives another name")
+	_press(JOY_BUTTON_BACK)
+	await _wait(0.4)
+	check(bw._menu_buttons.library.text == "Library  ·  a new game" and (bw._menu_stats.get_child(3) as Label).text.begins_with("Library: won 1 of 1"),
+		"the menu shows Library's stats")
+	# Options: look again after adding (or taking away) games
+	await _move(JOY_BUTTON_DPAD_DOWN, 1)
+	_press(JOY_BUTTON_A)                             # Options
+	await _wait(0.4)
+	await _move(JOY_BUTTON_DPAD_DOWN, 2)
+	check(root.gui_get_focus_owner() == bw._opt_library and bw._opt_library_note.text == "Last looked on %s: 12 names from 22 games. Look again after adding games." % today_text,
+		"Options has Look through my games again, and says what the last look found")
+	DirAccess.remove_absolute(roms.path_join("ports/Rogue.sh"))
+	_make_many(roms, 24, 2500)                       # enough games that looking takes a moment
+	_press(JOY_BUTTON_A)
+	await _wait(0.05)
+	check(app._screen == "bw_library" and bw._scanning and bw._lib_status.text == "Looking through your games ..."
+		and bw._lib_buttons.get_child_count() == 0, "looking again shows how far it's got (%s)" % bw._lib_count.text)
+	await _shot("bw_library_looking")
+	_press(JOY_BUTTON_B)
+	await _wait(0.2)
+	check(app._screen == "bw_menu" and (not bw._scanning or bw._menu_buttons.library.text == "Library  ·  looking through your games"),
+		"B goes back to the menu while it carries on looking")
+	await _wait_scan(bw)
+	await _wait(0.3)
+	check(bw._menu_buttons.library.text == "Library  ·  a new game" and not bw._library.names.has("rogue") and int(bw._library.games) == 21 + 24 * 2500
+		and bw._library.names.has("ninja"), "when it's done, the menu has the new names (a game taken away is gone)")
+
 	# --- kept after a restart ----------------------------------------------------------
 	await _close(app)
 	app = await _launch()
@@ -270,6 +368,8 @@ func _run() -> void:
 		and bw.state.stats.retro_won == 1 and BW.result(bw.state.retro.guesses, BW.retro_name(today)) == 1,
 		"after a restart the stats (retro too), settings and practice game are all there")
 	check(app._carts.boxedword.mine.text == "Streak 1", "the cartridge shows the streak")
+	check(bw.state.stats.library_won == 1 and bw._library_note() == "a new game" and bw._library.names.has("ninja") and not bw._scanning,
+		"Library's stats and the names it found are kept too, so it doesn't look again")
 	app.show_boxedword()
 	await _wait(0.3)
 	bw.open_daily()
@@ -293,6 +393,9 @@ func _run() -> void:
 	DirAccess.remove_absolute(save)
 	if had:
 		FileAccess.open(save, FileAccess.WRITE).store_string(saved)
+	DirAccess.remove_absolute(lib_cache)
+	if had_lib:
+		FileAccess.open(lib_cache, FileAccess.WRITE).store_string(saved_lib)
 	DirAccess.remove_absolute(cfg)
 	if had_cfg:
 		FileAccess.open(cfg, FileAccess.WRITE).store_string(saved_cfg)
@@ -317,9 +420,52 @@ func _hard_pair(answer: String) -> Array:
 
 
 const NUMBER_WORDS := {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+## The names in the pretend ROMs folder (tests/fixtures/library/roms).
+const LIBRARY_NAMES := ["contra", "doom", "galaga", "kwirk", "metroid", "pacman", "pokemon", "qbert", "rogue", "tetris",
+	"tomba", "wordtris"]
 
 
 ## Press the D-pad this many times.
+## Wait until Library has finished looking through the games (at most 60 seconds).
+func _wait_scan(bw: Node) -> void:
+	for i in 600:
+		await _wait(0.1)
+		if not bw._scanning:
+			break
+	await _wait(0.2)
+
+
+func _button_texts(box: Node) -> Array:
+	var out := []
+	for b in box.get_children():
+		out.append((b as Button).text)
+	return out
+
+
+## Copy a folder's files and folders into another (the pretend ROMs folder into --roms).
+func _copy_dir(from: String, to: String) -> void:
+	DirAccess.make_dir_recursive_absolute(to)
+	for f in DirAccess.get_files_at(from):
+		DirAccess.copy_absolute(from.path_join(f), to.path_join(f))
+	var d := DirAccess.open(from)
+	d.include_hidden = true
+	for sub in d.get_directories():
+		_copy_dir(from.path_join(sub), to.path_join(sub))
+
+
+## Pretend console folders full of games ("Ninja 12"; only one, NINJA, is one word).
+func _make_many(roms: String, folders: int, games: int) -> void:
+	for i in folders:
+		var dir := roms.path_join("pretend%02d" % i)
+		DirAccess.make_dir_recursive_absolute(dir)
+		var xml := PackedStringArray(["<?xml version=\"1.0\"?>", "<gameList>"])
+		for g in games:
+			var title := "Ninja" if i == 0 and g == 0 else "Ninja %d" % (i * games + g)
+			xml.append("\t<game><path>./game%d.zip</path><name>%s</name><desc>A pretend game, for the test.</desc></game>" % [g, title])
+		xml.append("</gameList>")
+		FileAccess.open(dir.path_join("gamelist.xml"), FileAccess.WRITE).store_string("\n".join(xml))
+
+
 func _move(button: JoyButton, times: int) -> void:
 	for i in times:
 		_press(button)

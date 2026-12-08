@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<gameList>
+	<game><path>./Pac-Man (USA).nes</path><name>Pac-Man</name></game>
+	<game><path>./Tetris (USA).nes</path><name>Tetris (USA)</name></game>
+	<game><path>./Ghosts'n Goblins (USA).nes</path><name>Ghosts &amp; Goblins</name></game>
+	<game><path>./Contra (USA).nes</path><name>Contra</name><desc>Run &amp; gun</desc></game>
+</gameList>

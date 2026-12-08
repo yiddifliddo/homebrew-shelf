@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<gameList>
+	<game><path>./dkong.zip</path><name>Donkey Kong (US set 1)</name></game>
+	<game><path>./galaga.zip</path><name>Galaga (Namco rev. B)</name></game>
+	<game><path>./neogeo.zip</path><name>Neo-Geo</name></game>
+</gameList>

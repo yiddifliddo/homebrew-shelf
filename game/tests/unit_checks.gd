@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.10.1 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.11.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -22,6 +22,7 @@ const BW = preload("res://scripts/boxedword.gd")
 const BWSound = preload("res://scripts/boxedword_sound.gd")
 const Main = preload("res://scripts/main.gd")
 const BWUI = preload("res://scripts/boxedword_ui.gd")
+const BWLib = preload("res://scripts/boxedword_library.gd")
 const UiTheme = preload("res://scripts/ui_theme.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
@@ -247,6 +248,7 @@ func _initialize() -> void:
 	_v091_checks()
 	_v092_checks()
 	_v0100_checks()
+	_v0110_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -1170,11 +1172,134 @@ func _v0100_checks() -> void:
 	check(area.x == 6 * 100.0 + 5 * 12.0 and eight < 100.0 and fits and t.tile == 100.0 and t.origin().x > 0.0,
 		"the tiles get smaller to fit an eight-letter name, and a short one sits in the middle")
 	t.free()
-	check(BWUI.MENU == ["daily", "practice", "retro", "retro_practice", "options", "help"], "the menu: Daily word, Practice, Retro game, Retro practice, Options, How to play")
+	check(BWUI.MENU == ["daily", "practice", "retro", "retro_practice", "library", "options", "help"],
+		"the menu: Daily word, Practice, Retro game, Retro practice, Library (since 0.11.0), Options, How to play")
 	check(BWUI.NUMBER_WORDS[7] == "seven" and BWUI.NUMBER_WORDS[6] == "six", "'Not enough letters: the name has seven.'")
 	var ui := FileAccess.get_file_as_string("res://scripts/boxedword_ui.gd")
-	check(ui.contains("elif _retro():") and ui.contains("BW.record(state, mode, res == 1"), "a retro guess skips the word check, and each mode counts in its own stats")
+	check(ui.contains("elif _named():") and ui.contains("BW.record(state, mode, res == 1"), "a retro (or Library) guess skips the word check, and each mode counts in its own stats")
 	check(BWSound.CHEER_NOTES.size() == BW.RETRO_LONGEST, "a celebration note for each of up to eight greens")
+
+
+## v0.11.0: BoxedWord's Library mode, with names from the player's own games, read from
+## a pretend ROMs folder (tests/fixtures/library/roms: game lists and empty files).
+func _v0110_checks() -> void:
+	# the blocked words' fingerprints are in the app now
+	var listed := {}
+	var list_file := ProjectSettings.globalize_path("res://").path_join("../tools/boxedword_blocked.txt").simplify_path()
+	for line in FileAccess.get_file_as_string(list_file).split("\n"):
+		if line.length() == 64 and not line.begins_with("#"):
+			listed[line] = true
+	var in_app := BW.words("BLOCKED")
+	var same := in_app.size() == listed.size() and listed.size() >= 200
+	for h in in_app:
+		same = same and listed.has(h) and BW.blocked().has(h)
+	check(same, "the blocked words' fingerprints are in the app, the same %d as tools/boxedword_blocked.txt" % listed.size())
+	# one name
+	var cases := {"Tetris (USA)": "tetris", "Pac-Man": "pacman", "Q*bert": "qbert", "R-Type [!]": "rtype", "Pokémon": "pokemon",
+		"Tetris™": "tetris", "PONG": "pong", "Doom 64": "", "Super Mario Land": "", "Super_Mario": "", "Bomberman": "",
+		"Abc": "", "Ghosts &amp; Goblins": "", "Tekken3": "", "Readme": "", "(USA)": "", "Yoshi!": "yoshi"}
+	var all_ok := true
+	for raw in cases:
+		if BWLib.clean_name(raw) != cases[raw]:
+			all_ok = false
+			print("      %s -> '%s'" % [raw, BWLib.clean_name(raw)])
+	check(all_ok, "a name is used if it's one word of 4 to 8 letters once (USA), [!], accents and marks are taken off")
+	check(BWLib.untagged("Tetris (World) (Rev 1) [!]") == "Tetris" and BWLib.untagged("Ghosts &amp; Goblins") == "Ghosts & Goblins",
+		"tags come off, and &amp; reads as &")
+	# a game list
+	var root := ProjectSettings.globalize_path("res://tests/fixtures/library/roms")
+	var gl := BWLib.read_gamelist(root.path_join("gb/gamelist.xml"))
+	check(gl.size() == 5 and gl[0].name == "Tetris" and gl[0].path == "./Tetris (World) (Rev 1).gb" and not gl[0].hidden
+		and gl[2].name == "Secret" and gl[2].hidden and gl[4].name == "Pokémon Red Version",
+		"a gamelist.xml's games are read (a folder's entry isn't one), with their paths and which are hidden")
+	# the whole ROMs folder
+	var lib := BWLib.scan(root, {})
+	var want := {"contra": ["nes"], "doom": ["dos", "snes"], "galaga": ["mame"], "kwirk": ["gb"], "metroid": ["nes"],
+		"pacman": ["nes"], "pokemon": ["snes"], "qbert": ["gb"], "rogue": ["ports"], "tetris": ["gb", "nes"],
+		"tomba": ["psx"], "wordtris": ["gb"]}
+	check(lib.names == want, "the pretend ROMs folder gives 12 names, each with the consoles it's on")
+	check(int(lib.games) == 22 and int(lib.version) == BWLib.CACHE_VERSION and lib.root == root,
+		"... from 22 games (a CD game's .cue and .bin count once)")
+	check(not lib.names.has("secret") and not lib.names.has("neogeo") and not lib.names.has("mslug") and not lib.names.has("lost"),
+		"hidden games, BIOS files, arcade code names (MSLUG.ZIP) and hidden folders are left out")
+	check(lib.names.has("wordtris") and lib.names.has("qbert") and lib.names.has("kwirk") and lib.names.has("doom"),
+		"games the game list doesn't have yet come from their file names, in folders too (DOOM.PC is one game)")
+	var blocked_lib := BWLib.scan(root, {"wordtris".sha256_text(): true})
+	check(not blocked_lib.names.has("wordtris") and blocked_lib.names.size() == 11 and int(blocked_lib.games) == 22,
+		"a name whose fingerprint is blocked is left out")
+	var none := BWLib.scan(root.path_join("no_such_folder"), {})
+	check(int(none.games) == 0 and (none.names as Dictionary).is_empty(), "no ROMs folder: no games and no names")
+	check(BWLib.scan(root, {}, Callable(), [true]) == {"stopped": true}, "it can be stopped (the app closing)")
+	# consoles and the clue
+	check(BWLib.console_name("gba") == "Game Boy Advance" and BWLib.console_name("psx") == "PlayStation"
+		and BWLib.console_name("megadrive") == "Mega Drive", "console names for Batocera's folders")
+	var es := BWLib.es_system_names(ProjectSettings.globalize_path("res://tests/fixtures/library/es_systems.cfg"))
+	check(es == {"pretend": "Pretend Console", "gba": "Another Name For It"}, "other consoles' names come from Batocera's es_systems.cfg")
+	check(BWLib.clue(["gb"]) == "You have it on Game Boy." and BWLib.clue(["gb", "nes"]) == "You have it on Game Boy and NES."
+		and BWLib.clue(["gb", "nes", "psx"]) == "You have it on Game Boy, NES and PlayStation."
+		and BWLib.clue(["gb", "nes", "psx", "n64", "snes"]) == "You have it on Game Boy, NES, PlayStation and 2 more."
+		and BWLib.clue(["gc", "gamecube"]) == "You have it on GameCube.", "the clue says which consoles it's on")
+	check(BWLib.clue(["psx", "n64", "snes"]) == "You have it on PlayStation, Nintendo 64 and Super Nintendo."
+		and BWLib.clue(["gba", "ngpc", "wswanc"]) == "You have it on Game Boy Advance and 2 more."
+		and BWLib.clue(["ngpc", "wswanc", "pcenginecd", "gb", "nes"]) == "You have it on Neo Geo Pocket Color and 4 more."
+		and BWLib.clue(["gba", "ngpc", "wswanc"], 200) == "You have it on Game Boy Advance, Neo Geo Pocket Color and WonderSwan Color.",
+		"long console names: it names fewer, so the clue stays one line")
+	check(BW.LIBRARY_CLUE == 4, "the clue shows after 4 guesses")
+	check(BWLib.grouped(190000) == "190,000" and BWLib.grouped(12) == "12" and BWLib.grouped(1234567) == "1,234,567", "big numbers have commas")
+	var names := PackedStringArray(["doom", "pong", "tetris"])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var picks_ok := true
+	for i in 100:
+		var n := BWLib.pick(names, rng, "tetris")
+		picks_ok = picks_ok and n != "tetris" and names.has(n)
+	check(picks_ok and BWLib.pick(PackedStringArray(["pong"]), rng, "pong") == "pong" and BWLib.pick(PackedStringArray(), rng) == "",
+		"Library picks one of the names, never the one just played")
+	# what was found is kept
+	var cache := BWLib.cache_path()
+	var had := FileAccess.file_exists(cache)
+	var old := FileAccess.get_file_as_string(cache) if had else ""
+	BWLib.save_cache(lib)
+	var back := BWLib.load_cache()
+	check(back.names == lib.names and int(back.games) == 22, "what the look found is kept in boxedword_library.json")
+	FileAccess.open(cache, FileAccess.WRITE).store_string("{not json")
+	var damaged := BWLib.load_cache()
+	FileAccess.open(cache, FileAccess.WRITE).store_string('{"version": 99, "names": {}}')
+	check(damaged.is_empty() and BWLib.load_cache().is_empty(), "a damaged or older file counts as not looked yet")
+	if had:
+		FileAccess.open(cache, FileAccess.WRITE).store_string(old)
+	else:
+		DirAccess.remove_absolute(cache)
+	# its own stats, and the save
+	var st := BW.blank()
+	check(st.library == {"answer": "", "systems": [], "guesses": [], "hard": false} and BW.MODES.has("library"), "a new save has a Library game")
+	BW.record(st, "library", true, 5, 0)
+	BW.record(st, "library", false, 6, 0)
+	check(st.stats.library_played == 2 and st.stats.library_won == 1 and st.stats.library_wins_in == [0, 0, 0, 0, 1, 0]
+		and st.stats.retro_practice_played == 0 and st.stats.practice_played == 0 and st.stats.wins_in == [0, 0, 0, 0, 0, 0],
+		"Library is counted in its own stats")
+	var path := BW.save_path()
+	var had_save := FileAccess.file_exists(path)
+	var old_save := FileAccess.get_file_as_string(path) if had_save else ""
+	FileAccess.open(path, FileAccess.WRITE).store_string('{"stats": {"daily_played": 3, "retro_wins_in": [0, 1, 0, 0, 0, 0]}}')
+	st = BW.load_state()
+	check(st.library.answer == "" and st.stats.library_played == 0 and st.stats.library_wins_in == [0, 0, 0, 0, 0, 0]
+		and st.stats.daily_played == 3, "a 0.10 save gets an empty Library game, and keeps its stats")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify({"library": {"answer": "galaga", "systems": ["mame", 5],
+		"guesses": ["zzzzzz", "abc", "galaga", "toolong1"], "hard": true}}))
+	st = BW.load_state()
+	check(st.library.answer == "galaga" and st.library.systems == ["mame"] and st.library.guesses == ["zzzzzz", "galaga"] and st.library.hard,
+		"a Library game is kept in the save; guesses that don't fit the name are dropped")
+	FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify({"library": {"answer": "supermarioland", "guesses": ["zzzz"]}}))
+	st = BW.load_state()
+	check(st.library.answer == "" and st.library.guesses.is_empty(), "... and a name that can't be one is dropped")
+	if had_save:
+		FileAccess.open(path, FileAccess.WRITE).store_string(old_save)
+	else:
+		DirAccess.remove_absolute(path)
+	var ui := FileAccess.get_file_as_string("res://scripts/boxedword_ui.gd")
+	check(ui.contains("BWLib.scan(root, blocked, step, stop)") and ui.contains("_scan_thread.start("),
+		"the games are looked through on another thread, so the screens keep moving")
 
 
 func _bytes(n: int) -> PackedByteArray:

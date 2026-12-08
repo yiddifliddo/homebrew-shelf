@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.10.1 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.11.0 - the app, dressed as a 1970s wood-grain games console:
 ## a wall of shelves of console cartridges (it scrolls), a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, your fan patches, and the games you have installed with
@@ -1672,7 +1672,7 @@ func _back() -> void:
 		"update":
 			if not _upd_busy:
 				show_home()
-		"bw_menu", "bw_game", "bw_options", "bw_help":
+		"bw_menu", "bw_game", "bw_options", "bw_help", "bw_library":
 			bw.back()
 
 
