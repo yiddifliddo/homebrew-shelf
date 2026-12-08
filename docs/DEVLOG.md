@@ -1,5 +1,27 @@
 # Homebrew Shelf - development log
 
+## v0.10.1
+
+**What happened:** 0.10.0's release build on GitHub failed (Yiddifliddi got the "All
+jobs have failed" email).
+- **The cause:** one unit check copies the computer's `sleep` program to stand in for
+  Homebrew Shelf while it updates itself. That GitHub machine's `sleep` refused to run
+  under another name: "Requested utility `HomebrewShelf` does not match executable
+  name". The same check had passed on the same kind of machine that morning.
+- **The fix:** agreed with Yiddifliddi, fix the test, not the app. The check now falls
+  back to a copy of perl when `sleep` won't stay running.
+
+**Why it's 0.10.1:** the fix was first pushed as 0.10.0, and nothing was built.
+- The Release workflow only starts on a push that changes `VERSION`, once a day, or
+  by hand, and re-running or starting it by hand isn't allowed from this session.
+- Yiddifliddi asked why it now needed starting by hand when the last releases
+  didn't. Every release before had changed the version number.
+- Agreed: call it 0.10.1, as the version rule says for every code change, so it builds
+  by itself.
+
+0.10.1 is the first release with 0.10.0's changes; the app is the same as 0.10.0.
+Screenshots retaken with 0.10.1.
+
 ## v0.10.0
 
 **Asked for by Yiddifliddi:** "Can we expand to 6 words. Also I'd like to have a retro
@@ -61,14 +83,6 @@ LEMONADE, LEMMINGS) were shown first, and approved ("Yes, release 0.10.0").
 - **Layout fixes:** it found the game screen 14 pixels too wide, the stats beside a
   finished game cut off, and How to play too tall. These were fixed with 90-pixel
   tiles, a fixed-height stats column and a wider text column.
-
-**The first release build failed** on GitHub (Yiddifliddi got the "All jobs have
-failed" email). One unit check copies the computer's `sleep` program to stand in for
-Homebrew Shelf while it updates itself, and that GitHub machine's `sleep` refused to
-run under another name ("Requested utility `HomebrewShelf` does not match executable
-name"); the same check had passed on the same kind of machine that morning. Agreed
-with Yiddifliddi: fix the test, not the app. The check now falls back to a copy of
-perl when `sleep` won't stay running, and the release was built again.
 
 ## v0.9.2
 

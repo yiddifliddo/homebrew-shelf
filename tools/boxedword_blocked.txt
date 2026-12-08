@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.10.0 - words that are never BoxedWord answers (rude, hurtful or
+# Homebrew Shelf v0.10.1 - words that are never BoxedWord answers (rude, hurtful or
 # unpleasant ones), as SHA-256 fingerprints of the lower-case word, so the words
 # themselves are not written out. They are still accepted as guesses.
 # To add one: python3 -c "import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest())" <word>

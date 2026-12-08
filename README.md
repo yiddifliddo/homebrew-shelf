@@ -9,7 +9,7 @@
 > only game that comes with Homebrew Shelf is BoxedWord, a word game made for it.
 > Homebrew Shelf never provides BIOS files or commercial games.
 
-Version 0.10.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.10.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -20,7 +20,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.10.0,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.10.1,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -93,7 +93,7 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.10.0-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.10.1-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -756,6 +756,19 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 
 ## Changes
 
+### 0.10.1
+
+- **BoxedWord's words have six letters, and there's a new Retro game mode:** guess
+  the name of a classic 70s to 90s game, one word of 4 to 8 letters, with a daily one
+  (its own streak) and Retro practice. These are 0.10.0's changes, listed in full
+  below. 0.10.0's release build stopped on a test, so 0.10.1 is the first release
+  with them.
+- **For developers:** the self-update unit check's stand-in for the running program
+  falls back to a copy of perl where the computer's sleep won't run under another name
+  (some of GitHub's Ubuntu 26.04 build machines), which is what stopped 0.10.0's build.
+  The app itself is the same as 0.10.0.
+- Screenshots retaken with 0.10.1.
+
 ### 0.10.0
 
 - **BoxedWord's words have six letters.** Every daily word, practice word and guess is
@@ -782,10 +795,7 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   the retro streak, nothing counted twice, a 0.9 save carrying on, the tiles shrinking
   to fit). `tests/boxedword_check.gd` plays a retro game and retro practice, and
   `tests/layout_check.gd` checks eight- and four-letter retro boards fit. The tour
-  takes the retro game's screenshots. The self-update check's stand-in for the running
-  program falls back to a copy of perl where the computer's sleep won't run under
-  another name (GitHub's Ubuntu 26.04 build machines), which stopped 0.10.0's first
-  release build.
+  takes the retro game's screenshots.
 - Screenshots retaken with 0.10.0.
 
 ### 0.9.2

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Homebrew Shelf v0.10.0 - Batocera "Ports" launcher.
+# Homebrew Shelf v0.10.1 - Batocera "Ports" launcher.
 #
 # Install (see README.md):
 #   /userdata/roms/ports/HomebrewShelf.sh                          <- this file

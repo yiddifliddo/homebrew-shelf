@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.10.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.10.1 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 

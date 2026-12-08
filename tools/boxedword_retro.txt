@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.10.0 - BoxedWord's retro game names: one-word names of classic
+# Homebrew Shelf v0.10.1 - BoxedWord's retro game names: one-word names of classic
 # games from the 1970s to the 1990s, 4 to 8 letters, one a line (after # is a note:
 # the year it came out and where). tools/make_boxedword_words.py shuffles them into
 # the order the daily retro games come up. Only the names are used: no logos,

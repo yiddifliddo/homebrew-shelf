@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.10.0 - end-to-end check of BoxedWord in the real app, with controller
+## Homebrew Shelf v0.10.1 - end-to-end check of BoxedWord in the real app, with controller
 ## and keyboard presses: its cartridge on the shelf, the label maker's letter wheel
 ## (turning, holding, wrapping round, stamping, deleting), entering six-letter words, words
 ## that don't count, the spelling switch waiting for the next word, hard mode, winning, the
