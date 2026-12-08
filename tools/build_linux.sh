@@ -1,5 +1,5 @@
 #!/bin/bash
-# Homebrew Shelf v0.8.2 - build the Linux / Batocera package.
+# Homebrew Shelf v0.9.0 - build the Linux / Batocera package.
 #
 #   tools/build_linux.sh
 #

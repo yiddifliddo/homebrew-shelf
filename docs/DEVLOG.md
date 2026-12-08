@@ -1,5 +1,73 @@
 # Homebrew Shelf - development log
 
+## v0.9.0
+
+**Asked for by Yiddifliddi:** a word game of their own, to sit with Homebrew Shelf. The
+name was chosen as **BoxedWord** (an earlier choice, LetterBox, clashed with an existing
+game). Then: "Make a toggle for the spelling", "Can we include it with Homebrew Shelf",
+and, partway through, "Can you make letter selection inspirational from the 80s label
+makers" (with a photo of an orange embossing label maker).
+
+**Agreed before building:**
+- Built in, on the shelf only (no separate Ports entry): a cartridge at the end of the
+  third shelf, after the Arduboy and TIC-80, saying "Word game" and the daily streak.
+- Homebrew Shelf's own wood style, and its own look throughout: wooden letter tiles in a
+  wooden box, marks with a shape as well as a colour (solid orange, mustard with a ring,
+  dark), its own name, words, sounds and pictures. No borrowed names, word lists, colours
+  or share squares.
+- US spelling to start, with a US / UK switch in Options, and hard mode (off to start).
+  A change waits for the next word. The daily word comes from the date alone (offline)
+  and only from words spelt the same in US and UK, so it's the same word either way.
+- Words from SCOWL (notice licence, no restrictions on use), answers everyday words and
+  never rude ones. Stats and settings saved and kept through updates.
+- The new wording on the start-up screen, under the shelf and in the Ports list:
+  "Homebrew Shelf doesn't host anyone else's games. Every game belongs to its creator /
+  developer and downloads straight from where they publish it."
+- Then, for the label maker: the wheel replaces the on-screen QWERTY keyboard I had
+  built first; the row being typed shows as embossed label tape; Left and Right turn the
+  wheel one letter, Up and Down five.
+
+**How it was built**
+- **The words:** `tools/make_boxedword_words.py` reads SCOWL 2020.12.07. Answers come from
+  its commonest lists (size 35), with US-only and UK-only spellings kept apart for
+  practice; plurals and past tenses are dropped by checking each word against every
+  SCOWL word (a first try only looked at five-letter words, so it kept plurals like
+  "cards"), and a short list of odd forms (such as "acing" and "gimme") is dropped by
+  hand. Rude or hurtful words are dropped by their SHA-256 fingerprints, so the words
+  themselves are never written into the project or the tests. Guesses come from sizes up
+  to 80. The daily words are shuffled once with a fixed seed: 1,938 of them, so they last
+  over five years before starting again.
+- **Marking:** right places first, then somewhere else from the letters left over, so a
+  letter is never marked more times than the word has it.
+- **The label maker:** drawn in code. A cream wheel with a ridged rim and A to Z round
+  it (each letter marked like the tiles), turning with a short ease; a chunky orange body
+  with a squeeze lever that rises as a letter is stamped; the selected letter big in the
+  hub; and a strip of red label tape coming out with the letters stamped so far, a little
+  uneven like real embossed letters. Holding the D-pad turns it after a moment (0.35
+  seconds, then a letter every 0.08). The stick works too, turning once each time it's
+  pushed. No control has the focus while the wheel is in use, so A can't press a hidden
+  button.
+- **Sounds,** made in code like the floppy drive: the wheel's click, a crunchy stamp, a
+  wooden tap, a knock as each tile turns over, a three-note chime for a win and a buzz
+  for a word that doesn't count. The clicks play on their own player, so fast turning
+  doesn't cut the other sounds off.
+- **Start with Select (or the hotkey) held** is left alone, so it still quits Homebrew
+  Shelf as everywhere else.
+
+**Found while testing**
+- **A bug from earlier versions:** after an install, if Batocera's game-list service
+  couldn't be reached, the "Installed" message itself fails (its wording has nowhere to
+  put the console's name), so the message doesn't show. Reported to Yiddifliddi rather
+  than changed without asking.
+- The first version of the BoxedWord check pressed A before the start-up screen was
+  ready for it, so the press went to the shelf; the check now sets the notice as seen,
+  as a returning player would have.
+
+**Checked:** 284 unit checks (42 new); `tests/boxedword_check.gd` (new, 44 checks) plays
+it in the real app; the layout check shows BoxedWord's screens at their fullest (huge
+stats, the longest message) and they fit; the tour reaches the Arduboy past BoxedWord
+and takes BoxedWord's screenshots; every other end-to-end check as before.
+
 ## v0.8.2
 
 **Reported by Yiddifliddi** (with photos of the TV):

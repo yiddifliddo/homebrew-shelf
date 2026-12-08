@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.8.2 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.9.0 - the app, dressed as a 1970s wood-grain games console:
 ## a wall of shelves of console cartridges (it scrolls), a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, your fan patches, and the games you have installed with
@@ -15,6 +15,8 @@ extends Control
 ## says why before anything downloads.
 ## Y on the shelf opens Updates: Homebrew Shelf looks on its GitHub Releases page
 ## once a day and, when you say so, updates itself (scripts/updater.gd).
+## BoxedWord, a word game made for Homebrew Shelf, has its own cartridge at the end of
+## the third shelf; its screens are in scripts/boxedword_ui.gd.
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Catalog = preload("res://scripts/catalog.gd")
@@ -29,6 +31,7 @@ const FloppySound = preload("res://scripts/floppy_sound.gd")
 const Qr = preload("res://scripts/qr.gd")
 const Updater = preload("res://scripts/updater.gd")
 const SelfListing = preload("res://scripts/self_listing.gd")
+const BoxedWordUI = preload("res://scripts/boxedword_ui.gd")
 
 const GOOD := UiTheme.AVOCADO
 const BAD := Color("ef6a4a")
@@ -126,6 +129,7 @@ var _floppy_thread: Thread
 var _sfx_drive: AudioStreamPlayer
 var _sfx_once: AudioStreamPlayer
 var _last_report := ""          # the report address shown after a failed download
+var bw: Node                    # BoxedWord's screens (boxedword_ui.gd)
 
 
 func _ready() -> void:
@@ -162,6 +166,10 @@ func _ready() -> void:
 	_build_installed()
 	_build_patches()
 	_build_update()
+	bw = BoxedWordUI.new()
+	bw.main = self
+	add_child(bw)
+	bw.build()
 	_build_case()
 	show_home()
 	var intro: Control = Intro.new()
@@ -404,7 +412,8 @@ func _build_home() -> void:
 	_shelves.position.y = WALL_PAD
 	_wall.add_child(_shelves)
 	_wall.resized.connect(_on_wall_resized)
-	# the consoles' shelves, with Fan patches and Installed games at the end of the first two
+	# the consoles' shelves, with Fan patches and Installed games at the end of the first two,
+	# and BoxedWord at the end of the third
 	_wall_rows = []
 	for r in Catalog.SHELVES.size():
 		var keys: Array = (Catalog.SHELVES[r] as Array).duplicate()
@@ -417,11 +426,14 @@ func _build_home() -> void:
 		elif r == 1:
 			row.add_child(_make_cart("installed", "Installed games", UiTheme.MEADOW, show_installed))
 			keys.append("installed")
+		elif r == 2:
+			row.add_child(_make_cart("boxedword", "BoxedWord", UiTheme.OAK, show_boxedword))
+			keys.append("boxedword")
 		_wall_rows.append(keys)
 		for k in keys:
 			(_carts[k].button as Button).focus_entered.connect(_scroll_wall.bind(r))
 	_link_carts(_wall_rows)
-	v.add_child(_wrap("Homebrew Shelf doesn't host any games. Every game belongs to its creator / developer and downloads straight from where they publish it.", 24, UiTheme.CREAM))
+	v.add_child(_wrap(Intro.DISCLAIMER, 24, UiTheme.CREAM))
 
 
 func _on_wall_resized() -> void:
@@ -605,11 +617,19 @@ func _refresh_home() -> void:
 	_carts["patches"].count.text = ("%d patch%s" % [np, "" if np == 1 else "es"]) if np > 0 else "Your own patches"
 	var made: int = installer.patch_count()
 	_carts["patches"].mine.text = ("%d made" % made) if made > 0 else " "
+	_carts["boxedword"].count.text = "Word game"
+	_carts["boxedword"].mine.text = bw.streak_text()
 
 
 func _home_hints() -> Array:
 	return [["D-pad", "Choose"], ["A", "Open"], ["X", "Sound: on" if _sound_on else "Sound: off"],
 		["Y", "Update ready!" if updater.available() and _upd_state != "done" else "Updates"], ["Select + Start", "Quit"]]
+
+
+## BoxedWord's menu.
+func show_boxedword() -> void:
+	_home_key = "boxedword"
+	bw.show_menu()
 
 
 func show_home() -> void:
@@ -1645,6 +1665,8 @@ func _back() -> void:
 		"update":
 			if not _upd_busy:
 				show_home()
+		"bw_menu", "bw_game", "bw_options", "bw_help":
+			bw.back()
 
 
 func _unhandled_input(event: InputEvent) -> void:

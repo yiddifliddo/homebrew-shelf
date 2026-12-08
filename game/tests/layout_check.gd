@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.8.2 - checks that every game fits on the screen: each game on the
+## Homebrew Shelf v0.9.0 - checks that every game fits on the screen: each game on the
 ## GitHub list (and any Homebrew Hub games saved in a cache folder) is shown in a
 ## console's games list and on its details screen in the real app. Neither screen may be
 ## wider than the 1920 x 1080 picture or run off the bottom (so Install and Back stay in
@@ -7,7 +7,9 @@ extends SceneTree
 ## title, developer and licence and a very long description is tried too, and the same
 ## again with no spaces to wrap at: its words may be cut off at the edge, but the screens
 ## must stay the same size. Then pictures of every size and shape (huge, tiny, very tall,
-## very wide) are put on the TVs, which must stay the same size too.
+## very wide) are put on the TVs, which must stay the same size too. Last, BoxedWord's
+## screens (its menu, a game being played with the longest message, a lost game with huge
+## stats, Options and How to play) must fit too, with nothing cut off.
 ## No network needed. Heights are only measured with a display, so run it with xvfb-run
 ## (without --headless); --headless checks the widths only.
 ## Run:  xvfb-run godot --path game --script res://tests/layout_check.gd -- --roms=/userdata/roms --es=http://127.0.0.1:9 [--hub-cache=<cache folder>] [--shots=<folder>]
@@ -106,6 +108,7 @@ func _run() -> void:
 	var w := await _widths(app, color[0]) if color.size() == 1 else {"list": INF, "detail": INF, "lines": 0}
 	check(w.list <= width + 0.5 and w.detail <= width + 0.5 and w.lines >= 2,
 		"ColorMix's long licence wraps onto a second line, with its full credit")
+	await _boxedword(app, width, height)
 	var shots := Settings.arg("shots")
 	if shots != "" and DisplayServer.get_name() != "headless":
 		DirAccess.make_dir_recursive_absolute(shots)
@@ -199,6 +202,75 @@ func _pictures(app: Node, e: Dictionary, width: float, height: float) -> void:
 	for b in bad:
 		print("    picture stretched it: " + b)
 	check(bad.is_empty(), "pictures of every size and shape (huge, tiny, very tall, very wide) keep both TVs and their screens the same size")
+
+
+## BoxedWord's screens, at their fullest: each must fit on the screen, every framed
+## column of words must fit in its frame, and the label maker and the buttons under the
+## stats must stay above the footer. What's saved isn't touched.
+func _boxedword(app: Node, width: float, height: float) -> void:
+	var BW = load("res://scripts/boxedword.gd")
+	var bw: Node = app.bw
+	var keep: Dictionary = bw.state
+	var st: Dictionary = BW.blank()
+	var n: int = BW.daily_number(BW.today())
+	st.hard = true
+	st.stats = {"daily_played": 99999, "daily_won": 99999, "streak": 9999, "best": 9999, "last_win": n,
+		"practice_played": 99999, "practice_won": 99999, "wins_in": [9999, 9999, 9999, 9999, 9999, 9999]}
+	st.daily = {"number": n, "guesses": ["earth", "cabin"], "spelling": "US", "hard": true}
+	bw.state = st
+	var heights := DisplayServer.get_name() != "headless"
+	var bottom: float = height - float((app.get_script() as GDScript).get_script_constant_map().FOOTER_H)
+	var bad := []
+	bw.show_menu()
+	await _bw_fits(app, "bw_menu", width, height, bad)
+	bw.mode = "daily"
+	bw._date = BW.today()
+	bw.typing = "fib"
+	app._show("bw_game")
+	bw._refresh_game()
+	bw._msg.text = "FIBRE is the UK spelling. This word uses US spelling (Options)."
+	await _bw_fits(app, "bw_game", width, height, bad)
+	var maker: Rect2 = bw._wheel.get_parent().get_global_rect()
+	if heights and (maker.end.y > bottom + 0.5 or maker.end.x > width - 80.0 + 0.5):
+		bad.append("the label maker runs off (%s)" % maker)
+	var words := ["earth", "cabin", "shelf", "timer", "boxed", "speed"]
+	words.erase(BW.daily_word(bw._date))
+	while words.size() < 6:
+		words.append("lemon" if not words.has("lemon") else "grape")
+	st.daily.guesses = words
+	bw.typing = ""
+	bw._refresh_game()
+	await _bw_fits(app, "bw_game (lost, huge stats)", width, height, bad)
+	for b in bw._after.get_children():
+		if heights and (b as Control).get_global_rect().end.y > bottom + 0.5:
+			bad.append("the %s button runs off the bottom" % (b as Button).text)
+	bw.show_options()
+	await _bw_fits(app, "bw_options", width, height, bad)
+	bw.show_help()
+	await _bw_fits(app, "bw_help", width, height, bad)
+	bw.state = keep
+	bw.typing = ""
+	app.show_home()
+	for b in bad:
+		print("    BoxedWord: " + b)
+	check(bad.is_empty(), "BoxedWord's screens fit, at their fullest, with nothing cut off")
+
+
+func _bw_fits(app: Node, name: String, width: float, height: float, bad: Array) -> void:
+	for i in 5:
+		await process_frame
+	var screen: Control = app._screens[name.get_slice(" ", 0)]
+	if screen.size.x > width + 0.5 or (DisplayServer.get_name() != "headless" and screen.size.y > height + 0.5):
+		bad.append("%s is %dx%d" % [name, screen.size.x, screen.size.y])
+	if DisplayServer.get_name() == "headless":
+		return
+	var frames := screen.find_children("*", "ScrollContainer", true, false)
+	for f in frames:
+		var sc := f as ScrollContainer
+		if sc.is_visible_in_tree() and sc.get_child_count() > 0:
+			var need := (sc.get_child(0) as Control).get_combined_minimum_size()
+			if need.x > sc.size.x + 0.5 or need.y > sc.size.y + 0.5:
+				bad.append("%s: words cut off (%dx%d in a %dx%d frame)" % [name, need.x, need.y, sc.size.x, sc.size.y])
 
 
 ## Homebrew Hub games saved in a cache folder by the app (pages of its list).

@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.8.2 - Homebrew Shelf's own entry in Batocera's Ports list.
+## Homebrew Shelf v0.9.0 - Homebrew Shelf's own entry in Batocera's Ports list.
 ##
 ## Homebrew Shelf adds every game it installs to Batocera's game lists, and adds itself
 ## too: when it runs from Batocera's Ports folder, it saves its pictures into
@@ -17,7 +17,7 @@ const Updater = preload("res://scripts/updater.gd")
 const NAME := "Homebrew Shelf"
 const DEVELOPER := "Yiddifliddi"
 const ART := {"image": "res://art/screenshot.png", "thumbnail": "res://art/cover.png", "marquee": "res://art/marquee.png"}
-const DESCRIPTION := "Free homebrew games for Batocera, downloaded straight from their makers. Browse new games made by today's homebrew developers for classic consoles, on a 1970s wood-grain shelf, and install them with a controller. Homebrew Shelf doesn't host any games: every game belongs to its creator / developer."
+const DESCRIPTION := "Free homebrew games for Batocera, downloaded straight from their makers. Browse new games made by today's homebrew developers for classic consoles, on a 1970s wood-grain shelf, and install them with a controller. It comes with BoxedWord, a word game made for Homebrew Shelf. Homebrew Shelf doesn't host anyone else's games: every game belongs to its creator / developer and downloads straight from where they publish it."
 
 
 ## The Ports folder to list Homebrew Shelf in, or "" when it isn't running from one

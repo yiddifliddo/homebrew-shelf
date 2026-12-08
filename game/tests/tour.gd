@@ -1,7 +1,7 @@
 extends Node
-## Homebrew Shelf v0.8.2 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.9.0 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
-## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch
+## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch --today=2026-12-08
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
 ## --broken-url: where the Port's download is fetched from instead, for the broken
 ## download screenshots; give an address that answers "not found".
@@ -11,6 +11,7 @@ extends Node
 ## <tmp>/ports/.data/HomebrewShelf to update; set HBS_CAN_RESTART=1 to show Restart).
 
 const Settings = preload("res://scripts/settings.gd")
+const BW = preload("res://scripts/boxedword.gd")
 
 var out_dir := ""
 var main: Node
@@ -122,10 +123,11 @@ func _run() -> void:
 	await _wait(1.0)
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
-	_press(JOY_BUTTON_DPAD_DOWN)                # down the wall to the third shelf
+	_press(JOY_BUTTON_DPAD_DOWN)                # down the wall to the third shelf (BoxedWord)
 	await _wait(0.6)                            # the wall scrolls
-	_press(JOY_BUTTON_DPAD_LEFT)                # the Arduboy, first on that shelf
-	await _wait(0.3)
+	for i in 2:                                 # the Arduboy, first on that shelf
+		_press(JOY_BUTTON_DPAD_LEFT)
+		await _wait(0.3)
 	await _shot("08k_shelf_arduboy")
 	_press(JOY_BUTTON_A)
 	await _wait(1.5)
@@ -177,6 +179,7 @@ func _run() -> void:
 	await _wait(1.5)
 	_press(JOY_BUTTON_B)                        # shelf
 	await _wait(1.0)
+	await _boxedword()
 	_press(JOY_BUTTON_DPAD_UP)                  # back up the wall (to the Master System)
 	await _wait(0.6)
 	_press(JOY_BUTTON_DPAD_RIGHT)               # Ports
@@ -235,6 +238,72 @@ func _run() -> void:
 		await _updates()
 	print("TOUR DONE")
 	get_tree().quit()
+
+
+## BoxedWord, from the TIC-80 beside it and back: the daily word (give --today=2026-12-08,
+## so it is daily word #1), spelt on the label maker's wheel with the D-pad and A, then
+## Options and How to play.
+func _boxedword() -> void:
+	_press(JOY_BUTTON_DPAD_RIGHT)               # BoxedWord, at the end of the third shelf
+	await _wait(0.4)
+	await _shot("24_shelf_boxedword")
+	_press(JOY_BUTTON_A)
+	await _wait(0.8)
+	await _shot("25_boxedword_menu")
+	_press(JOY_BUTTON_A)                        # Daily word
+	await _wait(0.8)
+	await _spell("ear")
+	await _wait(0.3)
+	await _shot("26_boxedword_stamping")        # stamped onto the label tape
+	await _spell("th")
+	_press(JOY_BUTTON_START)                    # enter: the tiles turn over
+	await _wait(2.0)
+	await _shot("27_boxedword_guess")
+	await _spell(BW.daily_word(BW.today()))
+	_press(JOY_BUTTON_START)
+	await _wait(2.4)
+	await _shot("28_boxedword_won")
+	_press(JOY_BUTTON_B)                        # the menu
+	await _wait(0.6)
+	for i in 2:
+		_press(JOY_BUTTON_DPAD_DOWN)
+		await _wait(0.3)
+	_press(JOY_BUTTON_A)                        # Options
+	await _wait(0.8)
+	await _shot("29_boxedword_options")
+	_press(JOY_BUTTON_B)
+	await _wait(0.6)
+	_press(JOY_BUTTON_DPAD_DOWN)
+	await _wait(0.3)
+	_press(JOY_BUTTON_A)                        # How to play
+	await _wait(0.8)
+	await _shot("30_boxedword_help")
+	_press(JOY_BUTTON_B)
+	await _wait(0.6)
+	_press(JOY_BUTTON_B)                        # the shelf: its cartridge shows the streak
+	await _wait(1.0)
+	await _shot("31_shelf_boxedword_streak")
+	_press(JOY_BUTTON_DPAD_LEFT)                # back to the TIC-80
+	await _wait(0.4)
+
+
+## Spell a word on BoxedWord's letter wheel: Left and Right turn it a letter, Up and Down
+## five, and A stamps the letter at the pointer.
+func _spell(word: String) -> void:
+	for ch in word:
+		var steps := posmod(ch.unicode_at(0) - 97 - int(main.bw._wheel.target), 26)
+		if steps > 13:
+			steps -= 26
+		while absi(steps) >= 5:
+			_press(JOY_BUTTON_DPAD_DOWN if steps > 0 else JOY_BUTTON_DPAD_UP)
+			steps -= 5 * signi(steps)
+			await _wait(0.15)
+		while steps != 0:
+			_press(JOY_BUTTON_DPAD_RIGHT if steps > 0 else JOY_BUTTON_DPAD_LEFT)
+			steps -= signi(steps)
+			await _wait(0.12)
+		_press(JOY_BUTTON_A)
+		await _wait(0.25)
 
 
 ## Updates: up to date at first (no release yet), then a made-up newer release

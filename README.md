@@ -2,13 +2,14 @@
 
 **Free homebrew games for Batocera, downloaded straight from their makers.**
 
-> **Disclaimer:** Homebrew Shelf doesn't host any games. Every game belongs to its
-> creator / developer and downloads straight from where they publish it: Homebrew Hub,
-> the developer's own GitHub project, Erwin Ried's Arduboy Collection (for some Arduboy
-> games), or the maker's own upload on tic80.com (for some TIC-80 games). Homebrew Shelf
-> never provides BIOS files or commercial games.
+> **Disclaimer:** Homebrew Shelf doesn't host anyone else's games. Every game belongs to
+> its creator / developer and downloads straight from where they publish it: Homebrew
+> Hub, the developer's own GitHub project, Erwin Ried's Arduboy Collection (for some
+> Arduboy games), or the maker's own upload on tic80.com (for some TIC-80 games). The
+> only game that comes with Homebrew Shelf is BoxedWord, a word game made for it.
+> Homebrew Shelf never provides BIOS files or commercial games.
 
-Version 0.8.2 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.9.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -19,7 +20,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.8.2,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.9.0,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -33,7 +34,12 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
     community archive of Arduboy games (see [Arduboy games](#arduboy-games)). Beside it,
     TIC-80, the fantasy console, with 42 hand-checked games from their makers' GitHub
     projects or their makers' own uploads on [tic80.com](https://tic80.com) (see
-    [TIC-80 games](#tic-80-games)).
+    [TIC-80 games](#tic-80-games)). At the end, **BoxedWord** (below).
+- **BoxedWord, a word game built in:** guess the hidden five-letter word in six tries,
+  spelling each guess on an 80s label maker: turn its letter wheel and stamp the
+  letters onto label tape. A new daily word every day (the same for everyone, and no
+  internet needed), practice words as often as you like, US or UK spelling, hard mode
+  and stats. See [BoxedWord](#boxedword).
 - **Ports:** whole PC games that run natively on Batocera, installed into its Ports
   folder the way Batocera's wiki lays them out. The first is **Rush of Power**, a Cold
   War strategy game.
@@ -58,8 +64,8 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
   Scan it with your phone to open a report that's already filled in. Every download on
   the GitHub list is also checked once a week. See
   [Report a broken download](#report-a-broken-download).
-- **Nothing is hosted by Homebrew Shelf.** Each game downloads from where its source
-  publishes it.
+- **Homebrew Shelf doesn't host anyone else's games.** Each game downloads from where
+  its source publishes it.
 - **Checked downloads.** Every game from the GitHub list must match the exact size and
   SHA-256 fingerprint recorded when it was checked, or it is not installed.
 - **Every game belongs to its author.** The app shows who made it and its licence
@@ -79,12 +85,14 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![A Port already put in Ports another way](docs/screenshots/already-there.png) | ![The start-up screen](docs/screenshots/startup.png) |
 | ![The shelf wall scrolled down to the Arduboy and TIC-80](docs/screenshots/shelf-wall.png) | ![An Arduboy game from the Arduboy Collection](docs/screenshots/arduboy.png) |
 | ![TIC-80 games, with the cover from inside the cartridge](docs/screenshots/tic80-list.png) | ![A TIC-80 game from its maker's upload on tic80.com](docs/screenshots/tic80.png) |
+| ![BoxedWord: stamping a word with the label maker](docs/screenshots/boxedword.png) | ![BoxedWord: the daily word solved, with the stats](docs/screenshots/boxedword-won.png) |
+| ![BoxedWord's menu](docs/screenshots/boxedword-menu.png) | ![BoxedWord: How to play](docs/screenshots/boxedword-help.png) |
 | ![Homebrew Shelf's preview picture in Batocera's Ports list: its shelf](game/art/screenshot.png) | ![Homebrew Shelf's box art in Batocera's Ports list](game/art/cover.png) |
 | ![The start-up picture, shown while Homebrew Shelf loads](game/art/splash.png) | |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.8.2-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.9.0-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -177,6 +185,8 @@ Shelf can install it for you:
 
   Press **A** twice to remove one. A missing game is just tidied off the list, and
   whatever was left of it (such as its screenshot) is removed.
+- **BoxedWord:** the oak cartridge at the end of the third shelf, a word game. Its
+  label shows your daily streak. See [BoxedWord](#boxedword).
 - **Quit:** Hotkey (Select) + Start.
 
 The buttons each screen uses are always shown along the bottom.
@@ -297,6 +307,77 @@ A patched copy is added to Batocera's game list straight away, with "Fan patch" 
 developer, and shows in **Installed games**. The Fan patches cartridge counts the
 patches in the folder and the copies made; they aren't counted as a console's installed
 games.
+
+## BoxedWord
+
+BoxedWord is a word game made by Yiddifliddi for Homebrew Shelf, and it comes with it
+(nothing is downloaded). Its cartridge is at the end of the third shelf, after the
+Arduboy and TIC-80, and shows your daily streak. Its menu has **Daily word**,
+**Practice**, **Options** and **How to play**, with your stats underneath; **B** goes back
+to the shelf.
+
+**How to play:** guess the hidden five-letter word in six tries. Spell a real word and
+press **Start** to check it. Each letter's tile then turns over to show its mark, which
+has a shape as well as a colour, so the marks can be told apart without colour:
+
+- **a solid orange tile:** the letter is in the word, in that place;
+- **a mustard tile with a ring:** the letter is in the word, somewhere else;
+- **a dark tile:** the letter isn't in the word.
+
+A letter can be in the word more than once. If you use it more times than the word has
+it, only as many are marked as the word has, right places first (SPEED against a word
+with one E marks one E), and the rest are dark.
+
+**The label maker:** letters are chosen the way an 80s embossing label maker does it.
+Turn its cream letter wheel until the letter you want is under the pointer (it also
+shows big in the middle of the wheel), then stamp it: it comes out as a raised white
+letter on red label tape, both in the row you're on and on the strip of tape coming out
+of the label maker. The wheel's letters are marked like the tiles (a solid orange
+square, a mustard circle with a ring, or faded), so you can see which letters are left.
+A squeeze lever moves as you stamp, and the wheel clicks as it turns.
+
+| Button | What it does |
+|---|---|
+| **D-pad Left / Right** | turn the wheel one letter (hold to keep turning) |
+| **D-pad Up / Down** | turn it five letters |
+| **A** | stamp the letter at the pointer |
+| **B** | take the last letter off |
+| **Start** | enter the word |
+| **Select** | back to BoxedWord's menu (your game is kept) |
+
+A USB keyboard works too: type the letters (the wheel turns to each one), **Enter**
+enters the word, **Backspace** deletes and **Esc** goes to the menu. A word that doesn't
+count (too short, not in the word list, the other spelling, or one hard mode doesn't
+allow) shakes and says why, and doesn't use up a try. When a game is over, the label
+maker makes way for your stats, with **Practice** (or **Next word**) and **Menu**.
+
+- **Daily word:** one a day, numbered from #1 on 8 December 2026. It comes from the
+  date alone, so it needs no internet, and everyone gets the same word on the same day.
+  Solve it on days in a row to build a streak; a day missed, or a daily word not
+  solved, starts it again.
+- **Practice:** as many words as you like, picked at random.
+- **Options:**
+  - **Spelling: US or UK** (US at first; **Left / Right** or **A** switches it). It
+    decides which spellings count as words (FIBER and LITER in US, FIBRE and LITRE in
+    UK) and which words practice can give you. The daily word is always one that's
+    spelt the same both ways, so it's the same word whichever you choose.
+  - **Hard mode** (off at first): every letter you've found has to be used in your next
+    guesses, a solid orange one in the same place and a ringed one somewhere.
+  - A change starts with your next word: a game you've already started keeps the
+    spelling and hard mode it began with, and is tagged with them.
+  - **Sound** follows Homebrew Shelf's: **X** on the shelf turns it off or on.
+- **Stats:** daily words played and won, your streak and best streak, practice words
+  played and won, and how many tries your wins took, on the menu and when a game ends.
+- **Saved:** your games, settings and stats are saved after every guess, in Homebrew
+  Shelf's own folder (`boxedword.json`, next to `settings.cfg`), so they're kept when you
+  quit and when Homebrew Shelf updates itself. A damaged save never stops the game: it
+  just starts afresh.
+- **The words** come from [SCOWL](http://wordlist.aspell.net/) (Spell Checker Oriented
+  Word Lists) by Kevin Atkinson, version 2020.12.07 (licence in `licenses/SCOWL.txt`).
+  Answers are everyday words from its commonest lists, never plurals, past tenses or
+  odd forms, and never rude or hurtful words: those are kept out by their fingerprints
+  in `tools/boxedword_blocked.txt`, so they aren't written out anywhere. There are 1,938
+  daily words (then they start again), and about 11,000 words count as guesses.
 
 ## The GitHub list
 
@@ -526,10 +607,12 @@ tools/build_linux.sh            # checks, export, package -> build/HomebrewShelf
 python3 tools/check_github_list.py                                                                   # every GitHub-list download
 python3 tools/make_arduboy_list.py                                                                   # remake the Arduboy games from tools/arduboy_games.json
 python3 tools/make_tic80_list.py                                                                     # remake the TIC-80 games from tools/tic80_games.json
+python3 -I tools/make_boxedword_words.py <scowl-2020.12.07 folder>                                  # remake BoxedWord's words from SCOWL
 godot --headless --path game --script res://tests/unit_checks.gd                                    # catalogue rules (offline)
 godot --headless --path game --script res://tests/live_check.gd -- --roms=/tmp/roms --es=<mock url>  # real Homebrew Hub, GitHub and tic80.com
 godot --headless --path game --script res://tests/port_check.gd -- --roms=/tmp/roms --es=<mock url> --port-url=<url>  # a Port, end to end
 godot --headless --path game --script res://tests/intro_check.gd -- --roms=/tmp/roms --es=http://127.0.0.1:9  # the start-up screen
+xvfb-run godot --path game --script res://tests/boxedword_check.gd -- --today=2026-12-08 --roms=/tmp/roms --es=http://127.0.0.1:9 [--shots=<folder>]  # BoxedWord, end to end
 godot --headless --path game --script res://tests/patch_check.gd -- --roms=/tmp/roms --patches=/tmp/patches --es=<mock url>  # fan patches, end to end
 godot --headless --path game --script res://tests/download_check.gd -- --server=<test server> --dir=<its folder> [--long]  # slow and stopped downloads
 godot --headless --path game --script res://tests/update_check.gd -- --server=<test server> --dir=<its folder> --app-dir=/tmp/ports/.data/HomebrewShelf --update-url=<test server>/latest.json  # updating itself, end to end
@@ -537,7 +620,7 @@ godot --headless --path game --script res://tests/self_list_check.gd -- --app-di
 xvfb-run godot --path game --script res://tests/layout_check.gd -- --roms=/userdata/roms --es=http://127.0.0.1:9 [--hub-cache=<folder>] [--shots=<folder>]  # every game fits on the screen
 python3 tools/test_server.py <port> <folder>                                                        # local server for those two (and the tour)
 python3 tools/release_notes.py <version>                                                            # a release's notes, from Changes below
-godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch --broken-url=<url> --release-dir=<folder> --release-url=<test server> --update-url=<test server>/latest.json --app-dir=/tmp/ports/.data/HomebrewShelf  # screenshot tour
+godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch --today=2026-12-08 --broken-url=<url> --release-dir=<folder> --release-url=<test server> --update-url=<test server>/latest.json --app-dir=/tmp/ports/.data/HomebrewShelf  # screenshot tour
 python3 tools/make_patch_fixtures.py [path/to/bps-diff]                                             # remake the fan patch test files
 python3 tools/make_qr_fixtures.py                                                                   # remake the QR code test file
 python3 tools/make_tic80_fixtures.py                                                                # remake the TIC-80 cover test cartridges
@@ -545,6 +628,8 @@ xvfb-run godot --path game --script res://tests/make_art.gd -- --shelf=<tour>/01
 ```
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
+`--today=YYYY-MM-DD` sets the date BoxedWord uses, so its daily word is known (for the
+checks and the tour).
 `--bios-check=<script>` runs another script in place of `batocera-systems`.
 `--port-url=` fetches a Port's package from another address, which must still match
 the list's fingerprint. `port_check.gd` skips its "no internet" check when
@@ -591,6 +676,12 @@ needs a display (or `xvfb-run`), because it draws them the way the app draws its
 screens, and then run `godot --headless --path game --import` so Godot picks up the new
 pictures. `RELEASE_DATE` in `game/scripts/settings.gd` is the date shown in the Ports
 list; change it with `VERSION`.
+BoxedWord's words (`game/scripts/boxedword_words.gd`) are made by
+`tools/make_boxedword_words.py` from SCOWL 2020.12.07 (download it from
+[wordlist.aspell.net](http://wordlist.aspell.net/) and give it the unpacked folder). It
+picks the answers, puts the daily words in a fixed shuffled order (its `SEED` must never
+change, or everyone's daily word would change), and leaves out every word whose
+fingerprint is in `tools/boxedword_blocked.txt` (the file says how to add one).
 The weekly download check (`.github/workflows/check-downloads.yml`) can also be run by
 hand from the **Actions** tab.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
@@ -620,6 +711,11 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
 - **Fan patches:** belong to their authors. The BPS and UPS patch formats were
   designed by Near (byuu). Homebrew Shelf's own code applies them; no patching program
   is run.
+- **BoxedWord:** made by Yiddifliddi for Homebrew Shelf (MIT licence), with its look,
+  label maker and sounds made in its own code. Its words come from
+  [SCOWL](http://wordlist.aspell.net/) by Kevin Atkinson (version 2020.12.07),
+  copyright 2000-2018 by Kevin Atkinson, with thanks to Alan Beale; used under its
+  licence, which is in `licenses/SCOWL.txt` and comes with every copy of Homebrew Shelf.
 - **Loading screen, floppy drive sound, dot font and QR code maker:** made for Homebrew
   Shelf, in its own code (MIT licence). QR Code is a registered trademark of DENSO WAVE
   INCORPORATED.
@@ -631,6 +727,48 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.9.0
+
+- **BoxedWord, a word game built into Homebrew Shelf.** Guess the hidden five-letter
+  word in six tries. Its oak cartridge is at the end of the third shelf, after the
+  Arduboy and TIC-80, and shows your daily streak. See [BoxedWord](#boxedword).
+  - **An 80s label maker for typing:** turn the cream letter wheel with the D-pad
+    (Left and Right one letter, hold to keep turning; Up and Down five), and press A
+    to stamp the letter at the pointer. It comes out as raised white letters on red
+    label tape, in the row you're on and on a strip of tape coming out of the label
+    maker. The wheel clicks, the stamp crunches, and the wheel's letters are marked
+    like the tiles. B deletes, Start enters the word, Select goes to the menu (the
+    game is kept). A USB keyboard works too.
+  - **Marks with a shape as well as a colour:** a solid orange tile for the right
+    place, a mustard tile with a ring for somewhere else, a dark tile for not in the
+    word. Repeated letters are marked only as many times as the word has them.
+  - **Daily word:** the same for everyone on the same day, worked out from the date, so
+    it needs no internet; #1 is 8 December 2026. Streaks for days in a row.
+  - **Practice:** as many words as you like.
+  - **Options:** US or UK spelling (US at first), and hard mode. A change waits for
+    your next word; the daily word is always spelt the same both ways. Sound follows
+    Homebrew Shelf's X setting.
+  - **Stats:** played, won, streak, best streak and how many tries your wins took.
+    Everything is saved after every guess and kept through updates.
+  - **Words from SCOWL** by Kevin Atkinson (licence in `licenses/SCOWL.txt`): 1,938
+    everyday daily words, about 11,000 words to guess with, and never a rude or
+    hurtful answer.
+- **New wording,** on the start-up screen, under the shelf and in the Ports list:
+  "Homebrew Shelf doesn't host anyone else's games. Every game belongs to its creator /
+  developer and downloads straight from where they publish it." The Ports list
+  description now says that BoxedWord comes with it.
+- **For developers:** `tools/make_boxedword_words.py` (new) makes BoxedWord's words from
+  SCOWL, leaving out the words fingerprinted in `tools/boxedword_blocked.txt`.
+  `tests/boxedword_check.gd` (new) plays BoxedWord in the real app with controller and
+  keyboard presses: its cartridge, turning, holding and stamping on the wheel, words
+  that don't count, the spelling switch waiting for the next word, hard mode, a win,
+  the stats, and everything kept after a restart (and a damaged save starting afresh).
+  `tests/layout_check.gd` checks that BoxedWord's screens fit at their fullest.
+  `--today=YYYY-MM-DD` sets BoxedWord's date. The tour now goes to the Arduboy past
+  BoxedWord, and takes BoxedWord's screenshots. 42 more unit checks (marking, repeated
+  letters, hard mode, the word lists, the daily word, spelling, streaks and saving).
+- Screenshots retaken with 0.9.0.
 
 ### 0.8.2
 

@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.8.2 - the start-up screen.
+## Homebrew Shelf v0.9.0 - the start-up screen.
 ##
 ## An old TV switching on (a white line that opens into the picture), the sunset
 ## stripes sliding in, the logo dropping onto a wood-grain panel, the version, and
@@ -12,7 +12,7 @@ signal finished
 const UiTheme = preload("res://scripts/ui_theme.gd")
 const Settings = preload("res://scripts/settings.gd")
 
-const DISCLAIMER := "Homebrew Shelf doesn't host any games. Every game belongs to its creator / developer and downloads straight from where they publish it."
+const DISCLAIMER := "Homebrew Shelf doesn't host anyone else's games. Every game belongs to its creator / developer and downloads straight from where they publish it."
 const LENGTH := 2.2        # seconds until it moves on by itself (not on the first launch)
 const FADE := 0.3
 

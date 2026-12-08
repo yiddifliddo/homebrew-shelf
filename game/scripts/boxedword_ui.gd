@@ -1,0 +1,1047 @@
+extends Node
+## Homebrew Shelf v0.9.0 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
+## makes this and it adds its screens to the app). The rules and the saving are in
+## scripts/boxedword.gd, the sounds in scripts/boxedword_sound.gd.
+##   bw_menu     Daily word, Practice, Options, How to play, and the stats
+##   bw_game     the wooden box of letter tiles and the label maker; the stats when it's over
+##   bw_options  spelling (US or UK) and hard mode
+##   bw_help     how to play
+## Marks have a shape as well as a colour, so they can be told apart without colour:
+## right place = a solid orange tile, somewhere else = a mustard tile with a ring,
+## not in the word = a dark tile. On the letter wheel: a solid orange square, a mustard
+## circle with a ring, a faded letter.
+## Letters are chosen like on an 80s embossing label maker: turn the wheel until the letter
+## is under the pointer, then stamp it, and it comes out on the row as raised white letters
+## on label tape. Controller: D-pad Left and Right turn the wheel one letter (hold to keep
+## turning), Up and Down five; A stamps, B deletes, Start enters the word and Select goes
+## back to the menu (the game is kept). A USB keyboard works too: letters, the arrow keys
+## and Space, Backspace, Enter and Esc.
+
+const BW = preload("res://scripts/boxedword.gd")
+const BWSound = preload("res://scripts/boxedword_sound.gd")
+const UiTheme = preload("res://scripts/ui_theme.gd")
+
+const TILE := 100.0
+const TILE_GAP := 12.0
+const BOX_PAD := 30.0
+const TURNS := {"ui_left": -1, "ui_right": 1, "ui_up": -5, "ui_down": 5}     # letters the wheel turns
+const WHEEL_SCALE := 1.1
+const HOLD_DELAY := 0.35              # holding the D-pad: the wheel keeps turning after this
+const HOLD_REPEAT := 0.08             # ... one letter every this many seconds
+const GAME_HINTS := [["D-pad", "Turn the wheel"], ["A", "Stamp"], ["B", "Delete"], ["Start", "Enter"], ["Select", "Menu"]]
+const OVER_HINTS := [["D-pad", "Choose"], ["A", "OK"], ["B", "Menu"]]
+const WIN_WORDS := ["First try! Unbelievable.", "Two tries. Brilliant!", "Three tries. Very good!",
+	"Four tries. Nicely done.", "Five tries. Got it!", "Six tries. Just in time!"]
+
+var main: Node
+var state: Dictionary
+var mode := "daily"                   # the game on screen: "daily" or "practice"
+var typing := ""                      # the word being typed
+var rng := RandomNumberGenerator.new()
+var _date: Dictionary
+var _sounds := {}
+var _sfx: AudioStreamPlayer
+var _tick: AudioStreamPlayer          # the wheel's clicks, so they don't cut the other sounds off
+var _busy := false                    # while the tiles turn over
+
+var _menu_buttons := {}
+var _menu_focus := "daily"
+var _menu_stats: VBoxContainer
+
+var _board: Tiles
+var _title: Label
+var _date_label: Label
+var _tags: HBoxContainer
+var _msg: Label
+var _stats: VBoxContainer
+var _after: HBoxContainer             # Next word / Practice / Menu, when the game is over
+var _wheel: LabelMaker
+var _hold := ""                       # the D-pad direction held down ("ui_left" ...)
+var _hold_t := 0.0
+var _stick := {}                      # the analog stick: which directions are pushed
+
+var _opt_spelling: Button
+var _opt_hard: Button
+var _opt_sound: Label
+
+
+## A box of letter tiles: the game's 6 x 5, the menu's, and How to play's examples.
+## rows: [{word, marks}] - a mark of -1 shows a plain cream tile, and a row shorter than
+## five letters leaves empty slots. With tape on (the game), the row being typed is a strip
+## of label tape with the letters stamped into it.
+class Tiles extends Control:
+	const UiT = preload("res://scripts/ui_theme.gd")
+	const TAPE := Color("b0322a")
+	const TAPE_EDGE := Color("6e1c16")
+	const TAPE_INK := Color("f6f1e6")
+	const SLOT := Color("140c07")
+	const SLOT_EDGE := Color("3a2414")
+	const PLAIN := Color("ecd3a4")
+	const PLAIN_EDGE := Color("b48a5a")
+	const DARK := Color("3a2414")
+	const DARK_EDGE := Color("24160c")
+	var tile := 100.0
+	var gap := 12.0
+	var lines := 6
+	var rows: Array = []
+	var typing := ""
+	var tape := false
+	var typing_row := true        # the tape row shows while the game is being played
+	var reveal_row := -1          # the row turning over, and how far (0 to 5 tiles)
+	var reveal := 5.0
+	var shake := 0.0              # 0 to 1: the typed row shaking (a word that doesn't count)
+	var hop_row := -1             # the winning row hopping, 0 to 1
+	var hop := 0.0
+
+	func _init(t: float = 100.0, g: float = 12.0, n: int = 6) -> void:
+		tile = t
+		gap = g
+		lines = n
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(5 * tile + 4 * gap, n * tile + (n - 1) * gap)
+
+	func set_reveal(v: float) -> void:
+		reveal = v
+		queue_redraw()
+
+	func set_shake(v: float) -> void:
+		shake = v
+		queue_redraw()
+
+	func set_hop(v: float) -> void:
+		hop = v
+		queue_redraw()
+
+	func _draw() -> void:
+		for r in lines:
+			if tape and r == rows.size() and typing_row:
+				_draw_tape(r * (tile + gap))
+				continue
+			for c in 5:
+				var rect := Rect2(c * (tile + gap), r * (tile + gap), tile, tile)
+				var letter := ""
+				var kind := -2
+				var squash := 1.0
+				if r < rows.size():
+					var word: String = str(rows[r].word)
+					if c < word.length():
+						letter = word[c]
+						kind = int(rows[r].marks[c]) if c < (rows[r].marks as Array).size() else -1
+					if r == reveal_row:
+						var p := clampf(reveal - c, 0.0, 1.0)
+						if p < 0.5:
+							kind = -3 if tape else -1
+							squash = 1.0 - p * 2.0
+						else:
+							squash = p * 2.0 - 1.0
+				elif r == rows.size() and c < typing.length():
+					letter = typing[c]
+					kind = -1
+				if r == rows.size() and shake > 0.0:
+					rect.position.x += sin(shake * PI * 6.0) * 16.0 * (1.0 - shake)
+				if r == hop_row and hop > 0.0:
+					rect.position.y -= maxf(0.0, sin(clampf(hop * 1.6 - c * 0.12, 0.0, 1.0) * PI)) * tile * 0.25
+				if squash < 1.0:
+					var mid := rect.get_center()
+					draw_set_transform(mid, 0.0, Vector2(1.0, maxf(0.02, squash)))
+					draw_tile(self, Rect2(-rect.size / 2.0, rect.size), letter, kind)
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+				else:
+					draw_tile(self, rect, letter, kind)
+
+	## The row being typed: a strip of red label tape across the row, with the letters
+	## stamped so far as raised white letters, a little uneven like real ones.
+	func _draw_tape(y: float) -> void:
+		var dx := sin(shake * PI * 6.0) * 16.0 * (1.0 - shake) if shake > 0.0 else 0.0
+		var band := Rect2(dx - 8.0, y + tile * 0.1, 5 * tile + 4 * gap + 16.0, tile * 0.8)
+		draw_style_box(_tape_box(), band)
+		draw_rect(Rect2(band.position + Vector2(10, 7), Vector2(band.size.x - 20, band.size.y * 0.14)), Color(1, 1, 1, 0.13))
+		for c in 5:
+			var rect := Rect2(dx + c * (tile + gap), y, tile, tile)
+			if c < typing.length():
+				emboss(self, rect, typing[c], c)
+			elif c == typing.length():                   # where the next letter goes
+				draw_rect(Rect2(rect.position.x + tile * 0.3, y + tile * 0.74, tile * 0.4, 4), Color(TAPE_INK, 0.45))
+			if c > 0:
+				var x := rect.position.x - gap / 2.0
+				draw_line(Vector2(x, y + tile * 0.2), Vector2(x, y + tile * 0.8), Color(0, 0, 0, 0.18), 2.0)
+
+	static func _tape_box() -> StyleBoxFlat:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = TAPE
+		sb.border_color = TAPE_EDGE
+		sb.border_width_bottom = 5
+		sb.set_corner_radius_all(6)
+		sb.anti_aliasing = true
+		sb.shadow_color = Color(0, 0, 0, 0.35)
+		sb.shadow_size = 6
+		sb.shadow_offset = Vector2(0, 3)
+		return sb
+
+	## A letter stamped into label tape: raised white plastic with a shadow under it.
+	static func emboss(ci: CanvasItem, rect: Rect2, letter: String, n: int) -> void:
+		var font: Font = UiT.DISPLAY_FONT
+		var fs := int(rect.size.y * 0.5)
+		var mid := rect.get_center()
+		var tilt: float = [-0.035, 0.025, -0.015, 0.04, -0.03][n % 5]          # no two stamped alike
+		var drop: float = [1.5, -1.0, 2.0, -0.5, 1.0][n % 5]
+		ci.draw_set_transform(mid + Vector2(0, drop), tilt, Vector2.ONE)
+		var base := (font.get_ascent(fs) - font.get_descent(fs)) / 2.0
+		var at := Vector2(-rect.size.x / 2.0, base)
+		var l := letter.to_upper()
+		ci.draw_string(font, at + Vector2(2, 3), l, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, fs, Color(0, 0, 0, 0.45))
+		ci.draw_string(font, at + Vector2(-1, -1), l, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, fs, Color(1, 1, 1, 0.5))
+		ci.draw_string(font, at, l, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, fs, TAPE_INK)
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+	## One tile: -3 a piece of label tape with its letter (about to turn over), -2 an empty
+	## slot, -1 a plain letter, or BoxedWord's NONE, PLACE, RIGHT.
+	static func draw_tile(ci: CanvasItem, rect: Rect2, letter: String, kind: int) -> void:
+		if kind == -3:
+			ci.draw_style_box(_tape_box(), Rect2(rect.position + Vector2(0, rect.size.y * 0.1), Vector2(rect.size.x, rect.size.y * 0.8)))
+			emboss(ci, rect, letter, 0)
+			return
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(int(rect.size.x * 0.12))
+		sb.anti_aliasing = true
+		var ink := UiT.ESPRESSO
+		match kind:
+			-2:
+				sb.bg_color = SLOT
+				sb.border_color = SLOT_EDGE
+				sb.set_border_width_all(3)
+			-1:
+				sb.bg_color = PLAIN
+				sb.border_color = PLAIN_EDGE
+				sb.border_width_bottom = int(rect.size.y * 0.07)
+			0:
+				sb.bg_color = DARK
+				sb.border_color = DARK_EDGE
+				sb.border_width_bottom = int(rect.size.y * 0.07)
+				ink = UiT.DIM
+			1:
+				sb.bg_color = UiT.MUSTARD
+				sb.border_color = UiT.MUSTARD.darkened(0.4)
+				sb.border_width_bottom = int(rect.size.y * 0.07)
+			_:
+				sb.bg_color = UiT.ORANGE
+				sb.border_color = UiT.ORANGE.darkened(0.4)
+				sb.border_width_bottom = int(rect.size.y * 0.07)
+		ci.draw_style_box(sb, rect)
+		var mid := rect.get_center() - Vector2(0, rect.size.y * 0.03)
+		if kind == 1:
+			ci.draw_arc(mid, rect.size.x * 0.36, 0.0, TAU, 48, UiT.ESPRESSO, maxf(3.0, rect.size.x * 0.05), true)
+		if letter != "":
+			var font: Font = UiT.DISPLAY_FONT
+			var fs := int(rect.size.y * 0.56)
+			var base := mid.y + (font.get_ascent(fs) - font.get_descent(fs)) / 2.0
+			ci.draw_string(font, Vector2(rect.position.x, base), letter.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, fs, ink)
+
+
+## The 80s label maker the letters are chosen with: a cream letter wheel, A to Z round its
+## ridged rim, in a chunky orange body with a cream squeeze lever. The letter under the
+## pointer is the one stamped, and it shows big in the middle of the wheel. Letters are
+## marked as on the tiles. The word being typed comes out of it on a strip of label tape.
+class LabelMaker extends Control:
+	const UiT = preload("res://scripts/ui_theme.gd")
+	const CENTRE := Vector2(250, 262)
+	const RADIUS := 200.0
+	const LETTER_R := 158.0
+	const HUB_R := 92.0
+	const WHEEL := Color("efe3c8")
+	const WHEEL_DARK := Color("d8c7a3")
+	const LEVER := Color("e6d8b8")
+	const OUTLINE := Color("2a160b")
+	const STEP := TAU / 26.0
+	var pos := 0.0              # how far the wheel has turned, in letters (0: A at the pointer)
+	var target := 0             # the letter it is turning to
+	var marks := {}             # letter -> the best mark it has had
+	var typing := ""            # the word being typed, on the tape coming out
+	var press := 0.0            # 0 to 1: the lever squeezed to stamp
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(900, 470)
+
+	## The letter at the pointer ("a" to "z").
+	func letter() -> String:
+		return char(97 + posmod(target, 26))
+
+	func set_pos(v: float) -> void:
+		pos = v
+		queue_redraw()
+
+	func set_press(v: float) -> void:
+		press = v
+		queue_redraw()
+
+	func _draw() -> void:
+		var sink := Vector2(0, press * 6.0)
+		draw_set_transform(Vector2(560, 456), 0.0, Vector2(1.0, 0.08))   # its shadow
+		draw_circle(Vector2.ZERO, 380.0, Color(0, 0, 0, 0.35))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var lever := Rect2(Vector2(612, 318 - press * 20.0), Vector2(250, 62))   # squeezed up
+		_part(lever, 31, LEVER, LEVER.darkened(0.25))
+		for i in 7:
+			var x := lever.position.x + 70.0 + i * 20.0
+			draw_line(Vector2(x, lever.end.y - 26), Vector2(x, lever.end.y - 10), Color(OUTLINE, 0.35), 3.0)
+		_handle()
+		_part(Rect2(310, 36, 290, 390), 70, UiT.ORANGE, UiT.ORANGE.darkened(0.3))         # the head
+		draw_circle(Vector2(560, 96), 11.0, OUTLINE)                                     # a screw
+		draw_circle(Vector2(560, 96), 8.0, UiT.ORANGE.darkened(0.15))
+		draw_line(Vector2(554, 96), Vector2(566, 96), OUTLINE, 2.0)
+		_tape(Rect2(300, 420, 330, 40))
+		_part(Rect2(Vector2(170, 4) + sink, Vector2(330, 56)), 28, UiT.ORANGE, UiT.ORANGE.darkened(0.3))   # the arm
+		_wheel(CENTRE + sink)
+		var tip := Vector2(CENTRE.x, 88) + sink                       # the pointer
+		var tri := PackedVector2Array([tip + Vector2(-20, -32), tip + Vector2(20, -32), tip])
+		draw_colored_polygon(tri, UiT.ORANGE)
+		tri.append(tri[0])
+		draw_polyline(tri, OUTLINE, 3.0, true)
+
+	## The handle: it narrows away from the head to a rounded end.
+	func _handle() -> void:
+		var pts := PackedVector2Array([Vector2(560, 104), Vector2(812, 146)])
+		for i in 17:
+			pts.append(Vector2(812, 226) + Vector2.from_angle(-PI / 2.0 + PI * i / 16.0) * 80.0)
+		pts.append(Vector2(560, 344))
+		var under := PackedVector2Array()
+		for p in pts:
+			under.append(p + Vector2(0, 12))
+		draw_colored_polygon(under, UiT.ORANGE.darkened(0.3))
+		under.append(under[0])
+		draw_polyline(under, OUTLINE, 3.0, true)
+		draw_colored_polygon(pts, UiT.ORANGE)
+		var edge := pts.duplicate()
+		edge.append(edge[0])
+		draw_polyline(edge, OUTLINE, 3.0, true)
+		draw_line(Vector2(600, 122), Vector2(800, 158), Color(1, 0.9, 0.75, 0.4), 10.0, true)
+
+	## A moulded plastic part: shaded underneath, with a shine along the top.
+	func _part(r: Rect2, radius: int, colour: Color, under_colour: Color) -> void:
+		var under := StyleBoxFlat.new()
+		under.bg_color = under_colour
+		under.border_color = OUTLINE
+		under.set_border_width_all(3)
+		under.set_corner_radius_all(radius)
+		under.anti_aliasing = true
+		draw_style_box(under, Rect2(r.position + Vector2(0, 12), r.size))
+		var top := under.duplicate() as StyleBoxFlat
+		top.bg_color = colour
+		draw_style_box(top, r)
+		var shine := StyleBoxFlat.new()
+		shine.bg_color = Color(1, 0.9, 0.75, 0.4)
+		shine.set_corner_radius_all(int(minf(radius, 12)))
+		shine.anti_aliasing = true
+		draw_style_box(shine, Rect2(r.position + Vector2(radius * 0.6, 9), Vector2(r.size.x - radius * 1.2, 12)))
+
+	## The label tape coming out under the head, with the letters stamped so far.
+	func _tape(r: Rect2) -> void:
+		var band := PackedVector2Array([r.position, Vector2(r.end.x - 14, r.position.y), Vector2(r.end.x, r.end.y),
+			Vector2(r.position.x, r.end.y)])
+		draw_colored_polygon(band, Tiles.TAPE)
+		draw_line(Vector2(r.position.x, r.end.y - 2), Vector2(r.end.x, r.end.y - 2), Tiles.TAPE_EDGE, 4.0)
+		draw_line(r.position + Vector2(0, 6), Vector2(r.end.x - 16, r.position.y + 6), Color(1, 1, 1, 0.15), 4.0)
+		for i in typing.length():
+			var cell := Rect2(Vector2(r.position.x + 62.0 + i * 46.0, r.position.y - 3.0), Vector2(46, 46))
+			Tiles.emboss(self, cell, typing[i], i)
+
+	func _wheel(c: Vector2) -> void:
+		var turn := -pos * STEP
+		for k in 72:                                                  # the ridged rim
+			draw_circle(c + Vector2.from_angle(turn + k * TAU / 72.0) * (RADIUS - 8.0), 14.0, OUTLINE)
+		draw_circle(c, RADIUS - 5.0, OUTLINE)
+		for k in 72:
+			draw_circle(c + Vector2.from_angle(turn + k * TAU / 72.0) * (RADIUS - 8.0), 11.0, WHEEL)
+		draw_circle(c, RADIUS - 8.0, WHEEL)
+		draw_arc(c, RADIUS - 22.0, 0.0, TAU, 96, WHEEL_DARK, 3.0, true)
+		for i in 26:
+			var a := -PI / 2.0 + (i - pos) * STEP
+			draw_set_transform(c + Vector2.from_angle(a) * LETTER_R, a + PI / 2.0, Vector2.ONE)
+			_letter(Vector2.ZERO, char(97 + i), 30, int(marks.get(char(97 + i), -1)))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var at := c + Vector2(0, -LETTER_R)                           # the letter at the pointer
+		var frame := StyleBoxFlat.new()
+		frame.draw_center = false
+		frame.border_color = UiT.ORANGE
+		frame.set_border_width_all(4)
+		frame.set_corner_radius_all(10)
+		frame.anti_aliasing = true
+		draw_style_box(frame, Rect2(at - Vector2(23, 29), Vector2(46, 58)))
+		draw_circle(c, HUB_R, OUTLINE)                                # the hub, with the letter big
+		draw_circle(c, HUB_R - 3.0, WHEEL_DARK)
+		draw_circle(c, HUB_R - 14.0, WHEEL)
+		_letter(c, letter(), 96, int(marks.get(letter(), -1)))
+
+	## A letter on the wheel, marked like the tiles: a solid orange square (right place),
+	## a mustard circle with a ring (somewhere else) or faded (not in the word).
+	func _letter(at: Vector2, l: String, fs: int, m: int) -> void:
+		var font: Font = UiT.DISPLAY_FONT
+		var ink := UiT.ESPRESSO
+		var s := fs * 1.3
+		if m == 2:
+			var sq := StyleBoxFlat.new()
+			sq.bg_color = UiT.ORANGE
+			sq.set_corner_radius_all(int(s * 0.18))
+			sq.anti_aliasing = true
+			draw_style_box(sq, Rect2(at - Vector2(s, s) / 2.0, Vector2(s, s)))
+		elif m == 1:
+			draw_circle(at, s * 0.56, UiT.MUSTARD)
+			draw_arc(at, s * 0.47, 0.0, TAU, 40, UiT.ESPRESSO, maxf(2.0, s * 0.06), true)
+		elif m == 0:
+			ink = Color(UiT.ESPRESSO, 0.22)
+		var base := at.y + (font.get_ascent(fs) - font.get_descent(fs)) / 2.0
+		draw_string(font, Vector2(at.x - 100.0, base), l.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 200.0, fs, ink)
+
+
+func build() -> void:
+	rng.randomize()
+	state = BW.load_state()
+	_sounds = BWSound.make()
+	_sfx = AudioStreamPlayer.new()
+	_sfx.volume_db = -4.0
+	add_child(_sfx)
+	_tick = AudioStreamPlayer.new()
+	_tick.volume_db = -6.0
+	add_child(_tick)
+	_build_menu()
+	_build_game()
+	_build_options()
+	_build_help()
+
+
+# --- shared --------------------------------------------------------------------------
+## The wooden box the tiles sit in.
+func _box(tiles: Tiles, pad: float) -> Control:
+	var box := Control.new()
+	box.custom_minimum_size = tiles.custom_minimum_size + Vector2(pad, pad) * 2.0
+	box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var wood := UiTheme.wood(22.0, 5.0)
+	wood.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.add_child(wood)
+	var edge := Panel.new()
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var sb := UiTheme.box(Color(0, 0, 0, 0), Color("2a160b"), 4, 22, 0)
+	sb.shadow_color = Color(0, 0, 0, 0.45)
+	sb.shadow_size = 18
+	edge.add_theme_stylebox_override("panel", sb)
+	box.add_child(edge)
+	tiles.position = Vector2(pad, pad)
+	box.add_child(tiles)
+	return box
+
+
+func _button(text: String, width: float, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(width, 84)
+	b.add_theme_font_size_override("font_size", 34)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.pressed.connect(action)
+	return b
+
+
+func _clear(c: Node) -> void:
+	for ch in c.get_children():
+		c.remove_child(ch)
+		ch.queue_free()
+
+
+func _play(sound: String) -> void:
+	if main and main._sound_on and _sounds.has(sound):
+		var player := _tick if sound == "click" else _sfx
+		player.stream = _sounds[sound]
+		player.play()
+
+
+func _number() -> int:
+	return BW.daily_number(BW.today())
+
+
+## The cartridge's second line on the shelf: the daily streak.
+func streak_text() -> String:
+	var s := BW.streak_now(state, _number())
+	return ("Streak %d" % s) if s > 0 else " "
+
+
+func _stat_lines(into: VBoxContainer, size: int) -> void:
+	var s: Dictionary = state.stats
+	into.add_child(UiTheme.label("Daily word:  played %d  ·  won %d  ·  streak %d  ·  best %d" % [
+		s.daily_played, s.daily_won, BW.streak_now(state, _number()), s.best], size, UiTheme.CREAM))
+	into.add_child(UiTheme.label("Practice:  played %d  ·  won %d" % [s.practice_played, s.practice_won], size, UiTheme.CREAM))
+
+
+## Wins in 1 to 6 tries, as bars.
+func _win_bars(into: VBoxContainer) -> void:
+	into.add_child(UiTheme.label("Wins in ... tries", 24, UiTheme.TAN))
+	var most := 1
+	for n in state.stats.wins_in:
+		most = maxi(most, int(n))
+	for i in BW.TRIES:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		var l := UiTheme.label(str(i + 1), 24, UiTheme.TAN)
+		l.custom_minimum_size = Vector2(22, 0)
+		row.add_child(l)
+		var n := int(state.stats.wins_in[i])
+		var bar := ColorRect.new()
+		bar.color = UiTheme.ORANGE if n > 0 else Color("3a2414")
+		bar.custom_minimum_size = Vector2(16 + 440.0 * n / most, 24)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(bar)
+		row.add_child(UiTheme.label(str(n), 24, UiTheme.CREAM))
+		into.add_child(row)
+
+
+# --- menu ------------------------------------------------------------------------------
+func _build_menu() -> void:
+	var v: VBoxContainer = main._screen_root("bw_menu")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 80)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
+	var demo := Tiles.new(112.0, 14.0, 2)
+	demo.rows = [{"word": "boxed", "marks": [2, 2, 2, 2, 2]}, {"word": "word", "marks": [1, 2, 0, 1]}]
+	row.add_child(_box(demo, 34.0))
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.add_theme_constant_override("separation", 14)
+	row.add_child(right)
+	right.add_child(UiTheme.logo("BoxedWord", 84))
+	right.add_child(main._wrap("A word game, made by Yiddifliddi for Homebrew Shelf. Guess the hidden five-letter word in six tries.", 26, UiTheme.TAN))
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 6)
+	right.add_child(gap)
+	for item in [["daily", open_daily], ["practice", open_practice], ["options", show_options], ["help", show_help]]:
+		var b := _button("", 720, item[1])
+		b.focus_entered.connect(func(): _menu_focus = item[0])
+		right.add_child(b)
+		_menu_buttons[item[0]] = b
+	var keys := ["daily", "practice", "options", "help"]
+	for i in keys.size():
+		var b: Button = _menu_buttons[keys[i]]
+		b.focus_neighbor_top = b.get_path_to(_menu_buttons[keys[maxi(0, i - 1)]])
+		b.focus_neighbor_bottom = b.get_path_to(_menu_buttons[keys[mini(keys.size() - 1, i + 1)]])
+		b.focus_neighbor_left = b.get_path_to(b)
+		b.focus_neighbor_right = b.get_path_to(b)
+	_menu_stats = VBoxContainer.new()
+	_menu_stats.add_theme_constant_override("separation", 4)
+	right.add_child(main._guarded(_menu_stats))
+
+
+func show_menu() -> void:
+	typing = ""
+	main._show("bw_menu")
+	main._case("BOXEDWORD", [["D-pad", "Choose"], ["A", "Open"], ["B", "Shelf"]])
+	_refresh_menu()
+	(_menu_buttons[_menu_focus] as Button).grab_focus.call_deferred()
+
+
+func _refresh_menu() -> void:
+	var today := BW.today()
+	var n := BW.daily_number(today)
+	var note := "ready"
+	if int(state.daily.number) == n:
+		var res := BW.result(state.daily.guesses, BW.daily_word(today))
+		if res == 1:
+			note = "solved in %d" % (state.daily.guesses as Array).size()
+		elif res == -1:
+			note = "not solved"
+		elif not (state.daily.guesses as Array).is_empty():
+			note = "%d of 6 tries used" % (state.daily.guesses as Array).size()
+	(_menu_buttons.daily as Button).text = "Daily word #%d  ·  %s" % [n, note]
+	var p: Dictionary = state.practice
+	var going := str(p.answer) != "" and BW.result(p.guesses, str(p.answer)) == 0 and not (p.guesses as Array).is_empty()
+	(_menu_buttons.practice as Button).text = "Practice  ·  carry on" if going else "Practice  ·  a new word"
+	(_menu_buttons.options as Button).text = "Options"
+	(_menu_buttons.help as Button).text = "How to play"
+	_clear(_menu_stats)
+	_stat_lines(_menu_stats, 24)
+	_menu_stats.add_child(UiTheme.label("Spelling: %s  ·  Hard mode: %s" % [state.spelling, "on" if state.hard else "off"], 24, UiTheme.TAN))
+
+
+# --- the game --------------------------------------------------------------------------
+func _build_game() -> void:
+	var v: VBoxContainer = main._screen_root("bw_game")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 64)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
+	_board = Tiles.new(TILE, TILE_GAP, BW.TRIES)
+	_board.tape = true
+	var box := _box(_board, BOX_PAD)
+	row.add_child(box)
+	var right := VBoxContainer.new()                 # as tall as the box, beside it
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	right.custom_minimum_size = Vector2(0, box.custom_minimum_size.y)
+	right.add_theme_constant_override("separation", 12)
+	row.add_child(right)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 16)
+	right.add_child(top)
+	_title = UiTheme.heading("", 54, UiTheme.CREAM)
+	top.add_child(_title)
+	_tags = HBoxContainer.new()
+	_tags.add_theme_constant_override("separation", 10)
+	_tags.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_tags)
+	_date_label = UiTheme.label("", 28, UiTheme.TAN)
+	right.add_child(_date_label)
+	_msg = main._wrap("", 30, UiTheme.MUSTARD)
+	_msg.custom_minimum_size = Vector2(0, 46)
+	right.add_child(_msg)
+	_stats = VBoxContainer.new()
+	_stats.add_theme_constant_override("separation", 6)
+	_stats.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var frame: ScrollContainer = main._guarded(_stats)
+	right.add_child(frame)
+	_after = HBoxContainer.new()
+	_after.add_theme_constant_override("separation", 20)
+	right.add_child(_after)
+	_wheel = LabelMaker.new()
+	var holder := Control.new()                       # the label maker, drawn a little bigger
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	holder.custom_minimum_size = _wheel.custom_minimum_size * WHEEL_SCALE
+	_wheel.scale = Vector2.ONE * WHEEL_SCALE
+	holder.add_child(_wheel)
+	right.add_child(holder)
+
+
+## Turn the letter wheel by this many letters (it goes round and round).
+func _turn(steps: int) -> void:
+	_wheel.target += steps
+	if _wheel.has_meta("tween"):
+		(_wheel.get_meta("tween") as Tween).kill()
+	var tw := _wheel.create_tween()
+	tw.tween_method(_wheel.set_pos, _wheel.pos, float(_wheel.target), 0.07 if absi(steps) == 1 else 0.14) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_wheel.set_meta("tween", tw)
+	_play("click")
+
+
+## Turn the wheel the short way round to a letter (typed on a USB keyboard).
+func _turn_to(ch: String) -> void:
+	var steps := posmod(ch.unicode_at(0) - 97 - _wheel.target, 26)
+	if steps > 13:
+		steps -= 26
+	if steps != 0:
+		_turn(steps)
+
+
+## A D-pad press turns the wheel, and holding it keeps it turning (see _process).
+func _start_turn(a: String) -> void:
+	_turn(TURNS[a])
+	_hold = a
+	_hold_t = HOLD_DELAY
+
+
+func _process(delta: float) -> void:
+	if _hold == "":
+		return
+	if main == null or str(main._screen) != "bw_game" or _over() or not Input.is_action_pressed(_hold):
+		_hold = ""
+		return
+	_hold_t -= delta
+	if _hold_t <= 0.0:
+		_hold_t = HOLD_REPEAT
+		_turn(TURNS[_hold])
+
+
+## Stamp the letter at the wheel's pointer onto the row.
+func stamp() -> void:
+	type_letter(_wheel.letter())
+
+
+func _game() -> Dictionary:
+	return state.daily if mode == "daily" else state.practice
+
+
+func _answer() -> String:
+	return BW.daily_word(_date) if mode == "daily" else str(state.practice.answer)
+
+
+func open_daily() -> void:
+	mode = "daily"
+	_open_game()
+
+
+func open_practice() -> void:
+	mode = "practice"
+	_open_game()
+
+
+func _open_game() -> void:
+	_date = BW.today()
+	if mode == "daily":
+		BW.daily_game(state, _date)
+	else:
+		var p: Dictionary = state.practice
+		var over := str(p.answer) != "" and BW.result(p.guesses, str(p.answer)) != 0
+		if str(p.answer) == "" or over or ((p.guesses as Array).is_empty() and BW.spelling_of(str(p.spelling)) != state.spelling):
+			_new_practice()
+	BW.take_settings(state, _game())
+	BW.save_state(state)
+	typing = ""
+	_msg.text = ""
+	main._show("bw_game")
+	_refresh_game()
+
+
+func _new_practice() -> void:
+	var p: Dictionary = state.practice
+	p.answer = BW.random_practice_word(state.spelling, rng, str(p.answer))
+	p.guesses = []
+	p.spelling = state.spelling
+	p.hard = state.hard
+
+
+func _over() -> bool:
+	return BW.result(_game().guesses, _answer()) != 0
+
+
+func _refresh_game() -> void:
+	var g := _game()
+	var rows := BW.rows_for(g.guesses, _answer())
+	_board.rows = rows
+	_board.typing = typing
+	_wheel.typing = typing
+	_board.reveal_row = -1
+	_board.reveal = 5.0
+	_board.shake = 0.0
+	_board.queue_redraw()
+	_title.text = ("Daily word #%d" % int(state.daily.number)) if mode == "daily" else "Practice"
+	_date_label.text = BW.date_text(_date) if mode == "daily" else "As many words as you like"
+	_clear(_tags)
+	_tags.add_child(UiTheme.chip(str(g.spelling), UiTheme.CREAM, UiTheme.ESPRESSO, 24, 14, 2))
+	if g.hard:
+		_tags.add_child(UiTheme.chip("HARD MODE", UiTheme.RUST, UiTheme.CREAM, 24, 14, 2))
+	_wheel.marks = BW.letter_marks(rows)
+	_wheel.queue_redraw()
+	_clear(_stats)
+	_clear(_after)
+	var res := BW.result(g.guesses, _answer())
+	_wheel.get_parent().visible = res == 0
+	_board.typing_row = res == 0
+	if res == 0:
+		main._case("BOXEDWORD", GAME_HINTS)
+		get_viewport().gui_release_focus()          # nothing has the focus: the wheel has the D-pad
+		return
+	main._case("BOXEDWORD", OVER_HINTS)
+	if res == 1:
+		_msg.text = WIN_WORDS[(g.guesses as Array).size() - 1]
+	else:
+		_msg.text = "Out of tries. The word was %s." % _answer().to_upper()
+	_stat_lines(_stats, 26)
+	_win_bars(_stats)
+	var first: Button
+	if mode == "practice":
+		first = _button("Next word", 360, _next_word)
+	else:
+		first = _button("Practice", 360, open_practice)
+	first.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_after.add_child(first)
+	var menu := _button("Menu", 240, show_menu)
+	menu.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_after.add_child(menu)
+	first.focus_neighbor_left = first.get_path_to(first)
+	first.focus_neighbor_right = first.get_path_to(menu)
+	menu.focus_neighbor_left = menu.get_path_to(first)
+	menu.focus_neighbor_right = menu.get_path_to(menu)
+	for b in [first, menu]:
+		b.focus_neighbor_top = b.get_path_to(b)
+		b.focus_neighbor_bottom = b.get_path_to(b)
+	first.grab_focus.call_deferred()
+
+
+func _next_word() -> void:
+	_new_practice()
+	BW.take_settings(state, state.practice)
+	BW.save_state(state)
+	typing = ""
+	_msg.text = ""
+	_refresh_game()
+
+
+func type_letter(ch: String) -> void:
+	if _busy or _over() or typing.length() >= BW.LETTERS:
+		return
+	typing += ch.to_lower()
+	_msg.text = ""
+	_board.typing = typing
+	_board.queue_redraw()
+	_wheel.typing = typing
+	_wheel.queue_redraw()
+	_play("stamp")
+	var tw := _wheel.create_tween()
+	tw.tween_method(_wheel.set_press, 0.0, 1.0, 0.05)
+	tw.tween_method(_wheel.set_press, 1.0, 0.0, 0.1)
+
+
+func delete() -> void:
+	if _busy or _over() or typing == "":
+		return
+	typing = typing.left(typing.length() - 1)
+	_msg.text = ""
+	_board.typing = typing
+	_board.queue_redraw()
+	_wheel.typing = typing
+	_wheel.queue_redraw()
+	_play("tap")
+
+
+## Check the typed word and, if it counts, turn its tiles over.
+func enter() -> void:
+	if _busy or _over():
+		return
+	var g := _game()
+	var problem := ""
+	if typing.length() < BW.LETTERS:
+		problem = "Not enough letters: the word has five."
+	elif not BW.is_word(typing, str(g.spelling)):
+		var other := "UK" if str(g.spelling) == "US" else "US"
+		if BW.is_word(typing, other):
+			problem = "%s is the %s spelling. This word uses %s spelling (Options)." % [typing.to_upper(), other, g.spelling]
+		else:
+			problem = "%s isn't in the word list." % typing.to_upper()
+	elif g.hard:
+		problem = BW.hard_problem(typing, BW.rows_for(g.guesses, _answer()))
+	if problem != "":
+		_msg.text = problem
+		_play("buzz")
+		var tw := _board.create_tween()
+		tw.tween_method(_board.set_shake, 0.0, 1.0, 0.4)
+		tw.tween_callback(_board.set_shake.bind(0.0))
+		return
+	(g.guesses as Array).append(typing)
+	typing = ""
+	var rows := BW.rows_for(g.guesses, _answer())
+	var res := BW.result(g.guesses, _answer())
+	if res != 0:
+		BW.record(state, mode == "daily", res == 1, (g.guesses as Array).size(), int(state.daily.number))
+	BW.save_state(state)
+	_busy = true
+	_board.rows = rows
+	_board.typing = ""
+	_board.typing_row = res == 0
+	_wheel.typing = ""
+	_wheel.queue_redraw()
+	_board.reveal_row = rows.size() - 1
+	_board.reveal = 0.0
+	_board.queue_redraw()
+	var tw := _board.create_tween()
+	for c in BW.LETTERS:
+		tw.tween_callback(_play.bind("knock"))
+		tw.tween_method(_board.set_reveal, float(c), float(c + 1), 0.2)
+	tw.tween_callback(_turned.bind(res, rows.size() - 1))
+
+
+func _turned(res: int, row: int) -> void:
+	_busy = false
+	_refresh_game()
+	if res == 1:
+		_play("win")
+		_board.hop_row = row
+		var tw := _board.create_tween()
+		tw.tween_method(_board.set_hop, 0.0, 1.0, 0.9)
+		tw.tween_callback(func(): _board.hop_row = -1)
+	elif res == -1:
+		_play("buzz")
+
+
+func back() -> void:
+	match main._screen:
+		"bw_menu":
+			main.show_home()
+		_:
+			show_menu()
+
+
+# --- options ---------------------------------------------------------------------------
+func _build_options() -> void:
+	var v: VBoxContainer = main._screen_root("bw_options")
+	v.add_child(UiTheme.heading("Options", 56, UiTheme.CREAM))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(main._guarded(col))
+	_opt_spelling = _button("", 720, _toggle_spelling)
+	col.add_child(_opt_spelling)
+	col.add_child(main._wrap("US: COLOR, FIBER, LITER.  UK: COLOUR, FIBRE, LITRE. It decides which spellings count as words, and which words practice can give you. The daily word is always one that's spelt the same both ways.", 26, UiTheme.TAN))
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 18)
+	col.add_child(gap)
+	_opt_hard = _button("", 720, _toggle_hard)
+	col.add_child(_opt_hard)
+	col.add_child(main._wrap("Every letter you've found has to be used in your next guesses: a solid orange letter in the same place, and a ringed letter somewhere.", 26, UiTheme.TAN))
+	var gap2 := Control.new()
+	gap2.custom_minimum_size = Vector2(0, 18)
+	col.add_child(gap2)
+	_opt_sound = UiTheme.label("", 28, UiTheme.CREAM)
+	col.add_child(_opt_sound)
+	col.add_child(main._wrap("A change starts with your next word: a game you've started keeps its spelling and hard mode.", 26, UiTheme.MUSTARD))
+	for b in [_opt_spelling, _opt_hard]:
+		b.focus_neighbor_left = b.get_path_to(b)
+		b.focus_neighbor_right = b.get_path_to(b)
+	_opt_spelling.focus_neighbor_top = _opt_spelling.get_path_to(_opt_spelling)
+	_opt_spelling.focus_neighbor_bottom = _opt_spelling.get_path_to(_opt_hard)
+	_opt_hard.focus_neighbor_top = _opt_hard.get_path_to(_opt_spelling)
+	_opt_hard.focus_neighbor_bottom = _opt_hard.get_path_to(_opt_hard)
+
+
+func show_options() -> void:
+	main._show("bw_options")
+	main._case("BOXEDWORD", [["D-pad", "Choose"], ["A", "Change"], ["B", "Back"]])
+	_refresh_options()
+	_opt_spelling.grab_focus.call_deferred()
+
+
+func _refresh_options() -> void:
+	_opt_spelling.text = "Spelling:  %s   ◀ ▶" % state.spelling
+	_opt_hard.text = "Hard mode:  %s" % ("On" if state.hard else "Off")
+	_opt_sound.text = "Sound: %s. Press X on the shelf to turn it %s." % (["On", "off"] if main._sound_on else ["Off", "on"])
+
+
+func _toggle_spelling() -> void:
+	state.spelling = "UK" if state.spelling == "US" else "US"
+	BW.save_state(state)
+	_refresh_options()
+	_play("tap")
+
+
+func _toggle_hard() -> void:
+	state.hard = not state.hard
+	BW.save_state(state)
+	_refresh_options()
+	_play("tap")
+
+
+# --- how to play -----------------------------------------------------------------------
+func _build_help() -> void:
+	var v: VBoxContainer = main._screen_root("bw_help")
+	v.add_child(UiTheme.heading("How to play BoxedWord", 56, UiTheme.CREAM))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 60)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(row)
+	var text := VBoxContainer.new()
+	text.add_theme_constant_override("separation", 12)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	row.add_child(main._guarded(text))
+	for t in [
+		"Guess the hidden five-letter word in six tries. Spell a real word on the label maker and press Start to check it: each letter is then marked, as shown on the right.",
+		"A letter can be in the word more than once. If you use it more times than the word has it, the extra ones are dark.",
+		"Daily word: one a day, the same for everyone that day, with a streak for days in a row. Practice: as many words as you like.",
+		"Hard mode (in Options): every letter you've found has to be used in your next guesses.",
+		"The label maker: Left and Right turn the letter wheel one letter (hold to keep turning), Up and Down five. A stamps the letter at the pointer, B takes the last one off, Start enters the word and Select goes to the menu (your game is kept).",
+		"A USB keyboard works too: type the letters, then Enter. Backspace deletes and Esc goes to the menu."]:
+		text.add_child(main._wrap(t, 28, UiTheme.CREAM))
+	var examples := VBoxContainer.new()
+	examples.add_theme_constant_override("separation", 10)
+	examples.custom_minimum_size = Vector2(620, 0)
+	row.add_child(main._guarded(examples))
+	for ex in [["boxed", [2, -1, -1, -1, -1], "B is in the word, in the right place: a solid orange tile."],
+			["timer", [-1, -1, 1, -1, -1], "M is in the word, but somewhere else: a mustard tile with a ring."],
+			["shelf", [-1, -1, -1, -1, 0], "F isn't in the word: a dark tile."]]:
+		var t := Tiles.new(84.0, 10.0, 1)
+		t.rows = [{"word": ex[0], "marks": ex[1]}]
+		examples.add_child(t)
+		examples.add_child(main._wrap(ex[2], 26, UiTheme.TAN))
+
+
+func show_help() -> void:
+	main._show("bw_help")
+	main._case("BOXEDWORD", [["B", "Back"]])
+
+
+# --- buttons and keys ------------------------------------------------------------------
+func _input(event: InputEvent) -> void:
+	if main == null:
+		return
+	match str(main._screen):
+		"bw_game":
+			_game_input(event)
+		"bw_options":
+			if (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+				var f := get_viewport().gui_get_focus_owner()
+				if f == _opt_spelling:
+					get_viewport().set_input_as_handled()
+					_toggle_spelling()
+				elif f == _opt_hard:
+					get_viewport().set_input_as_handled()
+					_toggle_hard()
+
+
+func _game_input(event: InputEvent) -> void:
+	var over := _over()
+	if not over:
+		for a in TURNS:
+			if event.is_action(a):
+				get_viewport().set_input_as_handled()
+				if event is InputEventJoypadMotion:     # the stick: turn once as it's pushed
+					var on := event.is_action_pressed(a)
+					if on and not _stick.get(a, false):
+						_start_turn(a)
+					_stick[a] = on
+				elif event.is_pressed() and not event.is_echo():
+					_start_turn(a)
+				return
+	if event is InputEventKey and event.pressed:
+		var k := event as InputEventKey
+		if k.ctrl_pressed or k.alt_pressed or k.meta_pressed:
+			return
+		var code := k.keycode
+		if code >= KEY_A and code <= KEY_Z:
+			get_viewport().set_input_as_handled()
+			if not k.echo and not over and not _busy:
+				_turn_to(char(code).to_lower())
+				type_letter(char(code).to_lower())
+		elif code == KEY_BACKSPACE:
+			get_viewport().set_input_as_handled()
+			if over:
+				show_menu()
+			else:
+				delete()
+		elif (code == KEY_ENTER or code == KEY_KP_ENTER) and not over:
+			get_viewport().set_input_as_handled()
+			if not k.echo:
+				enter()
+		elif code == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			show_menu()
+		elif code == KEY_SPACE and not over:
+			get_viewport().set_input_as_handled()
+			if not k.echo:
+				stamp()
+	elif event is InputEventJoypadButton and event.pressed:
+		var jb := event as InputEventJoypadButton
+		match jb.button_index:
+			JOY_BUTTON_A:
+				if not over:
+					get_viewport().set_input_as_handled()
+					stamp()
+			JOY_BUTTON_B:
+				get_viewport().set_input_as_handled()
+				if over:
+					show_menu()
+				else:
+					delete()
+			JOY_BUTTON_START:
+				# Select (or the hotkey) + Start quits the app: leave that to GameInput.
+				if Input.is_joy_button_pressed(jb.device, JOY_BUTTON_BACK) or Input.is_joy_button_pressed(jb.device, JOY_BUTTON_GUIDE):
+					return
+				get_viewport().set_input_as_handled()
+				if over:
+					var f := get_viewport().gui_get_focus_owner()
+					if f is Button and _after.is_ancestor_of(f):
+						(f as Button).pressed.emit()
+				else:
+					enter()
+			JOY_BUTTON_BACK:
+				get_viewport().set_input_as_handled()
+				show_menu()

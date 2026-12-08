@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.8.2 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.9.0 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -18,6 +18,8 @@ const Updater = preload("res://scripts/updater.gd")
 const Tic80Cart = preload("res://scripts/tic80_cart.gd")
 const Hub = preload("res://scripts/hub_client.gd")
 const SelfListing = preload("res://scripts/self_listing.gd")
+const BW = preload("res://scripts/boxedword.gd")
+const BWSound = preload("res://scripts/boxedword_sound.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -100,7 +102,7 @@ func _initialize() -> void:
 	check(Catalog.disclaimer(speed) == "Homebrew Shelf doesn't host this game. It belongs to Studio 77.", "the details screen's disclaimer names the developer")
 	check(Catalog.disclaimer({}).ends_with("belongs to its creator / developer.") and Catalog.disclaimer({"developer": "Unknown"}).ends_with("its creator / developer."),
 		"with no developer named, it belongs to 'its creator / developer'")
-	check(Intro.DISCLAIMER.begins_with("Homebrew Shelf doesn't host any games.") and Intro.DISCLAIMER.find("creator / developer") >= 0, "the start-up screen carries the disclaimer")
+	check(Intro.DISCLAIMER.begins_with("Homebrew Shelf doesn't host anyone else's games.") and Intro.DISCLAIMER.find("creator / developer") >= 0, "the start-up screen carries the disclaimer")
 	var cfg := Settings.settings_path()
 	var had_cfg := FileAccess.file_exists(cfg)
 	var old_cfg := FileAccess.get_file_as_string(cfg) if had_cfg else ""
@@ -238,6 +240,7 @@ func _initialize() -> void:
 	_v080_checks()
 	_v081_checks()
 	_v082_checks()
+	_v090_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -808,6 +811,157 @@ func _v082_checks() -> void:
 		"the Ports entry gives the date and 1 player, so neither says Unknown")
 	check(SelfListing.ART.image == "res://art/screenshot.png" and SelfListing.ART.thumbnail == "res://art/cover.png",
 		"its preview picture is the shelf, and the wood-grain cover is its box art")
+
+
+## v0.9.0: BoxedWord, the word game built in. Its rules, its words, the daily word, and
+## what it saves (tests/boxedword_check.gd plays it in the real app).
+func _v090_checks() -> void:
+	var R := BW.RIGHT
+	var P := BW.PLACE
+	var N := BW.NONE
+	check(BW.mark("chafe", "chafe") == [R, R, R, R, R], "the right word is all right places")
+	check(BW.mark("speed", "abide") == [N, N, P, N, P], "SPEED against a word with one E marks only one E (and the D somewhere else)")
+	check(BW.mark("eerie", "there") == [P, N, P, N, R], "a right place is counted before somewhere else: EERIE against THERE")
+	check(BW.mark("llama", "hello") == [P, P, N, N, N], "two L's guessed and two in the word: both marked")
+	check(BW.mark("Earth", "CHAFE") == BW.mark("earth", "chafe"), "capital letters make no difference")
+	var rows := BW.rows_for(["earth"], "chafe")
+	check(BW.letter_marks(rows) == {"e": P, "a": P, "r": N, "t": N, "h": P}, "the letter wheel gets each letter's mark")
+	check(BW.letter_marks(BW.rows_for(["earth", "chafe"], "chafe")).a == R, "a letter keeps its best mark")
+	check(BW.result([], "chafe") == 0 and BW.result(["earth", "chafe"], "chafe") == 1
+		and BW.result(["earth", "earth", "earth", "earth", "earth", "earth"], "chafe") == -1, "a game is won, lost (six tries) or still going")
+	# hard mode
+	var r2 := BW.rows_for(["cabin"], "chafe")
+	check(BW.hard_problem("crane", r2) == "", "hard mode: a guess using what's been found is fine")
+	check(BW.hard_problem("brave", r2) == "Hard mode: letter 1 must be C.", "hard mode: a right letter must stay in its place")
+	check(BW.hard_problem("cliff", r2) == "Hard mode: use the A you found.", "hard mode: a letter found somewhere else must be used")
+	# the words
+	var ok_words := true
+	var seen := {}
+	for name in ["DAILY", "PRACTICE_US", "PRACTICE_UK", "GUESS_BOTH", "GUESS_US", "GUESS_UK"]:
+		for w in BW.words(name):
+			if w.length() != 5 or w != w.to_lower() or not w.is_valid_identifier() or w.contains("_"):
+				ok_words = false
+			if name.begins_with("DAILY") or name.begins_with("PRACTICE"):
+				if seen.has(w):
+					ok_words = false
+				seen[w] = true
+	check(ok_words, "every word is five plain letters, and no answer is listed twice")
+	var daily := BW.words("DAILY")
+	check(daily.size() > 1500 and BW.words("PRACTICE_US").size() > 10 and BW.words("PRACTICE_UK").size() > 10 and BW.words("GUESS_BOTH").size() > 10000,
+		"there are %d daily words, practice words for each spelling and %d words to guess with" % [daily.size(), BW.words("GUESS_BOTH").size()])
+	var both := true
+	for w in daily:
+		if not BW.is_word(w, "US") or not BW.is_word(w, "UK"):
+			both = false
+	check(both, "every daily word counts in US and in UK spelling")
+	var us_only := true
+	for w in BW.words("PRACTICE_US"):
+		if not BW.is_word(w, "US") or BW.is_word(w, "UK"):
+			us_only = false
+	var uk_only := true
+	for w in BW.words("PRACTICE_UK"):
+		if not BW.is_word(w, "UK") or BW.is_word(w, "US"):
+			uk_only = false
+	check(us_only and uk_only, "US practice words are US spellings only, and UK ones UK only")
+	check(BW.is_word("color", "US") and not BW.is_word("color", "UK") and BW.is_word("fibre", "UK") and not BW.is_word("fibre", "US")
+		and BW.is_word("COLOR", "US") and not BW.is_word("abcde", "US"), "COLOR counts in US and FIBRE in UK, not the other way round")
+	var blocked := {}
+	var list_file := ProjectSettings.globalize_path("res://").path_join("../tools/boxedword_blocked.txt").simplify_path()
+	for line in FileAccess.get_file_as_string(list_file).split("\n"):
+		if line.length() == 64 and not line.begins_with("#"):
+			blocked[line] = true
+	var clean := true
+	for w in BW.practice_words("US") + BW.words("PRACTICE_UK"):
+		if blocked.has(w.sha256_text()):
+			clean = false
+	check(blocked.size() >= 30 and clean, "no answer is a rude or hurtful word (%d blocked, checked by fingerprint)" % blocked.size())
+	# the daily word
+	var first := {"year": 2026, "month": 12, "day": 8}
+	check(BW.daily_number(first) == 1 and BW.daily_word(first) == daily[0], "8 December 2026 is daily word #1")
+	check("".join(daily).sha256_text() == "a531cf5b3f27728da243a943d130fae184641f9e73928471c9ad87bb015e8967",
+		"the daily words' order is fixed, so everyone gets the same word on the same day")
+	var next := {"year": 2026, "month": 12, "day": 9}
+	var year_on := {"year": 2027, "month": 12, "day": 8}
+	check(BW.daily_number(next) == 2 and BW.daily_word(next) == daily[1] and BW.daily_number(year_on) == 366,
+		"each day is the next word (a year on is #366)")
+	var after := Time.get_date_dict_from_unix_time(int(Time.get_unix_time_from_datetime_dict({"year": 2026, "month": 12, "day": 8, "hour": 12})) + daily.size() * 86400)
+	check(BW.daily_number(after) == daily.size() + 1 and BW.daily_word(after) == daily[0], "after the last daily word, they start again")
+	check(BW.date_text(first) == "Tuesday 8 December" and BW.date_text({"year": 2027, "month": 2, "day": 28}) == "Sunday 28 February",
+		"the date is written out in full")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var fine := true
+	for i in 200:
+		var w := BW.random_practice_word("UK", rng, "chafe")
+		if w == "chafe" or not BW.practice_words("UK").has(w) or BW.words("PRACTICE_US").has(w):
+			fine = false
+	check(fine, "a practice word is never the one just played, and never the other spelling's")
+	# what is saved
+	var st := BW.blank()
+	var game := BW.daily_game(st, first)
+	check(game.number == 1 and game.guesses.is_empty() and game.spelling == "US" and not game.hard, "a new daily game starts US, without hard mode")
+	st.spelling = "UK"
+	st.hard = true
+	BW.take_settings(st, game)
+	check(game.spelling == "UK" and game.hard, "an unstarted game takes a change in Options")
+	game.guesses.append("earth")
+	st.spelling = "US"
+	st.hard = false
+	BW.take_settings(st, game)
+	check(game.spelling == "UK" and game.hard, "a started game keeps the spelling and hard mode it began with")
+	check(BW.daily_game(st, first) == game and BW.daily_game(st, next).guesses.is_empty() and st.daily.number == 2,
+		"the daily game carries on today, and a new one starts the next day")
+	st = BW.blank()
+	BW.record(st, true, true, 3, 1)
+	BW.record(st, true, true, 2, 2)
+	check(st.stats.streak == 2 and st.stats.best == 2 and BW.streak_now(st, 2) == 2 and BW.streak_now(st, 3) == 2,
+		"wins on days in a row make a streak, and it still stands the next day")
+	check(BW.streak_now(st, 4) == 0, "a day missed loses the streak")
+	BW.record(st, true, true, 1, 4)
+	check(st.stats.streak == 1 and st.stats.best == 2, "a win after a missed day starts again at 1")
+	BW.record(st, true, false, 6, 5)
+	check(st.stats.streak == 0 and st.stats.daily_played == 4 and st.stats.daily_won == 3, "a lost daily word ends the streak")
+	BW.record(st, false, true, 4, 0)
+	BW.record(st, false, false, 6, 0)
+	check(st.stats.practice_played == 2 and st.stats.practice_won == 1 and st.stats.wins_in == [1, 1, 1, 1, 0, 0] and st.stats.streak == 0,
+		"practice is counted on its own, and doesn't touch the streak")
+	var path := BW.save_path()
+	var had := FileAccess.file_exists(path)
+	var old := FileAccess.get_file_as_string(path) if had else ""
+	BW.save_state(st)
+	var back := BW.load_state()
+	check(back.stats == st.stats and back.daily == st.daily and back.practice == st.practice and back.spelling == st.spelling,
+		"what's saved comes back the same")
+	FileAccess.open(path, FileAccess.WRITE).store_string("not { json")
+	check(BW.load_state() == BW.blank(), "a damaged save starts afresh")
+	FileAccess.open(path, FileAccess.WRITE).store_string('{"spelling": "UK", "stats": {"best": 4, "wins_in": [1]}, "daily": {"guesses": ["earth", "toolong", 7]}}')
+	var part := BW.load_state()
+	check(part.spelling == "UK" and part.stats.best == 4 and part.stats.wins_in == [1, 0, 0, 0, 0, 0] and part.daily.guesses == ["earth"]
+		and part.practice.answer == "", "a partial or odd save keeps what's good and fills in the rest")
+	FileAccess.open(path, FileAccess.WRITE).store_string('{"spelling": "Martian"}')
+	check(BW.load_state().spelling == "US", "an unknown spelling becomes US")
+	DirAccess.remove_absolute(path)
+	if had:
+		FileAccess.open(path, FileAccess.WRITE).store_string(old)
+	check(path.get_base_dir() == Settings.data_dir(), "it saves in Homebrew Shelf's own folder, which updates keep")
+	# sounds, the cartridge, the wording
+	var sounds := BWSound.make()
+	var made := true
+	for k in ["click", "stamp", "tap", "knock", "win", "buzz"]:
+		if not sounds.has(k) or (sounds[k] as AudioStreamWAV).data.size() < 400:
+			made = false
+	check(made, "its sounds are made in code: the wheel's click, the stamp, the tap, the knock, the win and the buzz")
+	var main := FileAccess.get_file_as_string("res://scripts/main.gd")
+	check(main.contains('_make_cart("boxedword", "BoxedWord", UiTheme.OAK, show_boxedword)') and main.contains("elif r == 2:"),
+		"BoxedWord's cartridge is on the third shelf")
+	var ui := FileAccess.get_file_as_string("res://scripts/boxedword_ui.gd")
+	check(ui.contains("Input.is_joy_button_pressed(jb.device, JOY_BUTTON_BACK)") and ui.contains("JOY_BUTTON_GUIDE"),
+		"Start with Select (or the hotkey) held is left alone, so it still quits")
+	check(Intro.DISCLAIMER == "Homebrew Shelf doesn't host anyone else's games. Every game belongs to its creator / developer and downloads straight from where they publish it."
+		and main.contains("_wrap(Intro.DISCLAIMER, 24") and SelfListing.DESCRIPTION.contains("doesn't host anyone else's games")
+		and SelfListing.DESCRIPTION.contains("BoxedWord"), "the new wording: on the start-up screen, under the shelf and in the Ports list")
+	var lic := ProjectSettings.globalize_path("res://").path_join("../licenses/SCOWL.txt").simplify_path()
+	check(FileAccess.get_file_as_string(lic).contains("Kevin Atkinson"), "SCOWL's licence comes with it")
 
 
 func _make_zip(path: String, files: Dictionary) -> void:
