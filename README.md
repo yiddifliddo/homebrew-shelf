@@ -782,7 +782,10 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   the retro streak, nothing counted twice, a 0.9 save carrying on, the tiles shrinking
   to fit). `tests/boxedword_check.gd` plays a retro game and retro practice, and
   `tests/layout_check.gd` checks eight- and four-letter retro boards fit. The tour
-  takes the retro game's screenshots.
+  takes the retro game's screenshots. The self-update check's stand-in for the running
+  program falls back to a copy of perl where the computer's sleep won't run under
+  another name (GitHub's Ubuntu 26.04 build machines), which stopped 0.10.0's first
+  release build.
 - Screenshots retaken with 0.10.0.
 
 ### 0.9.2

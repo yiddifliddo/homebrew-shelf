@@ -62,6 +62,14 @@ LEMONADE, LEMMINGS) were shown first, and approved ("Yes, release 0.10.0").
   finished game cut off, and How to play too tall. These were fixed with 90-pixel
   tiles, a fixed-height stats column and a wider text column.
 
+**The first release build failed** on GitHub (Yiddifliddi got the "All jobs have
+failed" email). One unit check copies the computer's `sleep` program to stand in for
+Homebrew Shelf while it updates itself, and that GitHub machine's `sleep` refused to
+run under another name ("Requested utility `HomebrewShelf` does not match executable
+name"); the same check had passed on the same kind of machine that morning. Agreed
+with Yiddifliddi: fix the test, not the app. The check now falls back to a copy of
+perl when `sleep` won't stay running, and the release was built again.
+
 ## v0.9.2
 
 **Reported by Yiddifliddi:** BoxedWord doesn't play the way they expect a guess-the-word

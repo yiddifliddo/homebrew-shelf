@@ -474,11 +474,19 @@ func _v060_checks() -> void:
 		var fa := FileAccess.open(ports.path_join(pf[0]), FileAccess.WRITE)
 		fa.store_string(pf[1])
 		fa.close()
+	# A stand-in for the running program: a copy of sleep, or of perl where sleep won't
+	# run under another name (some newer Linux sleep programs refuse, as on GitHub's
+	# Ubuntu 26.04 machines since 0.10.0's first build).
 	var running := -1
-	if FileAccess.file_exists("/bin/sleep"):
-		DirAccess.copy_absolute("/bin/sleep", app.path_join("HomebrewShelf.x86_64"))
+	for stand_in in [["/bin/sleep", ["20"]], ["/usr/bin/perl", ["-e", "sleep 20"]]]:
+		if running > 0 or not FileAccess.file_exists(stand_in[0]):
+			continue
+		DirAccess.copy_absolute(stand_in[0], app.path_join("HomebrewShelf.x86_64"))
 		FileAccess.set_unix_permissions(app.path_join("HomebrewShelf.x86_64"), 0x1ED)
-		running = OS.create_process(app.path_join("HomebrewShelf.x86_64"), ["20"])
+		running = OS.create_process(app.path_join("HomebrewShelf.x86_64"), stand_in[1])
+		OS.delay_msec(400)
+		if running > 0 and not OS.is_process_running(running):
+			running = -1
 	var zip_path := OS.get_user_data_dir().path_join("unit_update/new.zip")
 	_make_zip(zip_path, {"HomebrewShelf.sh": "new launcher", ".data/HomebrewShelf/HomebrewShelf.x86_64": "new program",
 		".data/HomebrewShelf/README.md": "new readme"})
