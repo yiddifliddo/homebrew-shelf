@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.9.1 - end-to-end check of Homebrew Shelf listing itself in
+## Homebrew Shelf v0.9.2 - end-to-end check of Homebrew Shelf listing itself in
 ## Batocera's Ports list, in a made-up Ports folder, against a stand-in for
 ## EmulationStation's service.
 ## Run:  godot --headless --path game --script res://tests/self_list_check.gd -- --app-dir=/tmp/ports/.data/HomebrewShelf --es=<mock url>

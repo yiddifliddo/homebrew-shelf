@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.9.1 - publishes a GitHub Release for every new version.
+# Homebrew Shelf v0.9.2 - publishes a GitHub Release for every new version.
 # It runs by itself once a day, when the VERSION file changes on main, or when started
 # by hand from the Actions tab. If the version in VERSION has no Release yet, GitHub
 # builds the Batocera package with tools/build_linux.sh, which runs the checks first,

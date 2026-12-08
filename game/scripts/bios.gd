@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.9.1 - BIOS status, from Batocera's own check.
+## Homebrew Shelf v0.9.2 - BIOS status, from Batocera's own check.
 ##
 ## Batocera's "Missing BIOS" check is the batocera-systems script: it compares the
 ## files in /userdata/bios with the fingerprints it knows, and lists what is missing

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.9.1 - the notes for a GitHub Release, from README.md.
+"""Homebrew Shelf v0.9.2 - the notes for a GitHub Release, from README.md.
 
-    python3 tools/release_notes.py 0.9.1 > notes.md
+    python3 tools/release_notes.py 0.9.2 > notes.md
 
 Prints that version's section of the README's "Changes", followed by how to install
 or update. Used by .github/workflows/release.yml. Homebrew Shelf's Updates screen

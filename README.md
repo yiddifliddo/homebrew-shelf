@@ -9,7 +9,7 @@
 > only game that comes with Homebrew Shelf is BoxedWord, a word game made for it.
 > Homebrew Shelf never provides BIOS files or commercial games.
 
-Version 0.9.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.9.2 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -20,7 +20,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.9.1,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.9.2,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -92,7 +92,7 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.9.1-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.9.2-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -323,9 +323,13 @@ to the shelf.
 press **Start** to check it. Each letter's tile then turns over to show its mark, which
 has a shape as well as a colour, so the marks can be told apart without colour:
 
-- **a solid orange tile:** the letter is in the word, in that place;
-- **a mustard tile with a ring:** the letter is in the word, somewhere else;
+- **a solid green tile:** the letter is in the word, in that place, and it plays a
+  little celebration as it turns green (a note higher for each green in the row);
+- **a light tile with a thick orange ring:** the letter is in the word, somewhere else;
 - **a dark tile:** the letter isn't in the word.
+
+A key to the three ("Right place · Wrong place · Not in the word") is under the date
+on the game screen, while you play and after.
 
 A letter can be in the word more than once. If you use it more times than the word has
 it, only as many are marked as the word has, right places first (SPEED against a word
@@ -335,8 +339,8 @@ with one E marks one E), and the rest are dark.
 Turn its cream letter wheel until the letter you want is under the pointer (it also
 shows big in the middle of the wheel), then stamp it: it comes out as a raised white
 letter on red label tape, both in the row you're on and on the strip of tape coming out
-of the label maker. The wheel's letters are marked like the tiles (a solid orange
-square, a mustard circle with a ring, or faded), so you can see which letters are left.
+of the label maker. The wheel's letters are marked like the tiles (a solid green
+square, a thick orange ring, or faded), so you can see which letters are left.
 A squeeze lever moves as you stamp, and the wheel clicks as it turns.
 
 | Button | What it does |
@@ -354,7 +358,9 @@ count (too short, not in the word list, the other spelling, or one hard mode doe
 allow) shakes and says why, and doesn't use up a try. When a game is over, the label
 maker makes way for your stats, with **Practice** (or **Next word**) and **Menu**.
 
-- **Daily word:** one a day, numbered from #1 on 8 December 2026. It comes from the
+- **Daily word:** one a day, numbered from #1 on 1 December 2026 (8 December is #8).
+  If your Batocera's clock is set to a date before that, it's just called "Daily
+  word", with no number. It comes from the
   date alone, so it needs no internet, and everyone gets the same word on the same day.
   Solve it on days in a row to build a streak; a day missed, or a daily word not
   solved, starts it again.
@@ -365,7 +371,7 @@ maker makes way for your stats, with **Practice** (or **Next word**) and **Menu*
     UK) and which words practice can give you. The daily word is always one that's
     spelt the same both ways, so it's the same word whichever you choose.
   - **Hard mode** (off at first): every letter you've found has to be used in your next
-    guesses, a solid orange one in the same place and a ringed one somewhere.
+    guesses, a solid green one in the same place and a ringed one somewhere.
   - A change starts with your next word: a game you've already started keeps the
     spelling and hard mode it began with, and is tagged with them.
   - **Sound** follows Homebrew Shelf's: **X** on the shelf turns it off or on.
@@ -380,7 +386,9 @@ maker makes way for your stats, with **Practice** (or **Next word**) and **Menu*
   Answers are everyday words from its commonest lists, never plurals, past tenses or
   odd forms, and never rude or hurtful words: those are kept out by their fingerprints
   in `tools/boxedword_blocked.txt`, so they aren't written out anywhere. There are 1,938
-  daily words (then they start again), and about 11,000 words count as guesses.
+  daily words (then they start again), and about 11,400 words count as guesses,
+  including everyday second spellings like DONUT, SNUCK and NOSEY (in US and UK
+  spelling; they're never the answer).
 
 ## The GitHub list
 
@@ -730,6 +738,37 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.9.2
+
+- **BoxedWord's "right place" tiles are green.** A letter in the right place is now a
+  solid green tile (it was orange), and green on the letter wheel too.
+- **A celebration for every letter in the right place:** as each tile turns green it
+  plays a bright "ta-DA" with a sparkle, a note higher for each green in the row, so
+  five greens build up to the win. It follows Homebrew Shelf's sound setting.
+- **BoxedWord's "wrong place" tiles are easier to tell apart.** A letter that's in the
+  word but somewhere else is now a light tile with a thick orange ring round the
+  letter. Before, it was a mustard tile with a thin ring, which on a TV looked too like
+  the orange "right place" tile. The letter wheel marks those letters the same way.
+- **A key on BoxedWord's game screen**, always on show under the date: Right place,
+  Wrong place, Not in the word, each next to its tile.
+- **DONUT counts as a word now**, and so do about 200 other everyday second spellings
+  (SNUCK, JELLO, NOSEY, AUNTY ...). The word lists come from SCOWL, which keeps those in
+  separate lists of second spellings, and BoxedWord hadn't read them, so it said
+  "DONUT isn't in the word list". They count as guesses in US and UK spelling, but are
+  never the answer, so the daily words are the same as before. SCOWL's rarest spellings
+  are still left out.
+- **Daily words are numbered from 1 December 2026**, so 8 December is #8. Before, #1
+  was 8 December, so a Batocera whose clock said 7 December showed "Daily word #0". A
+  date before 1 December now just says "Daily word", with no number. Because the
+  numbers moved, today's daily word is a new one after you update, even if you
+  already played it on 0.9.0 or 0.9.1; your games played and won are kept.
+- **For developers:** 13 more unit checks (the numbering from 1 December, the title
+  with no number, the new tile colours, the key, the celebration sounds and the second
+  spellings). `tools/make_boxedword_words.py` now also reads SCOWL's variant 1 and 2
+  lists (up to size 80) for guesses. `tests/boxedword_check.gd` checks
+  the key is on the game screen.
+- Screenshots retaken with 0.9.2.
 
 ### 0.9.1
 

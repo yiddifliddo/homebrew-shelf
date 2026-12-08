@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.9.1 - BoxedWord, the word game built into Homebrew Shelf: its rules,
+## Homebrew Shelf v0.9.2 - BoxedWord, the word game built into Homebrew Shelf: its rules,
 ## its words and what it saves. (Its screens are in scripts/boxedword_ui.gd.)
 ##
 ## Guess the hidden five-letter word in six tries. After each guess every letter is
@@ -22,7 +22,9 @@ const TRIES := 6
 const NONE := 0
 const PLACE := 1
 const RIGHT := 2
-const FIRST_DAY := {"year": 2026, "month": 12, "day": 8}      # daily word #1
+## Daily word #1 (since 0.9.2; it was 8 December, so a Batocera whose date was still
+## 7 December showed "#0"). A date before it has no number (a clock set wrong).
+const FIRST_DAY := {"year": 2026, "month": 12, "day": 1}
 const SAVE_FILE := "boxedword.json"
 const MONTHS := ["January", "February", "March", "April", "May", "June", "July",
 	"August", "September", "October", "November", "December"]
@@ -176,6 +178,11 @@ static func _day(date: Dictionary) -> int:
 ## The daily word's number on this date: 1 on BoxedWord's first day.
 static func daily_number(date: Dictionary) -> int:
 	return _day(date) - _day(FIRST_DAY) + 1
+
+
+## "Daily word #8", or just "Daily word" before the first day (no #0 or less).
+static func daily_title(number: int) -> String:
+	return "Daily word #%d" % number if number >= 1 else "Daily word"
 
 
 ## The daily word on this date. After the last one, the list starts again.

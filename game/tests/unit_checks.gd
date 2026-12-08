@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.9.1 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.9.2 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -21,6 +21,8 @@ const SelfListing = preload("res://scripts/self_listing.gd")
 const BW = preload("res://scripts/boxedword.gd")
 const BWSound = preload("res://scripts/boxedword_sound.gd")
 const Main = preload("res://scripts/main.gd")
+const BWUI = preload("res://scripts/boxedword_ui.gd")
+const UiTheme = preload("res://scripts/ui_theme.gd")
 
 const ZIP := "res://tests/fixtures/tiny_game.zip"
 const ZIP_SIZE := 637
@@ -243,6 +245,7 @@ func _initialize() -> void:
 	_v082_checks()
 	_v090_checks()
 	_v091_checks()
+	_v092_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -878,17 +881,17 @@ func _v090_checks() -> void:
 			clean = false
 	check(blocked.size() >= 30 and clean, "no answer is a rude or hurtful word (%d blocked, checked by fingerprint)" % blocked.size())
 	# the daily word
-	var first := {"year": 2026, "month": 12, "day": 8}
-	check(BW.daily_number(first) == 1 and BW.daily_word(first) == daily[0], "8 December 2026 is daily word #1")
+	var first := {"year": 2026, "month": 12, "day": 1}
+	check(BW.daily_number(first) == 1 and BW.daily_word(first) == daily[0], "1 December 2026 is daily word #1 (since 0.9.2)")
 	check("".join(daily).sha256_text() == "a531cf5b3f27728da243a943d130fae184641f9e73928471c9ad87bb015e8967",
 		"the daily words' order is fixed, so everyone gets the same word on the same day")
-	var next := {"year": 2026, "month": 12, "day": 9}
-	var year_on := {"year": 2027, "month": 12, "day": 8}
+	var next := {"year": 2026, "month": 12, "day": 2}
+	var year_on := {"year": 2027, "month": 12, "day": 1}
 	check(BW.daily_number(next) == 2 and BW.daily_word(next) == daily[1] and BW.daily_number(year_on) == 366,
 		"each day is the next word (a year on is #366)")
-	var after := Time.get_date_dict_from_unix_time(int(Time.get_unix_time_from_datetime_dict({"year": 2026, "month": 12, "day": 8, "hour": 12})) + daily.size() * 86400)
+	var after := Time.get_date_dict_from_unix_time(int(Time.get_unix_time_from_datetime_dict({"year": 2026, "month": 12, "day": 1, "hour": 12})) + daily.size() * 86400)
 	check(BW.daily_number(after) == daily.size() + 1 and BW.daily_word(after) == daily[0], "after the last daily word, they start again")
-	check(BW.date_text(first) == "Tuesday 8 December" and BW.date_text({"year": 2027, "month": 2, "day": 28}) == "Sunday 28 February",
+	check(BW.date_text(first) == "Tuesday 1 December" and BW.date_text({"year": 2027, "month": 2, "day": 28}) == "Sunday 28 February",
 		"the date is written out in full")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -992,6 +995,48 @@ func _v091_checks() -> void:
 	check(SelfListing.accepted(200) and SelfListing.accepted(201), "EmulationStation's OK and Game added count as listed")
 	check(not SelfListing.accepted(204) and not SelfListing.accepted(0) and not SelfListing.accepted(403)
 		and not SelfListing.accepted(404), "No game added, no answer, forbidden and not found don't")
+
+
+## v0.9.2: BoxedWord's daily words start on 1 December 2026 (a Batocera still on
+## 7 December showed "Daily word #0"), the right place is green and the wrong-place mark
+## can't be mistaken for it, each letter that turns green has its celebration, and
+## second spellings like DONUT count as guesses.
+func _v092_checks() -> void:
+	check(BW.daily_number({"year": 2026, "month": 12, "day": 7}) == 7 and BW.daily_number({"year": 2026, "month": 12, "day": 8}) == 8,
+		"7 December 2026 is daily word #7 and 8 December #8: no #0")
+	check(BW.daily_title(8) == "Daily word #8" and BW.daily_title(1) == "Daily word #1", "the daily word's title has its number")
+	var before := BW.daily_number({"year": 2026, "month": 11, "day": 30})
+	check(before == 0 and BW.daily_title(before) == "Daily word" and BW.daily_title(-400) == "Daily word",
+		"a date before 1 December 2026 (a clock set wrong) has no number, not #0 or less")
+	check(BW.words("DAILY").has(BW.daily_word({"year": 2020, "month": 1, "day": 1})), "... and still has a word")
+	var T = BWUI.Tiles
+	var g: Color = T.RIGHT_TILE
+	check(g.g > g.r + 0.2 and g.g > g.b + 0.2, "right place is a green tile")
+	check(T.RING_TILE.get_luminance() > 0.85 and g.get_luminance() < 0.6 and T.RING == UiTheme.ORANGE,
+		"wrong place is a light tile with an orange ring, far lighter than the solid green right place")
+	check(T.RING_TILE != T.PLAIN and T.RING_TILE.get_luminance() > T.PLAIN.get_luminance(), "... and not the same as a plain tile")
+	check(BWUI.KEY.size() == 3 and BWUI.KEY[0] == [BW.RIGHT, "Right place"] and BWUI.KEY[1] == [BW.PLACE, "Wrong place"]
+		and BWUI.KEY[2] == [BW.NONE, "Not in the word"], "the game screen's key: Right place, Wrong place, Not in the word")
+	var sounds := BWSound.make()
+	var cheers := true
+	for n in BW.LETTERS:
+		if not sounds.has("cheer%d" % n) or (sounds["cheer%d" % n] as AudioStreamWAV).data.size() < 4000:
+			cheers = false
+	check(cheers, "a celebration for each letter that turns green, five in all")
+	var notes: Array = BWSound.CHEER_NOTES
+	var rising := notes.size() == BW.LETTERS
+	for n in range(1, notes.size()):
+		rising = rising and float(notes[n]) > float(notes[n - 1])
+	check(rising, "... each a note higher than the one before")
+	var ui := FileAccess.get_file_as_string("res://scripts/boxedword_ui.gd")
+	check(ui.contains("if int(marks[c]) == BW.RIGHT:") and ui.contains("tw.tween_callback(_cheer.bind(greens))"),
+		"... played as each green tile shows when the row turns over")
+	var second := true
+	for w in ["donut", "snuck", "nosey", "aunty"]:
+		second = second and BW.is_word(w, "US") and BW.is_word(w, "UK")
+	check(second, "second spellings count as guesses in US and UK spelling (DONUT, SNUCK, NOSEY, AUNTY)")
+	check(not BW.words("DAILY").has("donut") and not BW.words("PRACTICE_US").has("donut") and not BW.words("PRACTICE_UK").has("donut"),
+		"... but are never the answer")
 
 
 func _bytes(n: int) -> PackedByteArray:

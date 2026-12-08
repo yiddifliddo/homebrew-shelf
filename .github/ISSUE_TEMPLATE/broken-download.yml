@@ -1,4 +1,4 @@
-# Homebrew Shelf v0.9.1 - report form: a download that doesn't work. The QR code shown
+# Homebrew Shelf v0.9.2 - report form: a download that doesn't work. The QR code shown
 # after a failed download opens this form with the boxes filled in (game, console,
 # error, version); nothing is sent unless the person submits it.
 name: Broken download
@@ -41,7 +41,7 @@ body:
     attributes:
       label: Homebrew Shelf version
       description: Shown at the bottom right of every screen.
-      placeholder: 0.9.1
+      placeholder: 0.9.2
     validations:
       required: true
   - type: dropdown

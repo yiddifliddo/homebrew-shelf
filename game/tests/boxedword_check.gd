@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.9.1 - end-to-end check of BoxedWord in the real app, with controller
+## Homebrew Shelf v0.9.2 - end-to-end check of BoxedWord in the real app, with controller
 ## and keyboard presses: its cartridge on the shelf, the label maker's letter wheel
 ## (turning, holding, wrapping round, stamping, deleting), entering words, words that
 ## don't count, the spelling switch waiting for the next word, hard mode, winning, the
@@ -75,8 +75,14 @@ func _run() -> void:
 	_press(JOY_BUTTON_A)                             # Daily word
 	await _wait(0.5)
 	check(app._screen == "bw_game" and bw.mode == "daily", "Daily word opens the game")
-	check(bw._title.text == "Daily word #1" and bw._date_label.text == "Tuesday 8 December",
-		"it is daily word #1, on Tuesday 8 December")
+	check(bw._title.text == "Daily word #8" and bw._date_label.text == "Tuesday 8 December",
+		"it is daily word #8, on Tuesday 8 December (#1 is 1 December)")
+	var key: Array = []
+	for n in bw._key.get_children():
+		if n is Label:
+			key.append((n as Label).text)
+	check(bw._key.is_visible_in_tree() and key == ["Right place", "Wrong place", "Not in the word"],
+		"the key to the marks is under the date: Right place, Wrong place, Not in the word")
 	check(_tag_texts(bw) == ["US"], "it is tagged US, the spelling it starts with")
 	check(bw._wheel.is_visible_in_tree() and bw._wheel.letter() == "a" and root.gui_get_focus_owner() == null,
 		"the label maker shows, with A at the pointer and nothing else taking the D-pad")

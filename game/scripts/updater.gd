@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.9.1 - keeps Homebrew Shelf itself up to date from its GitHub
+## Homebrew Shelf v0.9.2 - keeps Homebrew Shelf itself up to date from its GitHub
 ## Releases page (github.com/yiddifliddo/homebrew-shelf/releases).
 ##
 ## check(): at most once a day (or whenever you ask), it asks GitHub for the newest

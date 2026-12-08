@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.9.1 - a blocky 5 x 7 dot font, drawn for Homebrew Shelf, for the
+## Homebrew Shelf v0.9.2 - a blocky 5 x 7 dot font, drawn for Homebrew Shelf, for the
 ## loading screen on the TV. Each letter sits in a 6 x 8 cell. Text is drawn into an
 ## Image, which is shown scaled up with no smoothing.
 

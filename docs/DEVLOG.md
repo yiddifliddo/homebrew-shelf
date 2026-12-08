@@ -1,5 +1,52 @@
 # Homebrew Shelf - development log
 
+## v0.9.2
+
+**Reported by Yiddifliddi:** BoxedWord doesn't play the way they expect a guess-the-word
+game to. Their photos showed "Daily word #0" on Monday 7 December, and a lost game
+(answer MOUND) where they couldn't tell which letters were in the word but in the
+wrong place, so they moved letters that were already right.
+
+**What was wrong:** the marking itself was correct (right place, somewhere else, not in
+the word, with repeated letters handled the usual way). But "somewhere else" was a
+mustard tile with a thin orange ring, and on a TV that looked like the orange "right
+place" tile. Nothing on the game screen said what the colours meant (only the How to
+play screen did). And daily word #1 was 8 December, so a clock that said 7 December
+got #0.
+
+**Agreed:** clearer "somewhere else" tiles, a key on the game screen, and daily words
+numbered from 1 December. Pictures of the new tiles (the same MOUND game) were shown
+first. The letter wheel stays. Not agreed, so not done: pressing A to check a guess,
+and marking any five letters.
+
+**Then asked for by Yiddifliddi:** "Make it green if it's in the right spot", and "Add a
+celebration sound when the right letter in the right spot is correct". A clip of a
+practice game (POLAR, DOUGH, MOUND) recorded from the game, picture and sound, was
+shown first, and approved ("Yes, release it").
+
+**Then asked by Yiddifliddi:** "Why did donut not work as a word". SCOWL keeps DONUT
+in its list of second spellings (variant 2), and the word tool only read its English,
+American and British lists, so DONUT and about 200 other everyday second spellings
+(SNUCK, JELLO, NOSEY ...) weren't accepted. Agreed: they count as guesses in both
+spellings, never as answers. The tool reads SCOWL's variant 1 and 2 lists up to size
+80 for guesses only; variant 3 (the rarest, with some crude words) is left out. The
+daily words, practice words and US-only and UK-only guesses came out exactly the same,
+with 205 words added to the guesses.
+
+**How it was built:** in `boxedword_ui.gd`, "right place" is a solid green tile
+(`RIGHT_TILE`, also the wheel's square) and "somewhere else" is a light tile
+(`RING_TILE`) with a thick ring in the app's orange (`RING`, the same as
+`UiTheme.ORANGE`), at least 4 pixels wide on a tile and 3 on the wheel. `KeyTile` draws
+a small tile with `Tiles.draw_tile`, and `KEY` lists the three marks and their names;
+the key sits under the date on the game screen. In `boxedword.gd`, `FIRST_DAY` is 1
+December 2026, and `daily_title()` gives "Daily word #N", or just "Daily word" for a
+number below 1. The saved daily game is matched by number, so after the update
+today's daily word is a fresh game; the stats are kept. The celebration
+(`boxedword_sound.gd`, `cheer0` to `cheer4`) is a grace note a fourth below, then a
+bell note with a few high twinkles, on G, A, C, D and E rising. Each has its own
+player so they ring over each other, and the row's turn-over plays the next one as
+each green tile shows (halfway over).
+
 ## v0.9.1
 
 **Asked about by Yiddifliddi:** "Did you add a preview screen to the ports list for the

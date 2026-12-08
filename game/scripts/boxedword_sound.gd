@@ -1,16 +1,20 @@
 extends RefCounted
-## Homebrew Shelf v0.9.1 - BoxedWord's sounds, made in code (no recording is used):
+## Homebrew Shelf v0.9.2 - BoxedWord's sounds, made in code (no recording is used):
 ## the letter wheel clicking round a notch, a crunch as a letter is stamped into the
 ## label tape, a wooden tap when a letter is taken off, a knock as each tile turns over,
-## a little three-note chime for a win and a low double buzz for a word that doesn't count.
+## a bright "ta-DA" with a sparkle as each letter turns green (a note higher for each green
+## in the row), a little three-note chime for a win and a low double buzz for a word that
+## doesn't count.
 
 const RATE := 22050
 const PEAK := 0.6
+## The celebration's notes, one for each green in a row: G, A, C, D, E rising.
+const CHEER_NOTES := [783.99, 880.0, 1046.5, 1174.66, 1318.51]
 
 
-## {click, stamp, tap, knock, win, buzz: AudioStreamWAV}
+## {click, stamp, tap, knock, cheer0 ... cheer4, win, buzz: AudioStreamWAV}
 static func make() -> Dictionary:
-	return {
+	var d := {
 		"click": _wav(_click(), 0.3),
 		"stamp": _wav(_stamp()),
 		"tap": _wav(_tok(880.0, 0.06, 0.025)),
@@ -18,6 +22,37 @@ static func make() -> Dictionary:
 		"win": _wav(_chime([523.25, 659.25, 783.99], 0.16, 0.6)),
 		"buzz": _wav(_buzz()),
 	}
+	for n in CHEER_NOTES.size():
+		d["cheer%d" % n] = _wav(_cheer(CHEER_NOTES[n], n), 0.55)
+	return d
+
+
+## A letter in the right place: a quick grace note, then a bright bell note that rings
+## on, with a sparkle of tiny high twinkles over it.
+static func _cheer(freq: float, seed_n: int) -> PackedFloat32Array:
+	var n := int(0.55 * RATE)
+	var buf := PackedFloat32Array()
+	buf.resize(n)
+	var grace := freq * 0.75                                     # a fourth below: "ta-"
+	for i in int(0.07 * RATE):
+		var t := float(i) / RATE
+		var env := minf(1.0, t / 0.003) * exp(-t / 0.035)
+		buf[i] += (sin(TAU * grace * t) + sin(TAU * grace * 2.0 * t) * 0.3) * env * 0.5
+	var start := int(0.06 * RATE)                                # "-DA!"
+	for i in range(start, n):
+		var t := float(i - start) / RATE
+		var env := minf(1.0, t / 0.003) * exp(-t / 0.16)
+		buf[i] += (sin(TAU * freq * t) + sin(TAU * freq * 2.0 * t) * 0.35 + sin(TAU * freq * 3.0 * t) * 0.12
+			+ sin(TAU * freq * 4.2 * t) * 0.08 * exp(-t / 0.05)) * env * 0.7
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 900 + seed_n
+	for k in 7:                                                  # the sparkle
+		var at := int(rng.randf_range(0.07, 0.34) * RATE)
+		var f := rng.randf_range(2600.0, 5200.0)
+		for i in range(at, mini(n, at + int(0.05 * RATE))):
+			var t := float(i - at) / RATE
+			buf[i] += sin(TAU * f * t) * exp(-t / 0.012) * 0.22
+	return buf
 
 
 ## A short wooden knock: a quickly dying tone with a click at the start.

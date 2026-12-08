@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.9.1 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.9.2 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch --today=2026-12-08
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]
@@ -246,7 +246,7 @@ func _run() -> void:
 
 
 ## BoxedWord, from the TIC-80 beside it and back: the daily word (give --today=2026-12-08,
-## so it is daily word #1), spelt on the label maker's wheel with the D-pad and A, then
+## so it is daily word #8), spelt on the label maker's wheel with the D-pad and A, then
 ## Options and How to play.
 func _boxedword() -> void:
 	_press(JOY_BUTTON_DPAD_RIGHT)               # BoxedWord, at the end of the third shelf

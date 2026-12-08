@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.9.1 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
+## Homebrew Shelf v0.9.2 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
 ## makes this and it adds its screens to the app). The rules and the saving are in
 ## scripts/boxedword.gd, the sounds in scripts/boxedword_sound.gd.
 ##   bw_menu     Daily word, Practice, Options, How to play, and the stats
@@ -7,9 +7,12 @@ extends Node
 ##   bw_options  spelling (US or UK) and hard mode
 ##   bw_help     how to play
 ## Marks have a shape as well as a colour, so they can be told apart without colour:
-## right place = a solid orange tile, somewhere else = a mustard tile with a ring,
-## not in the word = a dark tile. On the letter wheel: a solid orange square, a mustard
-## circle with a ring, a faded letter.
+## right place = a solid green tile, somewhere else = a light tile with a thick orange
+## ring round the letter, not in the word = a dark tile. On the letter wheel: a solid
+## green square, a thick orange ring, a faded letter. The game screen has a key to them.
+## Each letter that turns green plays a little celebration, a note higher each time.
+## (Before 0.9.2, right place was a solid orange tile and somewhere else a mustard tile
+## with a thin ring: too alike on a TV.)
 ## Letters are chosen like on an 80s embossing label maker: turn the wheel until the letter
 ## is under the pointer, then stamp it, and it comes out on the row as raised white letters
 ## on label tape. Controller: D-pad Left and Right turn the wheel one letter (hold to keep
@@ -30,6 +33,7 @@ const HOLD_DELAY := 0.35              # holding the D-pad: the wheel keeps turni
 const HOLD_REPEAT := 0.08             # ... one letter every this many seconds
 const GAME_HINTS := [["D-pad", "Turn the wheel"], ["A", "Stamp"], ["B", "Delete"], ["Start", "Enter"], ["Select", "Menu"]]
 const OVER_HINTS := [["D-pad", "Choose"], ["A", "OK"], ["B", "Menu"]]
+const KEY := [[BW.RIGHT, "Right place"], [BW.PLACE, "Wrong place"], [BW.NONE, "Not in the word"]]
 const WIN_WORDS := ["First try! Unbelievable.", "Two tries. Brilliant!", "Three tries. Very good!",
 	"Four tries. Nicely done.", "Five tries. Got it!", "Six tries. Just in time!"]
 
@@ -42,6 +46,7 @@ var _date: Dictionary
 var _sounds := {}
 var _sfx: AudioStreamPlayer
 var _tick: AudioStreamPlayer          # the wheel's clicks, so they don't cut the other sounds off
+var _cheers: Array = []               # one player for each celebration note, so they can ring together
 var _busy := false                    # while the tiles turn over
 
 var _menu_buttons := {}
@@ -51,6 +56,7 @@ var _menu_stats: VBoxContainer
 var _board: Tiles
 var _title: Label
 var _date_label: Label
+var _key: HBoxContainer               # the key: what green, the ring and dark mean
 var _tags: HBoxContainer
 var _msg: Label
 var _stats: VBoxContainer
@@ -80,6 +86,11 @@ class Tiles extends Control:
 	const PLAIN_EDGE := Color("b48a5a")
 	const DARK := Color("3a2414")
 	const DARK_EDGE := Color("24160c")
+	const RING_TILE := Color("fff8ea")            # somewhere else: a light tile ...
+	const RING_TILE_EDGE := Color("c9a676")
+	const RING := Color("e8772e")                 # ... with a thick orange ring round the letter (UiTheme.ORANGE)
+	const RIGHT_TILE := Color("3fa34d")           # right place: a solid green tile
+	const RIGHT_EDGE := Color("22612b")
 	var tile := 100.0
 	var gap := 12.0
 	var lines := 6
@@ -220,22 +231,36 @@ class Tiles extends Control:
 				sb.border_width_bottom = int(rect.size.y * 0.07)
 				ink = UiT.DIM
 			1:
-				sb.bg_color = UiT.MUSTARD
-				sb.border_color = UiT.MUSTARD.darkened(0.4)
+				sb.bg_color = RING_TILE
+				sb.border_color = RING_TILE_EDGE
 				sb.border_width_bottom = int(rect.size.y * 0.07)
 			_:
-				sb.bg_color = UiT.ORANGE
-				sb.border_color = UiT.ORANGE.darkened(0.4)
+				sb.bg_color = RIGHT_TILE
+				sb.border_color = RIGHT_EDGE
 				sb.border_width_bottom = int(rect.size.y * 0.07)
 		ci.draw_style_box(sb, rect)
 		var mid := rect.get_center() - Vector2(0, rect.size.y * 0.03)
 		if kind == 1:
-			ci.draw_arc(mid, rect.size.x * 0.36, 0.0, TAU, 48, UiT.ESPRESSO, maxf(3.0, rect.size.x * 0.05), true)
+			ci.draw_arc(mid, rect.size.x * 0.37, 0.0, TAU, 56, RING, maxf(4.0, rect.size.x * 0.09), true)
 		if letter != "":
 			var font: Font = UiT.DISPLAY_FONT
 			var fs := int(rect.size.y * 0.56)
 			var base := mid.y + (font.get_ascent(fs) - font.get_descent(fs)) / 2.0
 			ci.draw_string(font, Vector2(rect.position.x, base), letter.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, fs, ink)
+
+
+## One small tile for the key on the game screen (what each mark means).
+class KeyTile extends Control:
+	var kind := 0
+
+	func _init(k: int, side: float) -> void:
+		kind = k
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		custom_minimum_size = Vector2(side, side)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	func _draw() -> void:
+		Tiles.draw_tile(self, Rect2(Vector2.ZERO, size), "A", kind)
 
 
 ## The 80s label maker the letters are chosen with: a cream letter wheel, A to Z round its
@@ -373,21 +398,21 @@ class LabelMaker extends Control:
 		draw_circle(c, HUB_R - 14.0, WHEEL)
 		_letter(c, letter(), 96, int(marks.get(letter(), -1)))
 
-	## A letter on the wheel, marked like the tiles: a solid orange square (right place),
-	## a mustard circle with a ring (somewhere else) or faded (not in the word).
+	## A letter on the wheel, marked like the tiles: a solid green square (right place),
+	## a thick orange ring (somewhere else) or faded (not in the word).
 	func _letter(at: Vector2, l: String, fs: int, m: int) -> void:
 		var font: Font = UiT.DISPLAY_FONT
 		var ink := UiT.ESPRESSO
 		var s := fs * 1.3
 		if m == 2:
 			var sq := StyleBoxFlat.new()
-			sq.bg_color = UiT.ORANGE
+			sq.bg_color = Tiles.RIGHT_TILE
 			sq.set_corner_radius_all(int(s * 0.18))
 			sq.anti_aliasing = true
 			draw_style_box(sq, Rect2(at - Vector2(s, s) / 2.0, Vector2(s, s)))
 		elif m == 1:
-			draw_circle(at, s * 0.56, UiT.MUSTARD)
-			draw_arc(at, s * 0.47, 0.0, TAU, 40, UiT.ESPRESSO, maxf(2.0, s * 0.06), true)
+			draw_circle(at, s * 0.56, Tiles.RING_TILE)
+			draw_arc(at, s * 0.5, 0.0, TAU, 48, Tiles.RING, maxf(3.0, s * 0.11), true)
 		elif m == 0:
 			ink = Color(UiT.ESPRESSO, 0.22)
 		var base := at.y + (font.get_ascent(fs) - font.get_descent(fs)) / 2.0
@@ -404,6 +429,12 @@ func build() -> void:
 	_tick = AudioStreamPlayer.new()
 	_tick.volume_db = -6.0
 	add_child(_tick)
+	for n in BW.LETTERS:
+		var p := AudioStreamPlayer.new()
+		p.volume_db = -5.0
+		p.stream = _sounds["cheer%d" % n]
+		add_child(p)
+		_cheers.append(p)
 	_build_menu()
 	_build_game()
 	_build_options()
@@ -454,6 +485,13 @@ func _play(sound: String) -> void:
 		var player := _tick if sound == "click" else _sfx
 		player.stream = _sounds[sound]
 		player.play()
+
+
+## The celebration as a letter turns green: n is how many have turned green before it
+## in this row, so each one rings a note higher.
+func _cheer(n: int) -> void:
+	if main and main._sound_on and n < _cheers.size():
+		(_cheers[n] as AudioStreamPlayer).play()
 
 
 func _number() -> int:
@@ -552,7 +590,7 @@ func _refresh_menu() -> void:
 			note = "not solved"
 		elif not (state.daily.guesses as Array).is_empty():
 			note = "%d of 6 tries used" % (state.daily.guesses as Array).size()
-	(_menu_buttons.daily as Button).text = "Daily word #%d  ·  %s" % [n, note]
+	(_menu_buttons.daily as Button).text = "%s  ·  %s" % [BW.daily_title(n), note]
 	var p: Dictionary = state.practice
 	var going := str(p.answer) != "" and BW.result(p.guesses, str(p.answer)) == 0 and not (p.guesses as Array).is_empty()
 	(_menu_buttons.practice as Button).text = "Practice  ·  carry on" if going else "Practice  ·  a new word"
@@ -591,6 +629,18 @@ func _build_game() -> void:
 	top.add_child(_tags)
 	_date_label = UiTheme.label("", 28, UiTheme.TAN)
 	right.add_child(_date_label)
+	_key = HBoxContainer.new()                        # what the marks mean, always on show
+	_key.add_theme_constant_override("separation", 10)
+	for k in KEY:
+		if _key.get_child_count() > 0:
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(18, 0)
+			_key.add_child(gap)
+		_key.add_child(KeyTile.new(int(k[0]), 46.0))
+		var l := UiTheme.label(str(k[1]), 26, UiTheme.CREAM)
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_key.add_child(l)
+	right.add_child(_key)
 	_msg = main._wrap("", 30, UiTheme.MUSTARD)
 	_msg.custom_minimum_size = Vector2(0, 46)
 	right.add_child(_msg)
@@ -714,7 +764,7 @@ func _refresh_game() -> void:
 	_board.reveal = 5.0
 	_board.shake = 0.0
 	_board.queue_redraw()
-	_title.text = ("Daily word #%d" % int(state.daily.number)) if mode == "daily" else "Practice"
+	_title.text = BW.daily_title(int(state.daily.number)) if mode == "daily" else "Practice"
 	_date_label.text = BW.date_text(_date) if mode == "daily" else "As many words as you like"
 	_clear(_tags)
 	_tags.add_child(UiTheme.chip(str(g.spelling), UiTheme.CREAM, UiTheme.ESPRESSO, 24, 14, 2))
@@ -834,9 +884,15 @@ func enter() -> void:
 	_board.reveal = 0.0
 	_board.queue_redraw()
 	var tw := _board.create_tween()
+	var marks: Array = rows[rows.size() - 1].marks
+	var greens := 0
 	for c in BW.LETTERS:
 		tw.tween_callback(_play.bind("knock"))
-		tw.tween_method(_board.set_reveal, float(c), float(c + 1), 0.2)
+		tw.tween_method(_board.set_reveal, float(c), c + 0.5, 0.1)
+		if int(marks[c]) == BW.RIGHT:                   # it shows green halfway over: celebrate
+			tw.tween_callback(_cheer.bind(greens))
+			greens += 1
+		tw.tween_method(_board.set_reveal, c + 0.5, float(c + 1), 0.1)
 	tw.tween_callback(_turned.bind(res, rows.size() - 1))
 
 
@@ -877,7 +933,7 @@ func _build_options() -> void:
 	col.add_child(gap)
 	_opt_hard = _button("", 720, _toggle_hard)
 	col.add_child(_opt_hard)
-	col.add_child(main._wrap("Every letter you've found has to be used in your next guesses: a solid orange letter in the same place, and a ringed letter somewhere.", 26, UiTheme.TAN))
+	col.add_child(main._wrap("Every letter you've found has to be used in your next guesses: a solid green letter in the same place, and a ringed letter somewhere.", 26, UiTheme.TAN))
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(0, 18)
 	col.add_child(gap2)
@@ -945,8 +1001,8 @@ func _build_help() -> void:
 	examples.add_theme_constant_override("separation", 10)
 	examples.custom_minimum_size = Vector2(620, 0)
 	row.add_child(main._guarded(examples))
-	for ex in [["boxed", [2, -1, -1, -1, -1], "B is in the word, in the right place: a solid orange tile."],
-			["timer", [-1, -1, 1, -1, -1], "M is in the word, but somewhere else: a mustard tile with a ring."],
+	for ex in [["boxed", [2, -1, -1, -1, -1], "B is in the word, in the right place: a solid green tile."],
+			["timer", [-1, -1, 1, -1, -1], "M is in the word, but somewhere else: a light tile with an orange ring."],
 			["shelf", [-1, -1, -1, -1, 0], "F isn't in the word: a dark tile."]]:
 		var t := Tiles.new(84.0, 10.0, 1)
 		t.rows = [{"word": ex[0], "marks": ex[1]}]

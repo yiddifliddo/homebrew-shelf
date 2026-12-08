@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.9.1 - reads the cover picture inside a TIC-80 cartridge (.tic).
+## Homebrew Shelf v0.9.2 - reads the cover picture inside a TIC-80 cartridge (.tic).
 ##
 ## A TIC-80 game carries its own cover: the picture its maker saved with it. It is used
 ## as the game's picture on the details screen and in Batocera's game list, so TIC-80
