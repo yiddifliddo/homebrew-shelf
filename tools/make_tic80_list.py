@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.8.1 - turns the hand-checked TIC-80 games into the app's list.
+"""Homebrew Shelf v0.8.2 - turns the hand-checked TIC-80 games into the app's list.
 
     python3 tools/make_tic80_list.py
 

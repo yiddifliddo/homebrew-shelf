@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.8.1 - end-to-end check of Homebrew Shelf listing itself in
+## Homebrew Shelf v0.8.2 - end-to-end check of Homebrew Shelf listing itself in
 ## Batocera's Ports list, in a made-up Ports folder, against a stand-in for
 ## EmulationStation's service.
 ## Run:  godot --headless --path game --script res://tests/self_list_check.gd -- --app-dir=/tmp/ports/.data/HomebrewShelf --es=<mock url>
@@ -28,8 +28,8 @@ func _run() -> void:
 	print("Homebrew Shelf self-listing check (ports: %s, es: %s)" % [ports, Settings.es_url()])
 	DirAccess.make_dir_recursive_absolute(app)
 	DirAccess.remove_absolute(ports.path_join(Updater.LAUNCHER))
-	for key in ["image", "marquee"]:
-		DirAccess.remove_absolute(SelfListing.media(ports)[key])
+	for path in SelfListing.media(ports).values():
+		DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(Settings.data_dir().path_join("listed.json"))
 	var inst: Node = Installer.new()
 	root.add_child(inst)
@@ -55,12 +55,15 @@ func _run() -> void:
 	var xml: String = sent[0][1] if sent.size() > 0 else ""
 	var m := SelfListing.media(ports)
 	check(xml.contains("<path>%s</path>" % ports.path_join("HomebrewShelf.sh")) and xml.contains("<name>Homebrew Shelf</name>")
-		and xml.contains("<image>%s</image>" % m.image) and xml.contains("<marquee>%s</marquee>" % m.marquee)
+		and xml.contains("<image>%s</image>" % m.image) and xml.contains("<thumbnail>%s</thumbnail>" % m.thumbnail)
+		and xml.contains("<marquee>%s</marquee>" % m.marquee) and xml.contains("<players>1</players>") and xml.contains("<releasedate>")
 		and xml.contains("Version %s." % Settings.VERSION) and xml.contains("<developer>Yiddifliddi</developer>"),
-		"the entry has its launcher, name, cover, logo, developer and version")
-	var cover := Image.load_from_file(m.image)
+		"the entry has its launcher, name, shelf picture, box art, logo, date, players, developer and version")
+	var shelf := Image.load_from_file(m.image)
+	var cover := Image.load_from_file(m.thumbnail)
 	var logo := Image.load_from_file(m.marquee)
-	check(cover != null and cover.get_size() == Vector2i(1280, 720), "its cover is saved as images/HomebrewShelf-image.png (1280 x 720)")
+	check(shelf != null and shelf.get_size() == Vector2i(1280, 720), "its shelf is saved as images/HomebrewShelf-image.png (1280 x 720), the preview picture")
+	check(cover != null and cover.get_size() == Vector2i(1280, 720), "its wood-grain cover is saved as images/HomebrewShelf-thumb.png, the box art")
 	check(logo != null and logo.detect_alpha() != Image.ALPHA_NONE and logo.get_width() > logo.get_height() * 4,
 		"its logo is saved as images/HomebrewShelf-marquee.png, on a clear background")
 	check(SelfListing.listed_version() == Settings.VERSION, "the version it listed itself with is recorded")

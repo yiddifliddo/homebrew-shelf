@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.8.1 - installs and removes games.
+## Homebrew Shelf v0.8.2 - installs and removes games.
 ##
 ## Install: pick the ROM, download it into <roms>/<system>/, download a screenshot
 ## into <roms>/<system>/images/ (a TIC-80 game's picture is the cover inside its

@@ -1,12 +1,14 @@
 extends RefCounted
-## Homebrew Shelf v0.8.1 - Homebrew Shelf's own entry in Batocera's Ports list.
+## Homebrew Shelf v0.8.2 - Homebrew Shelf's own entry in Batocera's Ports list.
 ##
-## Homebrew Shelf adds every game it installs to Batocera's game lists, and now adds
-## itself too: when it runs from Batocera's Ports folder, it saves its cover and logo
-## into ports/images/ and sends its entry (name, description, cover, logo) to
-## EmulationStation's local service, the same way it adds a game. It does this once per
-## version, and again if a picture has gone. The pictures are drawn with the app's own
-## code (tests/make_art.gd); nothing is downloaded and nothing leaves the machine.
+## Homebrew Shelf adds every game it installs to Batocera's game lists, and adds itself
+## too: when it runs from Batocera's Ports folder, it saves its pictures into
+## ports/images/ (a picture of its shelf as the preview, its wood-grain cover as the
+## box art, and its logo) and sends its entry (name, description, pictures, date,
+## players) to EmulationStation's local service, the same way it adds a game. It does
+## this once per version, and again if a picture has gone. The pictures come with the
+## app (game/art/, made by tests/make_art.gd from the app's own drawing code and its own
+## shelf); nothing is downloaded and nothing leaves the machine.
 
 const Catalog = preload("res://scripts/catalog.gd")
 const Settings = preload("res://scripts/settings.gd")
@@ -14,7 +16,7 @@ const Updater = preload("res://scripts/updater.gd")
 
 const NAME := "Homebrew Shelf"
 const DEVELOPER := "Yiddifliddi"
-const ART := {"image": "res://art/cover.png", "marquee": "res://art/marquee.png"}
+const ART := {"image": "res://art/screenshot.png", "thumbnail": "res://art/cover.png", "marquee": "res://art/marquee.png"}
 const DESCRIPTION := "Free homebrew games for Batocera, downloaded straight from their makers. Browse new games made by today's homebrew developers for classic consoles, on a 1970s wood-grain shelf, and install them with a controller. Homebrew Shelf doesn't host any games: every game belongs to its creator / developer."
 
 
@@ -27,10 +29,11 @@ static func ports_for(app: String) -> String:
 	return ports if FileAccess.file_exists(ports.path_join(Updater.LAUNCHER)) else ""
 
 
-## Where its cover and logo go, named the way Batocera names a Port's pictures.
+## Where its pictures go, named the way Batocera names a Port's pictures.
 static func media(ports: String) -> Dictionary:
 	var images := ports.path_join("images")
-	return {"image": images.path_join("HomebrewShelf-image.png"), "marquee": images.path_join("HomebrewShelf-marquee.png")}
+	return {"image": images.path_join("HomebrewShelf-image.png"), "thumbnail": images.path_join("HomebrewShelf-thumb.png"),
+		"marquee": images.path_join("HomebrewShelf-marquee.png")}
 
 
 ## Its entry for EmulationStation's /addgames/ports.
@@ -44,7 +47,10 @@ static func xml(ports: String) -> String:
 	x += "<publisher>%s</publisher>" % DEVELOPER
 	x += "<genre>Homebrew games</genre>"
 	x += "<image>%s</image>" % Catalog.xml_escape(m.image)
+	x += "<thumbnail>%s</thumbnail>" % Catalog.xml_escape(m.thumbnail)
 	x += "<marquee>%s</marquee>" % Catalog.xml_escape(m.marquee)
+	x += "<releasedate>%s</releasedate>" % Catalog.es_date(Settings.RELEASE_DATE)
+	x += "<players>1</players>"
 	x += "</game></gameList>"
 	return x
 
@@ -67,11 +73,13 @@ static func listed_version() -> String:
 static func needed(ports: String) -> bool:
 	if listed_version() != Settings.VERSION:
 		return true
-	var m := media(ports)
-	return not (FileAccess.file_exists(m.image) and FileAccess.file_exists(m.marquee))
+	for path in media(ports).values():
+		if not FileAccess.file_exists(path):
+			return true
+	return false
 
 
-## Save the cover and logo into ports/images/. False if one couldn't be saved.
+## Save its pictures into ports/images/. False if one couldn't be saved.
 static func save_art(ports: String) -> bool:
 	var m := media(ports)
 	DirAccess.make_dir_recursive_absolute(m.image.get_base_dir())

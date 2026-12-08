@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.8.1 - a small local web server for the download and update checks.
+"""Homebrew Shelf v0.8.2 - a small local web server for the download and update checks.
 
     python3 tools/test_server.py PORT DIR
 

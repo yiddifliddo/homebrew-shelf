@@ -8,7 +8,7 @@
 > games), or the maker's own upload on tic80.com (for some TIC-80 games). Homebrew Shelf
 > never provides BIOS files or commercial games.
 
-Version 0.8.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.8.2 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -19,7 +19,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.8.1,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.8.2,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -79,11 +79,12 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 | ![A Port already put in Ports another way](docs/screenshots/already-there.png) | ![The start-up screen](docs/screenshots/startup.png) |
 | ![The shelf wall scrolled down to the Arduboy and TIC-80](docs/screenshots/shelf-wall.png) | ![An Arduboy game from the Arduboy Collection](docs/screenshots/arduboy.png) |
 | ![TIC-80 games, with the cover from inside the cartridge](docs/screenshots/tic80-list.png) | ![A TIC-80 game from its maker's upload on tic80.com](docs/screenshots/tic80.png) |
-| ![Homebrew Shelf's own cover in Batocera's Ports list](game/art/cover.png) | ![The start-up picture, shown while Homebrew Shelf loads](game/art/splash.png) |
+| ![Homebrew Shelf's preview picture in Batocera's Ports list: its shelf](game/art/screenshot.png) | ![Homebrew Shelf's box art in Batocera's Ports list](game/art/cover.png) |
+| ![The start-up picture, shown while Homebrew Shelf loads](game/art/splash.png) | |
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.8.1-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.8.2-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -92,12 +93,15 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 3. **On Batocera:** go to **Main Menu > Game Settings > Update Gamelists**, then start
    **HomebrewShelf** from **Ports**.
 
-The first time it starts from Ports (from 0.8.1 on), Homebrew Shelf adds its own cover,
-logo and description to Batocera's Ports list, the same way it adds a game, and they
-show when you go back to Ports. The pictures are saved as
-`ports/images/HomebrewShelf-image.png` and `HomebrewShelf-marquee.png`. It does this again
-after each update, so the description shows the new version, and if either picture has
-been deleted.
+The first time it starts from Ports (from 0.8.1 on), Homebrew Shelf adds its own entry
+to Batocera's Ports list, the same way it adds a game, and it shows when you go back to
+Ports: a picture of its shelf as the preview, its wood-grain cover as the box art, its
+logo, its description, the date of the version and 1 player (from 0.8.2). The pictures
+are saved in `ports/images/` as `HomebrewShelf-image.png`, `HomebrewShelf-thumb.png` and
+`HomebrewShelf-marquee.png`. It does this again after each update, so the description
+shows the new version, and if a picture has been deleted. If the entry still has no
+picture, check the version at the bottom right of the shelf (0.8.0 and earlier don't do
+this) and update with **Y**.
 
 Batocera needs an internet connection for browsing and downloading.
 
@@ -530,13 +534,14 @@ godot --headless --path game --script res://tests/patch_check.gd -- --roms=/tmp/
 godot --headless --path game --script res://tests/download_check.gd -- --server=<test server> --dir=<its folder> [--long]  # slow and stopped downloads
 godot --headless --path game --script res://tests/update_check.gd -- --server=<test server> --dir=<its folder> --app-dir=/tmp/ports/.data/HomebrewShelf --update-url=<test server>/latest.json  # updating itself, end to end
 godot --headless --path game --script res://tests/self_list_check.gd -- --app-dir=/tmp/ports/.data/HomebrewShelf --es=<mock url>  # its own entry in the Ports list, end to end
+xvfb-run godot --path game --script res://tests/layout_check.gd -- --roms=/userdata/roms --es=http://127.0.0.1:9 [--hub-cache=<folder>] [--shots=<folder>]  # every game fits on the screen
 python3 tools/test_server.py <port> <folder>                                                        # local server for those two (and the tour)
 python3 tools/release_notes.py <version>                                                            # a release's notes, from Changes below
 godot --path game -- --tour=/tmp/shots --roms=/tmp/roms --patches=/tmp/patches --es=<mock url> --first-launch --broken-url=<url> --release-dir=<folder> --release-url=<test server> --update-url=<test server>/latest.json --app-dir=/tmp/ports/.data/HomebrewShelf  # screenshot tour
 python3 tools/make_patch_fixtures.py [path/to/bps-diff]                                             # remake the fan patch test files
 python3 tools/make_qr_fixtures.py                                                                   # remake the QR code test file
 python3 tools/make_tic80_fixtures.py                                                                # remake the TIC-80 cover test cartridges
-xvfb-run godot --path game --script res://tests/make_art.gd                                         # remake the start-up picture and the Ports cover and logo
+xvfb-run godot --path game --script res://tests/make_art.gd -- --shelf=<tour>/01_shelf.png        # remake the start-up picture and the Ports pictures
 ```
 
 `--roms=` and `--es=` point the app at another ROM folder and EmulationStation service.
@@ -577,11 +582,15 @@ module for module, and reads a report address back with OpenCV's QR reader.
 pillow`) to make nine small test cartridges (made-up pictures, no real games) and to
 read their covers, so the app's own TIC-80 cover reader, GIF pictures included, is
 tested against an independent image library. Nothing from it is shipped.
-The start-up picture and the Ports cover and logo (`game/art/`) are drawn by the app's
-own code, with the same wood-grain, logo and colours as the app; no outside pictures are
-used. `tests/make_art.gd` remakes them. It needs a display (or `xvfb-run`), because it
-draws them the way the app draws its screens, and then run
-`godot --headless --path game --import` so Godot picks up the new pictures.
+The start-up picture and the Ports box art and logo (`game/art/`) are drawn by the app's
+own code, with the same wood-grain, logo and colours as the app, and the Ports preview
+picture is the app's own shelf (the screenshot tour's `01_shelf.png`, made 1280 x 720);
+no outside pictures are used. `tests/make_art.gd` remakes them (`--shelf=` gives it the
+tour's shelf picture; retake it with each version, as the shelf shows the version). It
+needs a display (or `xvfb-run`), because it draws them the way the app draws its
+screens, and then run `godot --headless --path game --import` so Godot picks up the new
+pictures. `RELEASE_DATE` in `game/scripts/settings.gd` is the date shown in the Ports
+list; change it with `VERSION`.
 The weekly download check (`.github/workflows/check-downloads.yml`) can also be run by
 hand from the **Actions** tab.
 `HBS_CA_FILE` adds trusted certificates on networks that inspect TLS. The full story of
@@ -622,6 +631,43 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.8.2
+
+- **No game pushes the screen wide any more.** A few TIC-80 games (ColorMix,
+  CountNumbers, MathSplit, ShapeSum and Stringer) have a long licence, and its line
+  couldn't wrap, so it stretched the whole screen past the edge of the TV, cutting off
+  **GAMES ONLY** at the top and the licence itself. The licence line, under the TV and
+  on a game's details screen, now wraps onto a second line, with the full credit kept,
+  and so does the BIOS line on the details screen.
+- **Install and Back always show on a game's details screen.** A long description
+  could make the page taller than the screen and push the buttons off the bottom (Star
+  Honor, GBAtris and Augury among others). Now a long description is cut short (ending
+  "...") just enough for everything to fit. Nothing else on the page changes, and the
+  full description still goes into Batocera's game list when you install the game.
+- **Nothing can stretch a screen any more.** The words beside every TV (the games
+  list, a game's details, updates, fan patches and installed games) now sit in a frame
+  that keeps its size: if a line still doesn't fit, it is cut off at the frame's edge
+  instead of pushing the screen wider or taller, so the TV, the buttons and the hints
+  always stay where they belong. A game's picture can't stretch its TV either: big,
+  tiny, very tall or very wide, it is scaled to fit inside the TV's screen.
+- **Homebrew Shelf's Ports entry looks like a game's:** its preview picture is now its
+  shelf (a picture of the app itself, like a game's screenshot), its wood-grain cover is
+  the box art, and it gives the date of the version and 1 player, so neither says
+  "Unknown". Saved as `ports/images/HomebrewShelf-image.png`, `HomebrewShelf-thumb.png`
+  and `HomebrewShelf-marquee.png`; it updates itself the first time 0.8.2 starts.
+- **For developers:** `tests/layout_check.gd` (new) shows every game on the GitHub list
+  (and any Homebrew Hub games saved in a cache folder), plus made-up games with long
+  names, licences and descriptions, in the games list and on the details screen of the
+  real app, and checks that nothing is wider than the screen or runs off the bottom,
+  that no real game's words are cut off, and that the TV is the same size for every
+  game. It also puts pictures of every size and shape on the TVs (4000 x 3000, 64 x
+  2000, 3000 x 40, 1 x 1, 160 x 144 and 1920 x 1080) and checks the TVs and screens
+  don't change size. Run it with `xvfb-run` (heights need a display); `--shots=` saves
+  pictures.
+  `tests/make_art.gd --shelf=` makes the Ports preview picture from the tour's shelf.
+  11 more unit checks.
+- Screenshots retaken with 0.8.2.
 
 ### 0.8.1
 

@@ -1,5 +1,5 @@
 extends Control
-## Homebrew Shelf v0.8.1 - the app, dressed as a 1970s wood-grain games console:
+## Homebrew Shelf v0.8.2 - the app, dressed as a 1970s wood-grain games console:
 ## a wall of shelves of console cartridges (it scrolls), a console's games (10 a page) with the
 ## focused game showing on a little wood-grain TV, a game's details with
 ## Install / Uninstall, your fan patches, and the games you have installed with
@@ -83,6 +83,8 @@ var _det_back: Button
 var _det_bar: ProgressBar
 var _det_status: Label
 var _fit_key := ""          # the message last fitted under the TV
+var _det_desc: Label        # a game's description, cut short when the page wouldn't fit
+var _det_desc_text := ""
 var _home_tag: Label
 # updates: Homebrew Shelf keeps itself up to date from GitHub (scripts/updater.gd)
 var _upd_tv: Dictionary
@@ -281,6 +283,22 @@ func _wrap(text: String, size: int, color: Color = UiTheme.TEXT) -> Label:
 	var l := UiTheme.label(text, size, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
+
+
+## A column of text in a fixed frame, so it can never stretch the screen: however long
+## its text gets, it keeps the width and height it is given, and anything that still
+## doesn't fit is cut off at the frame's edge (a long description is cut short with
+## " ..." first, so that rarely shows).
+func _guarded(content: Control) -> ScrollContainer:
+	var frame := ScrollContainer.new()
+	frame.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	frame.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.add_child(content)
+	return frame
 
 
 static func _clear(node: Node) -> void:
@@ -688,7 +706,7 @@ func _build_list() -> void:
 	right.add_child(_prev_tv.root)
 	_prev_info = VBoxContainer.new()
 	_prev_info.add_theme_constant_override("separation", 4)
-	right.add_child(_prev_info)
+	right.add_child(_guarded(_prev_info))
 
 
 func open_list(p: String) -> void:
@@ -774,7 +792,7 @@ func _preview(i: int) -> void:
 	_prev_info.add_child(_wrap("By " + Catalog.developer_text(e), 26, UiTheme.MUSTARD))
 	if Catalog.tags_text(e) != "":
 		_prev_info.add_child(_wrap(Catalog.tags_text(e), 22, UiTheme.TAN))
-	_prev_info.add_child(UiTheme.label("Licence: " + Catalog.licence_text(e), 22, UiTheme.TAN))
+	_prev_info.add_child(_wrap("Licence: " + Catalog.licence_text(e), 22, UiTheme.TAN))
 	if installer.is_installed(_focus_slug):
 		_prev_info.add_child(UiTheme.label("Installed", 22, GOOD))
 	elif Catalog.pick_rom(e).is_empty() or Catalog.target_for(e, Catalog.pick_rom(e)).is_empty():
@@ -821,7 +839,7 @@ func _tv_page(v: VBoxContainer) -> Dictionary:
 	var info := VBoxContainer.new()
 	info.add_theme_constant_override("separation", 8)
 	info.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(info)
+	right.add_child(_guarded(info))
 	return {"tv": tv, "bar": bar, "status": status, "info": info, "right": right}
 
 
@@ -879,13 +897,16 @@ func _refresh_detail() -> void:
 	if Catalog.tags_text(e) != "":
 		meta.append(Catalog.tags_text(e))
 	_det_info.add_child(_wrap("  ·  ".join(meta), 24, UiTheme.TAN))
-	_det_info.add_child(UiTheme.label("Licence: " + Catalog.licence_text(e), 26, UiTheme.ORANGE))
+	_det_info.add_child(_wrap("Licence: " + Catalog.licence_text(e), 26, UiTheme.ORANGE))
 	var bios := _bios_for(str(e.get("platform", "")))
 	if str(bios.text) != "":
-		_det_info.add_child(UiTheme.label(str(bios.text), 24, _bios_colour(bios.level)))
+		_det_info.add_child(_wrap(str(bios.text), 24, _bios_colour(bios.level)))
 	var desc := str(e.get("description", "")).strip_edges()
+	_det_desc = null
+	_det_desc_text = desc
 	if desc != "":
-		_det_info.add_child(_wrap(_shorten(desc, 420), 26, UiTheme.CREAM))
+		_det_desc = _wrap(_shorten(desc, 420), 26, UiTheme.CREAM)
+		_det_info.add_child(_det_desc)
 	if str(e.get("website", "")) != "":
 		_det_info.add_child(_wrap("Website: " + str(e.website), 22, UiTheme.TAN))
 	_det_info.add_child(_wrap(Catalog.source_line(e), 22, UiTheme.DIM))
@@ -984,6 +1005,29 @@ func _process(_delta: float) -> void:
 		if key != _fit_key:
 			_fit_key = key
 			_fit_status(status, bar)
+	if _screen == "detail":
+		_fit_detail()
+
+
+## A long description is cut short (ending " ...") just enough that a game's details fit
+## in their frame above Install and Back. The full description still goes into
+## Batocera's game list.
+func _fit_detail() -> void:
+	var frame := _det_info.get_parent() as Control
+	var over: float = _det_info.get_combined_minimum_size().y - frame.size.y
+	if over <= 0.5 or _det_desc == null or not is_instance_valid(_det_desc) or not _det_desc.visible:
+		return
+	var lines := maxi(1, _det_desc.get_line_count())
+	var line_h := maxf(1.0, _det_desc.get_line_height() + _det_desc.get_theme_constant("line_spacing"))
+	var keep := lines - ceili(over / line_h)
+	if keep < 1:
+		_det_desc.visible = false
+		return
+	var limit := int(_det_desc.text.length() * float(keep) / lines) - 4
+	if limit < 20:
+		_det_desc.visible = false
+		return
+	_det_desc.text = _shorten(_det_desc_text, limit)
 
 
 func _fit_status(status: Label, bar: ProgressBar) -> void:
@@ -1127,7 +1171,7 @@ func _update_pressed() -> void:
 ## once per version (see self_listing.gd). Nothing is shown; it tries again next start.
 func _list_self() -> void:
 	var r: Dictionary = await SelfListing.run(installer._es_post)
-	print("Ports list: %s" % ("Homebrew Shelf added with its cover and logo" if r.done else r.why))
+	print("Ports list: %s" % ("Homebrew Shelf added with its preview picture, box art and logo" if r.done else r.why))
 
 
 func _check_updates(force: bool) -> void:
@@ -1237,7 +1281,7 @@ func _build_patches() -> void:
 	_pat_info = VBoxContainer.new()
 	_pat_info.add_theme_constant_override("separation", 10)
 	_pat_info.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(_pat_info)
+	right.add_child(_guarded(_pat_info))
 	_pat_bar = ProgressBar.new()
 	_pat_bar.custom_minimum_size = Vector2(0, 30)
 	_pat_bar.max_value = 1.0
@@ -1435,7 +1479,7 @@ func _build_installed() -> void:
 	_inst_info = VBoxContainer.new()
 	_inst_info.add_theme_constant_override("separation", 8)
 	_inst_info.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(_inst_info)
+	right.add_child(_guarded(_inst_info))
 	_inst_msg = _wrap("", 24, UiTheme.TAN)
 	right.add_child(_inst_msg)
 

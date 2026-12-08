@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.8.1 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.8.2 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -237,6 +237,7 @@ func _initialize() -> void:
 	_v070_checks()
 	_v080_checks()
 	_v081_checks()
+	_v082_checks()
 	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
 	quit(1 if failures > 0 else 0)
 
@@ -695,14 +696,15 @@ func _v081_checks() -> void:
 	var bg := splash.get_pixel(4, 4)
 	check(bg.is_equal_approx(ProjectSettings.get_setting("application/boot_splash/bg_color")) or bg.v < 0.2,
 		"its edges are the dark background, so it sits cleanly on any TV")
-	check(cover.get_size() == Vector2i(1280, 720) and cover.detect_alpha() == Image.ALPHA_NONE, "the Ports cover is 1280 x 720 and solid")
+	check(cover.get_size() == Vector2i(1280, 720) and cover.detect_alpha() == Image.ALPHA_NONE, "the Ports box art is 1280 x 720 and solid")
 	check(logo.detect_alpha() != Image.ALPHA_NONE and logo.get_width() > logo.get_height() * 4
 		and logo.get_pixel(0, 0).a == 0.0 and logo.get_pixel(logo.get_width() - 1, logo.get_height() - 1).a == 0.0,
 		"the Ports logo is a wide logo on a clear background, with nothing cut off at its edges")
 
 	var ports := "/userdata/roms/ports"
 	var m := SelfListing.media(ports)
-	check(m.image == "/userdata/roms/ports/images/HomebrewShelf-image.png" and m.marquee == "/userdata/roms/ports/images/HomebrewShelf-marquee.png",
+	check(m.image == "/userdata/roms/ports/images/HomebrewShelf-image.png" and m.thumbnail == "/userdata/roms/ports/images/HomebrewShelf-thumb.png"
+		and m.marquee == "/userdata/roms/ports/images/HomebrewShelf-marquee.png" and m.size() == 3,
 		"its pictures go in ports/images/, named the way Batocera names a Port's pictures")
 	var x := SelfListing.xml(ports)
 	var parser := XMLParser.new()
@@ -712,8 +714,9 @@ func _v081_checks() -> void:
 	check(parsed and x.begins_with("<?xml") and x.contains("<gameList><game>") and x.ends_with("</game></gameList>"),
 		"its entry is a gamelist EmulationStation can read")
 	check(x.contains("<path>/userdata/roms/ports/HomebrewShelf.sh</path>") and x.contains("<name>Homebrew Shelf</name>")
-		and x.contains("<image>%s</image>" % m.image) and x.contains("<marquee>%s</marquee>" % m.marquee),
-		"the entry points at its launcher, with its name, cover and logo")
+		and x.contains("<image>%s</image>" % m.image) and x.contains("<thumbnail>%s</thumbnail>" % m.thumbnail)
+		and x.contains("<marquee>%s</marquee>" % m.marquee),
+		"the entry points at its launcher, with its name, preview picture, box art and logo")
 	check(x.contains("today&apos;s homebrew developers") and x.contains("every game belongs to its creator / developer")
 		and x.contains("Version %s." % Settings.VERSION) and x.contains("<developer>Yiddifliddi</developer>"),
 		"its description says what it is, that games belong to their makers, and which version it is")
@@ -740,11 +743,16 @@ func _v081_checks() -> void:
 	f.store_string(JSON.stringify({"version": Settings.VERSION}))
 	f.close()
 	check(SelfListing.needed(tp), "listed for this version, but its pictures are missing: it lists itself again")
-	check(SelfListing.save_art(tp), "it saves its cover and logo")
+	check(SelfListing.save_art(tp), "it saves its pictures")
 	var saved := Image.load_from_file(SelfListing.media(tp).image)
-	check(saved != null and saved.get_size() == Vector2i(1280, 720) and Image.load_from_file(SelfListing.media(tp).marquee) != null,
+	var thumb := Image.load_from_file(SelfListing.media(tp).thumbnail)
+	check(saved != null and saved.get_size() == Vector2i(1280, 720) and thumb != null and thumb.get_size() == Vector2i(1280, 720)
+		and Image.load_from_file(SelfListing.media(tp).marquee) != null,
 		"the saved pictures are real PNGs, the same size as the app's own")
-	check(not SelfListing.needed(tp), "listed for this version with both pictures there: nothing to do")
+	check(not SelfListing.needed(tp), "listed for this version with all its pictures there: nothing to do")
+	DirAccess.remove_absolute(SelfListing.media(tp).thumbnail)
+	check(SelfListing.needed(tp), "the box art gone: it lists itself again")
+	SelfListing.save_art(tp)
 	f = FileAccess.open(record, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"version": "0.8.0"}))
 	f.close()
@@ -754,12 +762,52 @@ func _v081_checks() -> void:
 	f.close()
 	check(SelfListing.listed_version() == "" and SelfListing.needed(tp), "a damaged record is treated as never listed")
 	DirAccess.remove_absolute(record)
-	for p in [SelfListing.media(tp).image, SelfListing.media(tp).marquee, tp.path_join("HomebrewShelf.sh")]:
+	for p in SelfListing.media(tp).values() + [tp.path_join("HomebrewShelf.sh")]:
 		DirAccess.remove_absolute(p)
 	for d in [tp.path_join("images"), app, tp.path_join(".data"), tp, tmp]:
 		DirAccess.remove_absolute(d)
 	check(FileAccess.get_file_as_string("res://scripts/main.gd").contains("SelfListing.run(installer._es_post)"),
 		"the app lists itself each time it starts (it only sends anything when it needs to)")
+
+
+
+## v0.8.2: long lines wrap and long descriptions are cut short, so every game fits on the
+## screen (tests/layout_check.gd checks every game in the real app); the Ports entry
+## shows the shelf, with box art, a date and the number of players.
+func _v082_checks() -> void:
+	var main := FileAccess.get_file_as_string("res://scripts/main.gd")
+	check(not main.contains('UiTheme.label("Licence: ') and main.count('_wrap("Licence: ') == 2,
+		"the licence line wraps, under the TV and on a game's details screen (a long one can't push the screen wide)")
+	check(main.contains("_wrap(str(bios.text), 24"), "the BIOS line on a game's details screen wraps too")
+	var framed := 0
+	for col in ["_prev_info", "info", "_pat_info", "_inst_info"]:
+		if main.contains("right.add_child(_guarded(%s))" % col):
+			framed += 1
+	check(framed == 4 and main.count("SCROLL_MODE_SHOW_NEVER") >= 2,
+		"the words beside every TV (games list, details, updates, patches, installed games) sit in a frame that can't stretch the screen")
+	check(main.contains("func _fit_detail()") and main.contains("_det_desc.text = _shorten(_det_desc_text, limit)"),
+		"a long description is cut short to fit on a game's details screen")
+	var Main = load("res://scripts/main.gd")
+	var cut: String = Main._shorten("one two three four five six seven", 20)
+	check(cut == "one two three four ..." and Main._shorten("short", 20) == "short",
+		"a description is cut at a word, ending with ' ...', and a short one is left alone")
+	var shot := (load("res://art/screenshot.png") as Texture2D).get_image()
+	check(shot.get_size() == Vector2i(1280, 720) and shot.detect_alpha() == Image.ALPHA_NONE,
+		"the Ports preview picture (the shelf) is 1280 x 720 and solid")
+	var wood := 0
+	for i in 40:
+		var c := shot.get_pixel(32 * i + 8, 60)
+		if c.r > c.b + 0.08 and c.v > 0.12:
+			wood += 1
+	check(wood > 30, "it is the app's own screen: the wood-grain header runs across the top")
+	var parts := Settings.RELEASE_DATE.split("-")
+	check(parts.size() == 3 and parts[0].length() == 4 and parts[0].is_valid_int() and parts[1].to_int() in range(1, 13)
+		and parts[2].to_int() in range(1, 32), "this version's release date is a real date (%s)" % Settings.RELEASE_DATE)
+	var x := SelfListing.xml("/userdata/roms/ports")
+	check(x.contains("<releasedate>%s</releasedate>" % Catalog.es_date(Settings.RELEASE_DATE)) and x.contains("<players>1</players>"),
+		"the Ports entry gives the date and 1 player, so neither says Unknown")
+	check(SelfListing.ART.image == "res://art/screenshot.png" and SelfListing.ART.thumbnail == "res://art/cover.png",
+		"its preview picture is the shelf, and the wood-grain cover is its box art")
 
 
 func _make_zip(path: String, files: Dictionary) -> void:

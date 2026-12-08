@@ -1,5 +1,108 @@
 # Homebrew Shelf - development log
 
+## v0.8.2
+
+**Reported by Yiddifliddi** (with photos of the TV):
+- "Some images for games push the screen wide": on ColorMix, **GAMES ONLY** and the
+  licence line ran off the right of the TV.
+- "The image on the TV made the TV stretch. Did you catch that. Stop that from happening
+  every else stops too" (after I had explained the long licence).
+- "There is no screen preview here", and "We need one like this" (Rush of Power's Ports
+  entry, with a screenshot of the game as its preview picture). Their Ports entry for
+  Homebrew Shelf was blank, with the file name and "Unknown" date and players.
+
+**Why**
+- **The wide screen:** it wasn't the pictures. ColorMix, CountNumbers, MathSplit, ShapeSum
+  and Stringer (TIC-80, all by 0xDCODE) share a long licence line ("MIT (code); coin art
+  and sounds CC-BY-NC-SA (from Rekenspelletje by ...)"), and it was the only line under
+  the TV that couldn't wrap. A line that can't wrap makes its whole column as wide as
+  the text: 904 pixels where there is room for 800 under the TV, and 1066 where there is
+  room for 852 on the details screen. That pushed every screen 104 pixels past the
+  edge. Every other game fitted.
+- **The stretched TV:** a picture can't make the TV bigger by itself (the TV's picture
+  is set to ignore its own size and keep its shape, centred). But the TV under the
+  games list takes the width of its column, and the long licence had widened that
+  column by 104 pixels, so the TV was 904 wide instead of 800, and the picture,
+  keeping its shape, sat in it with wider black bars at the sides. So the picture did
+  look stretched, and it was the same fault. Pictures of odd sizes had never been
+  tested, though, and the columns of words could still stretch a screen if some future
+  line didn't wrap, so both are now covered.
+- **Found while testing it:** on a game's details screen, a long description could make
+  the page taller than the TV and push Install and Back partly or fully off the bottom
+  (19 games, measured with Batocera's own folder names: Augury, GBAtris, Star Honor and
+  others). This was already in earlier versions.
+- **The blank Ports entry:** their photos of the shelf still showed 0.8.0 at the bottom
+  right, and the Ports entry is only added from 0.8.1 (published the night before), so
+  the likely answer was to update with **Y**. The
+  entry also left the date and players unset, so they would have said "Unknown" anyway.
+
+**Agreed before building:** wrap long lines (keeping the full credit); cut a long
+description short so the buttons always show; put a safety net on every screen so
+nothing (words or pictures) can ever stretch it again; fill in the date and players; and make
+the Ports preview picture a real screen of the app, the shelf (chosen from the shelf, a
+game on the TV, or the start-up screen), with the wood-grain cover as the box art.
+
+**Built**
+- **`main.gd`:** the licence line (under the TV and on the details screen) and the BIOS
+  line on the details screen wrap. On the details screen, a long description is cut
+  short at a word, ending " ...", just enough for the page to fit (`_fit_detail`, run
+  each frame on that screen, measuring how far past the bottom it goes and how many
+  lines that is).
+- **`main.gd`, the safety net:** the words beside every TV (games list, details,
+  updates, fan patches, installed games) sit in a frame (`_guarded`: a ScrollContainer
+  that never shows scroll bars), and a frame doesn't take the size of what's in it. So
+  a column keeps the width and height the screen gives it, and anything that still
+  doesn't fit is cut off at its edge instead of pushing the screen. `_fit_detail` now
+  measures the details against their frame.
+- **`self_listing.gd`, `settings.gd`:** the Ports entry's preview picture is the shelf
+  (`art/screenshot.png`), the wood-grain cover is its box art (`<thumbnail>`, saved as
+  `HomebrewShelf-thumb.png`), and it gives `<releasedate>` (from the new `RELEASE_DATE`
+  next to `VERSION`) and `<players>1</players>`. A missing box art also makes it list
+  itself again.
+- **`tests/make_art.gd`:** `--shelf=` makes `art/screenshot.png` (1280 x 720) from the
+  screenshot tour's `01_shelf.png`, so the preview is the app's own shelf.
+- **`tests/layout_check.gd` (new):** shows every game on the GitHub list, the Homebrew
+  Hub games in a cache folder, and two made-up games (the longest real title, developer
+  and licence with the most tags and a very long description, then the same lengths
+  with no spaces) in the games list and on the details screen of the real app, and
+  checks that no screen is wider than 1920 or taller than 1080, that no real game's
+  words are cut off in their frames, and that the games list's TV is the same size for
+  every game. Then it puts pictures of six sizes and shapes (4000 x 3000, 64 x 2000,
+  3000 x 40, 1 x 1, 160 x 144, 1920 x 1080) on the games list's TV and a game's TV and
+  checks neither the TVs nor the screens change size. Run without a display it
+  only measures widths: heights came out differently headless, so it runs with
+  `xvfb-run`. Before the fix it found exactly the five games (games list 2024 pixels
+  wide, details 2134).
+
+**Checked**
+- **Unit checks:** pass (242 checks, 11 new): the licence line wraps in both places and
+  the BIOS line wraps; the words beside every TV sit in a frame that can't stretch the
+  screen; a long description is cut at a word with " ..." and a short one is left
+  alone; the preview picture is 1280 x 720, solid, and is the app's own shelf (its
+  wood-grain header); the release date is a real date; the Ports entry gives the date
+  and 1 player; the preview is the shelf and the cover is the box art.
+- **`layout_check.gd` (new), with a display:** passes (8 checks) over 314 games (242 on
+  the GitHub list, 70 from Homebrew Hub, 2 made up): every game fits across the screen
+  and nothing runs off the bottom, in the games list and on the details screen; no real
+  game's words are cut off; the longest description (MannBarSchwein) is cut short and
+  the Install button shows; the games list's TV is 800 x 460 for every game; pictures
+  of 4000 x 3000, 64 x 2000, 3000 x 40, 1 x 1, 160 x 144 and 1920 x 1080 on both TVs
+  change neither the TVs nor the screens; ColorMix's licence wraps onto a second line.
+  Before the safety net, the made-up games made the games list 1130 and 1101 pixels
+  tall; now their extra words are cut off at the frame's edge and the screens stay
+  1920 x 1080. Pictures of ColorMix, the longest description and the made-up game were
+  looked at.
+- **`self_list_check.gd`:** passes (13 checks): all three pictures saved, and the entry
+  sent with the box art, date and players.
+- **`download_check.gd`, `update_check.gd`, `port_check.gd`, `patch_check.gd`,
+  `intro_check.gd`, `live_check.gd`:** pass (4, 12, 18, 24, 8 and 35 checks).
+- **Tour:** 46 screenshots retaken with 0.8.2; the fan patches, installed games and
+  updates screens look as before. On its first start from the made-up Ports folder it
+  listed itself and saved `HomebrewShelf-image.png`, `-thumb.png` and `-marquee.png`.
+  The Ports preview picture was made from this tour's shelf (it shows v0.8.2).
+- **The log line** Batocera keeps (`es_launch_stdout.log`) now says "Ports list:
+  Homebrew Shelf added with its preview picture, box art and logo".
+
 ## v0.8.1
 
 **Reported by Yiddifliddi:** "There is no cover art for Homebrew Shelf inside the ports

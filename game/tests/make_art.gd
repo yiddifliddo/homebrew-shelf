@@ -1,14 +1,17 @@
 extends SceneTree
-## Homebrew Shelf v0.8.1 - developer tool: draws Homebrew Shelf's own pictures with the
+## Homebrew Shelf v0.8.2 - developer tool: draws Homebrew Shelf's own pictures with the
 ## app's own drawing code (wood grain, logo, sunset stripes), into game/art/:
 ##   splash.png   1920 x 1080  shown by Godot from the moment the app starts, until the
 ##                             start-up screen begins (project setting boot_splash/image)
-##   cover.png    1280 x 720   Homebrew Shelf's picture in Batocera's Ports list
+##   cover.png    1280 x 720   Homebrew Shelf's box art in Batocera's Ports list
 ##   marquee.png  the logo on a clear background, for the Ports list's logo slot
+##   screenshot.png  1280 x 720  the shelf, the Ports list's preview picture: made from
+##                             the screenshot tour's 01_shelf.png when --shelf= gives it
 ## No outside pictures are used. Needs a display (it renders), so run it with one:
-##   xvfb-run -a godot --path game --script res://tests/make_art.gd
+##   xvfb-run -a godot --path game --script res://tests/make_art.gd [-- --shelf=<tour>/01_shelf.png]
 
 const UiTheme = preload("res://scripts/ui_theme.gd")
+const Settings = preload("res://scripts/settings.gd")
 const OUT := "res://art"
 
 
@@ -25,6 +28,11 @@ func _run() -> void:
 	logo.position = Vector2(24, 24)
 	pad.add_child(logo)
 	await _save(pad, Vector2i(ceili(logo.size.x) + 48, ceili(logo.size.y) + 48), true, "marquee.png")
+	if Settings.arg("shelf") != "":
+		var shot := Image.load_from_file(Settings.arg("shelf"))
+		shot.convert(Image.FORMAT_RGB8)
+		shot.resize(1280, 720, Image.INTERPOLATE_LANCZOS)
+		shot.save_png(ProjectSettings.globalize_path(OUT.path_join("screenshot.png")))
 	print("ART DONE")
 	quit()
 

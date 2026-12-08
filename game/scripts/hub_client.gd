@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.8.1 - finds games and downloads files.
+## Homebrew Shelf v0.8.2 - finds games and downloads files.
 ##
 ## Game Boy, Game Boy Color, Game Boy Advance and NES pages come from Homebrew Hub
 ## (https://hh3.gbdev.io): one request at a time, pages of 10 (the API's limit), and

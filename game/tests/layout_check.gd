@@ -1,0 +1,235 @@
+extends SceneTree
+## Homebrew Shelf v0.8.2 - checks that every game fits on the screen: each game on the
+## GitHub list (and any Homebrew Hub games saved in a cache folder) is shown in a
+## console's games list and on its details screen in the real app. Neither screen may be
+## wider than the 1920 x 1080 picture or run off the bottom (so Install and Back stay in
+## view), and no real game's words may be cut off. A made-up game with the longest real
+## title, developer and licence and a very long description is tried too, and the same
+## again with no spaces to wrap at: its words may be cut off at the edge, but the screens
+## must stay the same size. Then pictures of every size and shape (huge, tiny, very tall,
+## very wide) are put on the TVs, which must stay the same size too.
+## No network needed. Heights are only measured with a display, so run it with xvfb-run
+## (without --headless); --headless checks the widths only.
+## Run:  xvfb-run godot --path game --script res://tests/layout_check.gd -- --roms=/userdata/roms --es=http://127.0.0.1:9 [--hub-cache=<cache folder>] [--shots=<folder>]
+## --shots=<folder> saves pictures of ColorMix, the game with the longest description and
+## a made-up game, in the games list and on the details screen.
+
+const Settings = preload("res://scripts/settings.gd")
+const Catalog = preload("res://scripts/catalog.gd")
+const MAIN := "res://scenes/main.tscn"
+
+var failures := 0
+
+
+func check(cond: bool, what: String) -> void:
+	print("  %s  %s" % ["ok  " if cond else "FAIL", what])
+	if not cond:
+		failures += 1
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("Homebrew Shelf layout check")
+	var app: Node = (load(MAIN) as PackedScene).instantiate()
+	root.add_child(app)
+	await _wait(3.0)                                      # the start-up screen, ready for A
+	_press(JOY_BUTTON_A)
+	await _wait(0.8)
+	var intro_gone := true
+	for c in app.get_children():
+		if c.get_script() == preload("res://scripts/intro.gd") and not c.is_queued_for_deletion():
+			intro_gone = false
+	check(intro_gone, "the start-up screen is out of the way")
+	var width: float = app.get_viewport_rect().size.x
+	var height: float = app.get_viewport_rect().size.y
+	var games: Array = app.hub.curated()
+	var hub := _hub_games(Settings.arg("hub-cache"))
+	# the worst real case: the longest title, developer and licence on the lists, the most
+	# tags, and a very long description, all on one made-up game; then the same lengths
+	# with no spaces to wrap at
+	var worst := {"slug": "x-worst", "platform": "TIC80", "date": "2026-12-08", "title": "", "developer": "", "license": "", "tags": [],
+		"description": "A long made-up description that goes on and on, to see that it is cut short. ".repeat(30),
+		"website": "https://example.com/" + "a".repeat(120)}
+	for g in games + hub:
+		for key in ["title", "license"]:
+			if str(g.get(key, "")).length() > str(worst[key]).length():
+				worst[key] = str(g.get(key, ""))
+		if Catalog.developer_text(g).length() > str(worst.developer).length():
+			worst.developer = Catalog.developer_text(g)
+		if g.get("tags") is Array and (g.tags as Array).size() > (worst.tags as Array).size():
+			worst.tags = g.tags
+	var unbroken := {"slug": "x-word", "platform": "GBA", "title": "x".repeat(str(worst.title).length()),
+		"developer": "y".repeat(str(worst.developer).length()), "license": "z".repeat(str(worst.license).length())}
+	var made_up := [worst, unbroken]
+	print("%d games from the GitHub list, %d from Homebrew Hub, %d made up" % [games.size(), hub.size(), made_up.size()])
+
+	var too_wide := []
+	var too_tall := []
+	var cut_off := []
+	var list_tv := []
+	for e in games + hub + made_up:
+		var w := await _widths(app, e)
+		if w.list > width + 0.5 or w.detail > width + 0.5:
+			too_wide.append("%s (games list %d, details %d)" % [str(e.get("title", "")).left(40), w.list, w.detail])
+		if w.list_h > height + 0.5 or w.detail_h > height + 0.5:
+			too_tall.append("%s (games list %d, details %d)" % [str(e.get("title", "")).left(40), w.list_h, w.detail_h])
+		if not w.fits and not made_up.has(e):
+			cut_off.append(str(e.get("title", "")).left(40))
+		if not list_tv.has(w.tv):
+			list_tv.append(w.tv)
+	for t in too_wide:
+		print("    too wide: " + t)
+	check(too_wide.is_empty(), "every game fits across the screen, in the games list and on its details screen (%d checked)" % (games.size() + hub.size() + made_up.size()))
+	for t in too_tall:
+		print("    too tall: " + t)
+	if DisplayServer.get_name() == "headless":
+		print("  --    heights need a display (run with xvfb-run, without --headless): not checked")
+	else:
+		check(too_tall.is_empty(), "nothing runs off the bottom of the screen: Install and Back stay in view")
+		for t in cut_off:
+			print("    cut off: " + t)
+		check(cut_off.is_empty(), "no real game's words are cut off, in the games list or on its details screen")
+		var longest: Dictionary = {}
+		for g in games:
+			if str(g.get("description", "")).length() > str(longest.get("description", "")).length():
+				longest = g
+		await _widths(app, longest)
+		var button: Rect2 = app._det_install.get_global_rect()
+		check(app._det_desc.text.ends_with(" ...") and app._det_desc.text.length() < 420 and button.end.y <= height,
+			"the longest description (%s) is cut short to fit, and the Install button shows" % str(longest.get("title", "")))
+	check(list_tv.size() == 1, "the games list's TV is the same size for every game (%s)" % ", ".join(list_tv.map(func(v): return "%dx%d" % [v.x, v.y])))
+	await _pictures(app, games[0], width, height)
+	var color: Array = games.filter(func(g): return str(g.title) == "ColorMix")
+	var w := await _widths(app, color[0]) if color.size() == 1 else {"list": INF, "detail": INF, "lines": 0}
+	check(w.list <= width + 0.5 and w.detail <= width + 0.5 and w.lines >= 2,
+		"ColorMix's long licence wraps onto a second line, with its full credit")
+	var shots := Settings.arg("shots")
+	if shots != "" and DisplayServer.get_name() != "headless":
+		DirAccess.make_dir_recursive_absolute(shots)
+		var long_desc: Dictionary = {}
+		for g in games:
+			if str(g.get("description", "")).length() > str(long_desc.get("description", "")).length():
+				long_desc = g
+		for pair in [["colormix", color[0] if color.size() == 1 else {}], ["longest", long_desc], ["made_up", made_up[0]]]:
+			await _widths(app, pair[1], shots.path_join(pair[0]))
+		print("    pictures saved in " + shots)
+	app.queue_free()
+	await _wait(0.2)
+	print("%s - %d failure(s)" % ["PASSED" if failures == 0 else "FAILED", failures])
+	quit(1 if failures > 0 else 0)
+
+
+## How wide and tall the games list and the details screen are with this game showing,
+## whether all its words fit in their frames, and the size of the games list's TV.
+func _widths(app: Node, e: Dictionary, shot: String = "") -> Dictionary:
+	app.entries = [e]
+	app._show("list")
+	app._preview(0)                                       # the picture is only fetched later
+	await process_frame
+	await process_frame
+	var list: float = app._screens.list.size.x
+	var list_h: float = app._screens.list.size.y
+	var fits := _fits(app._prev_info)
+	var tv: Vector2 = app._prev_tv.root.size
+	if shot != "":
+		await _snap(shot + "_list.png")
+	var licence := 0
+	for c in app._prev_info.get_children():
+		if c is Label and c.text.begins_with("Licence:"):
+			licence = c.get_line_count()
+	app.entry = e
+	app._show("detail")                                   # the list stops waiting for its picture
+	app._det_status.text = ""                             # as open_detail does
+	app._refresh_detail()
+	for i in 20:                                          # the page fits itself in a few frames
+		await process_frame
+		if i > 1 and _fits(app._det_info):
+			break
+	var detail: float = app._screens.detail.size.x
+	var detail_h: float = app._screens.detail.size.y
+	fits = fits and _fits(app._det_info)
+	if shot != "":
+		await _snap(shot + "_details.png")
+	app._show("home")
+	return {"list": list, "detail": detail, "list_h": list_h, "detail_h": detail_h, "lines": licence, "fits": fits, "tv": tv}
+
+
+## Whether a column of words fits in its frame, so nothing is cut off at the edge.
+func _fits(info: Control) -> bool:
+	var frame := info.get_parent() as Control
+	var need := info.get_combined_minimum_size()
+	return need.x <= frame.size.x + 0.5 and need.y <= frame.size.y + 0.5
+
+
+## Pictures of every size and shape on the games list's TV and a game's TV: the TVs and
+## the screens must stay the same size, and each picture must stay inside its TV.
+func _pictures(app: Node, e: Dictionary, width: float, height: float) -> void:
+	var sizes := [Vector2i(4000, 3000), Vector2i(64, 2000), Vector2i(3000, 40), Vector2i(1, 1), Vector2i(160, 144), Vector2i(1920, 1080)]
+	var bad := []
+	for where in ["list", "detail"]:
+		app.entries = [e]
+		app.entry = e
+		app._show(where)
+		if where == "list":
+			app._preview(0)
+			app._focus_slug = "x-picture-check"              # so its own picture doesn't come in later
+		else:
+			app._det_status.text = ""
+			app._refresh_detail()
+		var tv: Dictionary = app._prev_tv if where == "list" else app._det_tv
+		var screen: Control = app._screens[where]
+		await process_frame
+		await process_frame
+		var tv_size: Vector2 = tv.root.size
+		for s in sizes:
+			var img := Image.create(s.x, s.y, false, Image.FORMAT_RGB8)
+			img.fill(Color(0.9, 0.5, 0.2))
+			app._tv_show(tv, ImageTexture.create_from_image(img), "NO PICTURE")
+			await process_frame
+			await process_frame
+			var inside: Rect2 = (tv.tex.get_parent() as Control).get_global_rect()
+			var pic: Rect2 = tv.tex.get_global_rect()
+			if tv.root.size != tv_size or screen.size.x > width + 0.5 or screen.size.y > height + 0.5 or not inside.encloses(pic):
+				bad.append("%s %dx%d (TV %dx%d, was %dx%d)" % [where, s.x, s.y, tv.root.size.x, tv.root.size.y, tv_size.x, tv_size.y])
+		app._tv_show(tv, null, "")
+	app._show("home")
+	for b in bad:
+		print("    picture stretched it: " + b)
+	check(bad.is_empty(), "pictures of every size and shape (huge, tiny, very tall, very wide) keep both TVs and their screens the same size")
+
+
+## Homebrew Hub games saved in a cache folder by the app (pages of its list).
+func _hub_games(dir: String) -> Array:
+	var out := []
+	if dir == "":
+		return out
+	for f in DirAccess.get_files_at(dir):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f))) if f.ends_with(".json") else null
+		if d is Dictionary and d.get("entries") is Array:
+			for e in d.entries:
+				if e is Dictionary:
+					out.append(e)
+	return out
+
+
+func _snap(path: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(path)
+
+
+func _press(button: JoyButton) -> void:
+	var down := InputEventJoypadButton.new()
+	down.button_index = button
+	down.pressed = true
+	Input.parse_input_event(down)
+	var up := InputEventJoypadButton.new()
+	up.button_index = button
+	up.pressed = false
+	Input.parse_input_event.call_deferred(up)
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
