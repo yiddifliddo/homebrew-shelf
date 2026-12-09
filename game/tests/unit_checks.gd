@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.11.0 - checks for the catalogue rules, using real Homebrew Hub
+## Homebrew Shelf v0.11.1 - checks for the catalogue rules, using real Homebrew Hub
 ## answers and a made-up GitHub list saved in tests/fixtures/. No network needed.
 ## Run:  godot --headless --path game --script res://tests/unit_checks.gd
 
@@ -1197,35 +1197,40 @@ func _v0110_checks() -> void:
 	# one name
 	var cases := {"Tetris (USA)": "tetris", "Pac-Man": "pacman", "Q*bert": "qbert", "R-Type [!]": "rtype", "Pokémon": "pokemon",
 		"Tetris™": "tetris", "PONG": "pong", "Doom 64": "", "Super Mario Land": "", "Super_Mario": "", "Bomberman": "",
-		"Abc": "", "Ghosts &amp; Goblins": "", "Tekken3": "", "Readme": "", "(USA)": "", "Yoshi!": "yoshi"}
+		"Abc": "", "Ghosts &amp; Goblins": "", "Tekken3": "", "Readme": "", "(USA)": "", "Yoshi!": "yoshi",
+		# since 0.11.1: two short words, and a long name's main title
+		"Dig Dug": "digdug", "Sky_Kid (Japan)": "skykid", "Ms. Pac-Man": "mspacman", "Golden Axe": "", "Donkey Kong": "",
+		"Metroid: Zero Mission": "metroid", "Metroid - Zero Mission (USA)": "metroid", "Mega Man: Dr. Wily's Revenge": "megaman",
+		"Pokémon - Red Version (USA, Europe)": "pokemon", "Castlevania: Aria of Sorrow": "", "Street Fighter II: Turbo": "",
+		"Halo: Reach": "halo", "Pac-Man - Championship Edition": "pacman", "Super Mario Land 2: 6 Golden Coins": ""}
 	var all_ok := true
 	for raw in cases:
 		if BWLib.clean_name(raw) != cases[raw]:
 			all_ok = false
 			print("      %s -> '%s'" % [raw, BWLib.clean_name(raw)])
-	check(all_ok, "a name is used if it's one word of 4 to 8 letters once (USA), [!], accents and marks are taken off")
+	check(all_ok, "a name is used if it's 4 to 8 letters once (USA), [!], accents and marks are taken off: one word, two short words joined up, or a long name's main title")
 	check(BWLib.untagged("Tetris (World) (Rev 1) [!]") == "Tetris" and BWLib.untagged("Ghosts &amp; Goblins") == "Ghosts & Goblins",
 		"tags come off, and &amp; reads as &")
 	# a game list
 	var root := ProjectSettings.globalize_path("res://tests/fixtures/library/roms")
 	var gl := BWLib.read_gamelist(root.path_join("gb/gamelist.xml"))
-	check(gl.size() == 5 and gl[0].name == "Tetris" and gl[0].path == "./Tetris (World) (Rev 1).gb" and not gl[0].hidden
+	check(gl.size() == 6 and gl[0].name == "Tetris" and gl[0].path == "./Tetris (World) (Rev 1).gb" and not gl[0].hidden
 		and gl[2].name == "Secret" and gl[2].hidden and gl[4].name == "Pokémon Red Version",
 		"a gamelist.xml's games are read (a folder's entry isn't one), with their paths and which are hidden")
 	# the whole ROMs folder
 	var lib := BWLib.scan(root, {})
-	var want := {"contra": ["nes"], "doom": ["dos", "snes"], "galaga": ["mame"], "kwirk": ["gb"], "metroid": ["nes"],
-		"pacman": ["nes"], "pokemon": ["snes"], "qbert": ["gb"], "rogue": ["ports"], "tetris": ["gb", "nes"],
-		"tomba": ["psx"], "wordtris": ["gb"]}
-	check(lib.names == want, "the pretend ROMs folder gives 12 names, each with the consoles it's on")
-	check(int(lib.games) == 22 and int(lib.version) == BWLib.CACHE_VERSION and lib.root == root,
-		"... from 22 games (a CD game's .cue and .bin count once)")
+	var want := {"contra": ["nes"], "digdug": ["nes"], "doom": ["dos", "snes"], "galaga": ["mame"], "kwirk": ["gb"],
+		"megaman": ["gb"], "metroid": ["gba", "nes"], "pacman": ["nes"], "pokemon": ["snes"], "qbert": ["gb"], "rogue": ["ports"],
+		"tetris": ["gb", "nes"], "tomba": ["psx"], "wordtris": ["gb"]}
+	check(lib.names == want, "the pretend ROMs folder gives 14 names, each with the consoles it's on")
+	check(int(lib.games) == 26 and int(lib.version) == BWLib.CACHE_VERSION and lib.root == root,
+		"... from 26 games (a CD game's .cue and .bin count once)")
 	check(not lib.names.has("secret") and not lib.names.has("neogeo") and not lib.names.has("mslug") and not lib.names.has("lost"),
 		"hidden games, BIOS files, arcade code names (MSLUG.ZIP) and hidden folders are left out")
 	check(lib.names.has("wordtris") and lib.names.has("qbert") and lib.names.has("kwirk") and lib.names.has("doom"),
 		"games the game list doesn't have yet come from their file names, in folders too (DOOM.PC is one game)")
 	var blocked_lib := BWLib.scan(root, {"wordtris".sha256_text(): true})
-	check(not blocked_lib.names.has("wordtris") and blocked_lib.names.size() == 11 and int(blocked_lib.games) == 22,
+	check(not blocked_lib.names.has("wordtris") and blocked_lib.names.size() == 13 and int(blocked_lib.games) == 26,
 		"a name whose fingerprint is blocked is left out")
 	var none := BWLib.scan(root.path_join("no_such_folder"), {})
 	check(int(none.games) == 0 and (none.names as Dictionary).is_empty(), "no ROMs folder: no games and no names")
@@ -1261,7 +1266,7 @@ func _v0110_checks() -> void:
 	var old := FileAccess.get_file_as_string(cache) if had else ""
 	BWLib.save_cache(lib)
 	var back := BWLib.load_cache()
-	check(back.names == lib.names and int(back.games) == 22, "what the look found is kept in boxedword_library.json")
+	check(back.names == lib.names and int(back.games) == 26, "what the look found is kept in boxedword_library.json")
 	FileAccess.open(cache, FileAccess.WRITE).store_string("{not json")
 	var damaged := BWLib.load_cache()
 	FileAccess.open(cache, FileAccess.WRITE).store_string('{"version": 99, "names": {}}')
@@ -1300,6 +1305,25 @@ func _v0110_checks() -> void:
 	var ui := FileAccess.get_file_as_string("res://scripts/boxedword_ui.gd")
 	check(ui.contains("BWLib.scan(root, blocked, step, stop)") and ui.contains("_scan_thread.start("),
 		"the games are looked through on another thread, so the screens keep moving")
+	_v0111_checks()
+
+
+## v0.11.1: more Library names, from two short words and long names' main titles.
+func _v0111_checks() -> void:
+	check(BWLib.main_title("Metroid: Zero Mission") == "Metroid" and BWLib.main_title("Metroid - Zero Mission") == "Metroid"
+		and BWLib.main_title("Pac-Man") == "Pac-Man" and BWLib.main_title("Tetris") == "Tetris"
+		and BWLib.main_title("Halo: Reach - Legendary") == "Halo", "a long name's main title is before its first colon or spaced dash")
+	check(BWLib.name_words("Dig Dug (Japan)") == PackedStringArray(["dig", "dug"]) and BWLib.name_words("Tetris") == PackedStringArray(["tetris"])
+		and BWLib.name_words("Super Mario Land").is_empty(), "a name's words are kept, one or two")
+	check(BWLib.library_name("Dig Dug", {}) == "digdug" and BWLib.library_name("Dig Dug", {"dug".sha256_text(): true}) == ""
+		and BWLib.library_name("Dig Dug", {"digdug".sha256_text(): true}) == "", "two words: neither word, nor both joined, may be blocked")
+	check(BWLib.CACHE_VERSION == 2, "a look from 0.11.0 is done again, to find the new names")
+	var lib := BWLib.scan(ProjectSettings.globalize_path("res://tests/fixtures/library/roms"), {})
+	check(lib.names.has("digdug") and lib.names.has("megaman") and lib.names.get("metroid") == ["gba", "nes"]
+		and not lib.names.has("goldenaxe") and not lib.names.has("supermetroid") and not lib.names.has("donkeykong"),
+		"the pretend folder: DIGDUG and MEGAMAN are found, METROID is on both consoles, and too-long joins are left out")
+	var ui := FileAccess.get_file_as_string("res://scripts/boxedword_ui.gd")
+	check(ui.contains("Dig Dug is DIGDUG") and ui.contains("Metroid: Zero Mission is METROID"), "Library and How to play say how names are made")
 
 
 func _bytes(n: int) -> PackedByteArray:

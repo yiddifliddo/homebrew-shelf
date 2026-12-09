@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.11.0 - checks the GitHub games list.
+"""Homebrew Shelf v0.11.1 - checks the GitHub games list.
 
     python3 tools/check_github_list.py [game/data/github_games.json]
 

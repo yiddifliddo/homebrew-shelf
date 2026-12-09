@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.11.0 - developer tool: drives the app with controller presses
+## Homebrew Shelf v0.11.1 - developer tool: drives the app with controller presses
 ## and saves screenshots. Not shipped in builds.
 ## Run:  godot --path game -- --tour=<dir> --roms=<tmp> --patches=<tmp> --es=<url> --first-launch --today=2026-12-08
 ##          [--broken-url=<url>] [--release-dir=<dir> --release-url=<url> --update-url=<url> --app-dir=<dir>]

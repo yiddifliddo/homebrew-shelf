@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.11.0 - end-to-end check of fan patches: the test games are copied
+## Homebrew Shelf v0.11.1 - end-to-end check of fan patches: the test games are copied
 ## into a ROM folder and the test patches into a patches folder, then patched copies
 ## are made and removed the way the Fan patches screen does it.
 ## Run:  godot --headless --path game --script res://tests/patch_check.gd -- \

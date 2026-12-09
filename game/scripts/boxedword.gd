@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.11.0 - BoxedWord, the word game built into Homebrew Shelf: its rules,
+## Homebrew Shelf v0.11.1 - BoxedWord, the word game built into Homebrew Shelf: its rules,
 ## its words and what it saves. (Its screens are in scripts/boxedword_ui.gd.)
 ##
 ## Guess the hidden six-letter word in six tries (five letters before 0.10.0). After
@@ -11,8 +11,9 @@ extends RefCounted
 ## Retro game (since 0.10.0): the hidden answer is the name of a classic game, one word
 ## of 4 to 8 letters, and any letters count as a guess. A daily one (with its own
 ## streak) and retro practice, as for the words.
-## Library (since 0.11.0): the hidden name is one of the player's own games, one word of
-## 4 to 8 letters, as many as they like, with a clue after 4 guesses: which consoles it's
+## Library (since 0.11.0): the hidden name is one of the player's own games, 4 to 8
+## letters (one word, or since 0.11.1 two short words joined up, or a long name's main
+## title), as many as they like, with a clue after 4 guesses: which consoles it's
 ## on (scripts/boxedword_library.gd finds the names).
 ## Spelling is US (COLOR) or UK (COLOUR), US to start. It decides which spellings
 ## count as words and which practice words can come up; the daily word is always spelt

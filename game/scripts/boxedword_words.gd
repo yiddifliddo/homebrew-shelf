@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.11.0 - BoxedWord's words, made by tools/make_boxedword_words.py from
+## Homebrew Shelf v0.11.1 - BoxedWord's words, made by tools/make_boxedword_words.py from
 ## SCOWL 2020.12.07 (Kevin Atkinson's free English word lists; licence in licenses/SCOWL.txt),
 ## its retro game names, from tools/boxedword_retro.txt, and the blocked words'
 ## fingerprints, from tools/boxedword_blocked.txt.

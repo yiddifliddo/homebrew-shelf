@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.11.0 - end-to-end check of BoxedWord in the real app, with controller
+## Homebrew Shelf v0.11.1 - end-to-end check of BoxedWord in the real app, with controller
 ## and keyboard presses: its cartridge on the shelf, the label maker's letter wheel
 ## (turning, holding, wrapping round, stamping, deleting), entering six-letter words, words
 ## that don't count, the spelling switch waiting for the next word, hard mode, winning, the
@@ -286,10 +286,10 @@ func _run() -> void:
 	_press(JOY_BUTTON_A)                             # Look again
 	await _wait_scan(bw)
 	var today_text := BW.date_text(Time.get_date_dict_from_system())
-	check(bw._lib_status.text == "Found 12 names in your 22 games." and bw._lib_count.text == "Looked on %s." % today_text
+	check(bw._lib_status.text == "Found 14 names in your 26 games." and bw._lib_count.text == "Looked on %s." % today_text
 		and _button_texts(bw._lib_buttons) == ["Play", "Menu"] and root.gui_get_focus_owner() == bw._lib_buttons.get_child(0),
-		"after games are added, Look again finds 12 names in 22 games, with Play and Menu")
-	check(FileAccess.file_exists(lib_cache) and (BWLib.load_cache().names as Dictionary).size() == 12, "what it found is kept")
+		"after games are added, Look again finds 14 names in 26 games, with Play and Menu")
+	check(FileAccess.file_exists(lib_cache) and (BWLib.load_cache().names as Dictionary).size() == 14, "what it found is kept")
 	await _shot("bw_library_found")
 	_press(JOY_BUTTON_A)                             # Play
 	await _wait(0.5)
@@ -326,7 +326,7 @@ func _run() -> void:
 		"the right name wins in five tries, and the line says which consoles it's on")
 	check(st.library_played == 1 and st.library_won == 1 and st.library_wins_in == [0, 0, 0, 0, 1, 0] and st.retro_played == 1
 		and st.retro_wins_in == [0, 1, 0, 0, 0, 0] and st.daily_played == 1, "it counts in Library's own stats")
-	check((bw._stats.get_child(0) as Label).text == "Library:  played 1  ·  won 1" and (bw._stats.get_child(1) as Label).text == "12 names from your 22 games"
+	check((bw._stats.get_child(0) as Label).text == "Library:  played 1  ·  won 1" and (bw._stats.get_child(1) as Label).text == "14 names from your 26 games"
 		and _button_texts(bw._after) == ["Next game", "Menu"], "the stats show it, with how many names it has, and Next game and Menu")
 	await _shot("bw_library_won")
 	_press(JOY_BUTTON_A)                             # Next game
@@ -342,7 +342,7 @@ func _run() -> void:
 	_press(JOY_BUTTON_A)                             # Options
 	await _wait(0.4)
 	await _move(JOY_BUTTON_DPAD_DOWN, 2)
-	check(root.gui_get_focus_owner() == bw._opt_library and bw._opt_library_note.text == "Last looked on %s: 12 names from 22 games. Look again after adding games." % today_text,
+	check(root.gui_get_focus_owner() == bw._opt_library and bw._opt_library_note.text == "Last looked on %s: 14 names from 26 games. Look again after adding games." % today_text,
 		"Options has Look through my games again, and says what the last look found")
 	DirAccess.remove_absolute(roms.path_join("ports/Rogue.sh"))
 	_make_many(roms, 24, 2500)                       # enough games that looking takes a moment
@@ -357,7 +357,7 @@ func _run() -> void:
 		"B goes back to the menu while it carries on looking")
 	await _wait_scan(bw)
 	await _wait(0.3)
-	check(bw._menu_buttons.library.text == "Library  ·  a new game" and not bw._library.names.has("rogue") and int(bw._library.games) == 21 + 24 * 2500
+	check(bw._menu_buttons.library.text == "Library  ·  a new game" and not bw._library.names.has("rogue") and int(bw._library.games) == 25 + 24 * 2500
 		and bw._library.names.has("ninja"), "when it's done, the menu has the new names (a game taken away is gone)")
 
 	# --- kept after a restart ----------------------------------------------------------
@@ -421,8 +421,8 @@ func _hard_pair(answer: String) -> Array:
 
 const NUMBER_WORDS := {4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 ## The names in the pretend ROMs folder (tests/fixtures/library/roms).
-const LIBRARY_NAMES := ["contra", "doom", "galaga", "kwirk", "metroid", "pacman", "pokemon", "qbert", "rogue", "tetris",
-	"tomba", "wordtris"]
+const LIBRARY_NAMES := ["contra", "digdug", "doom", "galaga", "kwirk", "megaman", "metroid", "pacman", "pokemon", "qbert",
+	"rogue", "tetris", "tomba", "wordtris"]
 
 
 ## Press the D-pad this many times.

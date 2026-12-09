@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.11.0 - Homebrew Shelf's own entry in Batocera's Ports list.
+## Homebrew Shelf v0.11.1 - Homebrew Shelf's own entry in Batocera's Ports list.
 ##
 ## Homebrew Shelf adds every game it installs to Batocera's game lists, and adds itself
 ## too: when it runs from Batocera's Ports folder, it saves its pictures into

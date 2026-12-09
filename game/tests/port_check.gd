@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.11.0 - end-to-end check of installing a Port from the GitHub list.
+## Homebrew Shelf v0.11.1 - end-to-end check of installing a Port from the GitHub list.
 ## The Port's package is fetched from --port-url instead of its listed address (for a
 ## repository that isn't public yet, or to test offline), and must still match the
 ## list's size and SHA-256 fingerprint.

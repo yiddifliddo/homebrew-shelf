@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Homebrew Shelf v0.11.0 - makes BoxedWord's word lists (game/scripts/boxedword_words.gd)
+"""Homebrew Shelf v0.11.1 - makes BoxedWord's word lists (game/scripts/boxedword_words.gd)
 from SCOWL, Kevin Atkinson's free English word lists (http://wordlist.aspell.net/), and
 its retro game names from tools/boxedword_retro.txt.
 
@@ -191,7 +191,7 @@ def main() -> None:
     random.Random(SEED).shuffle(retro)
 
     text = '''extends RefCounted
-## Homebrew Shelf v0.11.0 - BoxedWord's words, made by tools/make_boxedword_words.py from
+## Homebrew Shelf v0.11.1 - BoxedWord's words, made by tools/make_boxedword_words.py from
 ## SCOWL %s (Kevin Atkinson's free English word lists; licence in licenses/SCOWL.txt),
 ## its retro game names, from tools/boxedword_retro.txt, and the blocked words'
 ## fingerprints, from tools/boxedword_blocked.txt.

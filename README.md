@@ -9,7 +9,7 @@
 > only game that comes with Homebrew Shelf is BoxedWord, a word game made for it.
 > Homebrew Shelf never provides BIOS files or commercial games.
 
-Version 0.11.0 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
+Version 0.11.1 · a Batocera Port (PC, x86_64) · controller-first · MIT licence · created by
 Yiddifliddi
 
 Homebrew Shelf lets you browse new games made by today's homebrew developers for classic
@@ -20,7 +20,7 @@ screenshot.
 It looks like a 1970s wood-grain games console: each console is a cartridge on a wooden
 shelf, and each game's screenshot shows on a little wood-grain TV.
 
-- **Consoles in 0.11.0,** on a wall of shelves that scrolls when they don't all fit:
+- **Consoles in 0.11.1,** on a wall of shelves that scrolls when they don't all fit:
   - **Top shelf:** Game Boy, Game Boy Color, Game Boy Advance and NES, about 1,200 games
     (about 1,650 entries if you count demos, tools and music), from
     [Homebrew Hub](https://hh.gbdev.io), the community archive run by the gbdev
@@ -96,7 +96,7 @@ shelf, and each game's screenshot shows on a little wood-grain TV.
 
 ## Install on Batocera
 
-1. **Download** `HomebrewShelf-v0.11.0-batocera.zip` (or the newest version) from the
+1. **Download** `HomebrewShelf-v0.11.1-batocera.zip` (or the newest version) from the
    [Releases page](https://github.com/yiddifliddo/homebrew-shelf/releases/latest) and
    unzip it. It contains `HomebrewShelf.sh` and the hidden folder `.data/HomebrewShelf/`.
 2. **Copy both** into Batocera's `ports` folder: `\\BATOCERA\share\roms\ports\` over the
@@ -380,24 +380,31 @@ or **Next game**) and **Menu**.
   names are used: no logos, pictures or music.
 - **Retro practice:** as many retro game names as you like, picked at random.
 - **Library:** guess the names of the games on your own Batocera, as many as you like.
-  It plays like the retro game: one word of 4 to 8 letters, and any letters count.
+  It plays like the retro game: a name of 4 to 8 letters, and any letters count.
   After 4 guesses a clue shows which consoles you have it on ("Clue: you have it on
   Game Boy, NES and PlayStation"). It's a game of your own, so it's different on every
   Batocera, and it has its own stats; there's no daily one.
   - **Where the names come from:** each console's game list (`gamelist.xml`) in
     `/userdata/roms`, and the names of ROM files that aren't in a game list. Tags like
-    `(USA)` and `[!]` are taken off, and a name counts when it's one word of 4 to 8
-    letters (TETRIS, LEMMINGS; not SUPER MARIO LAND). BIOS files, hidden games,
-    pictures, videos and manuals are skipped, and so are the file names of arcade and
-    ScummVM games, which are short codes. Rude or hurtful words are kept out by the same
-    fingerprints as the words.
+    `(USA)` and `[!]` are taken off, and a name counts when it makes 4 to 8 letters:
+    - one word: TETRIS, LEMMINGS;
+    - two short words, joined up: Dig Dug is DIGDUG, Mega Man is MEGAMAN (there's no gap
+      on the tiles);
+    - or, for a long name, its main title, before a colon or a dash: Metroid: Zero
+      Mission is METROID, Pokémon - Red Version is POKEMON.
+
+    Three words or more (SUPER MARIO LAND), or joins longer than 8 letters (GOLDENAXE),
+    are left out. BIOS files, hidden games, pictures, videos and manuals are skipped,
+    and so are the file names of arcade and ScummVM games, which are short codes. Rude
+    or hurtful words are kept out by the same fingerprints as the words (for two words,
+    neither may be one).
   - **Looked through once:** the first time you choose Library, it looks through your
     games in the background (with tens of thousands of games it takes a little while;
     **B** goes back to the menu meanwhile) and says how many names it found. It
     remembers them in `boxedword_library.json`, in Homebrew Shelf's own folder. After
     adding or removing games, choose **Library: look through my games again** in
     Options. It only reads your folders; nothing is sent anywhere.
-  - If none of your games has a one-word name of 4 to 8 letters, it says so, with
+  - If none of your games has a name that makes 4 to 8 letters, it says so, with
     **Look again**.
 - **Options:**
   - **Spelling: US or UK** (US at first; **Left / Right** or **A** switches it). It
@@ -793,6 +800,25 @@ authors for permission are in [docs/PERMISSIONS.md](docs/PERMISSIONS.md).
   Project Authors, all under the SIL Open Font License 1.1 (see `licenses/`).
 
 ## Changes
+
+### 0.11.1
+
+- **Library finds more names in your games.** Before, only one-word names counted, so
+  a big collection gave only a few thousand. Now:
+  - **two short words are joined up:** Dig Dug is DIGDUG, Mega Man is MEGAMAN (4 to 8
+    letters in all);
+  - **a long name's main title counts:** the part before a colon or a dash, so Metroid:
+    Zero Mission is METROID and Pokémon - Red Version is POKEMON.
+- **Your games are looked through again by themselves** the first time you open Library
+  after updating, to find the new names. Your Library stats are kept.
+- Rude or hurtful words are still kept out: a two-word name is left out if either word
+  is on the blocked list.
+- The Library screen and How to play say how names are made.
+- **For developers:** `name_words()`, `main_title()` and `library_name()` in
+  `boxedword_library.gd`; its saved list is version 2. Four more made-up games in
+  `game/tests/fixtures/library/` (still empty files), 6 more unit checks, and
+  `boxedword_check.gd` expects the new names.
+- Screenshots retaken with 0.11.1.
 
 ### 0.11.0
 

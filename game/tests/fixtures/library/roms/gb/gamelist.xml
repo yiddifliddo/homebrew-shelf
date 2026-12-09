@@ -25,6 +25,10 @@
 		<name>Pokémon Red Version</name>
 		<rating/>
 	</game>
+	<game>
+		<path>./Mega Man - Dr. Wily's Revenge (USA).gb</path>
+		<name>Mega Man: Dr. Wily's Revenge</name>
+	</game>
 	<folder>
 		<path>./Hacks</path>
 		<name>Hacks</name>

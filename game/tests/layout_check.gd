@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.11.0 - checks that every game fits on the screen: each game on the
+## Homebrew Shelf v0.11.1 - checks that every game fits on the screen: each game on the
 ## GitHub list (and any Homebrew Hub games saved in a cache folder) is shown in a
 ## console's games list and on its details screen in the real app. Neither screen may be
 ## wider than the 1920 x 1080 picture or run off the bottom (so Install and Back stay in

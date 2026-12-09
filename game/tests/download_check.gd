@@ -1,5 +1,5 @@
 extends SceneTree
-## Homebrew Shelf v0.11.0 - checks how downloads cope with a poor connection, against
+## Homebrew Shelf v0.11.1 - checks how downloads cope with a poor connection, against
 ## tools/test_server.py on this machine:
 ##   - a slow but steady download finishes, however long it takes (there is no overall
 ##     time limit);

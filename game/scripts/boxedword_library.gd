@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.11.0 - BoxedWord's Library mode (since 0.11.0): the hidden name is one
+## Homebrew Shelf v0.11.1 - BoxedWord's Library mode (since 0.11.0): the hidden name is one
 ## of the player's own games on this Batocera, so it is different for everyone.
 ##
 ## Where the names come from: each console folder in the ROMs folder (/userdata/roms):
@@ -7,9 +7,12 @@ extends RefCounted
 ## games that aren't in it yet. Hidden games, BIOS files, pictures, videos, manuals and
 ## saves are left out. Arcade folders (MAME and the like) and ScummVM name their files
 ## with short codes (DKONG.ZIP), so only their game lists' names are used.
-## A name is used if, once tags like (USA) or [!] are taken off, it is one word of 4 to 8
-## letters ("Tetris (USA)" is TETRIS; "Pac-Man" is PACMAN; "Super Mario Land" is three
-## words, so it's left out) and isn't on the blocked list (by fingerprint).
+## A name is used if, once tags like (USA) or [!] are taken off, it is 4 to 8 letters
+## ("Tetris (USA)" is TETRIS; "Pac-Man" is PACMAN) and isn't on the blocked list (by
+## fingerprint). Since 0.11.1, two short words are joined up ("Dig Dug" is DIGDUG; three
+## words, like "Super Mario Land", are left out), and when the whole name doesn't fit, its
+## main title before a colon or a dash is tried ("Metroid: Zero Mission" and "Metroid -
+## Zero Mission" are METROID).
 ## The folders are read once, off the main thread, and what was found is kept in
 ## boxedword_library.json beside the other saves, so Library starts straight away after
 ## that. Options has "Look through my games again" for games added later.
@@ -22,7 +25,7 @@ const Settings = preload("res://scripts/settings.gd")
 const SHORTEST := 4
 const LONGEST := 8
 const CACHE_FILE := "boxedword_library.json"
-const CACHE_VERSION := 1
+const CACHE_VERSION := 2            # 2 since 0.11.1 (more names), so a 0.11.0 look is done again
 const ES_SYSTEMS := "/usr/share/emulationstation/es_systems.cfg"     # Batocera's list of systems
 const DEPTH := 3                      # how far into a console folder's own folders it looks
 ## Folders that hold pictures, videos and so on, never games.
@@ -94,25 +97,81 @@ static func untagged(raw: String) -> String:
 	return _tags.sub(s, "", true).strip_edges()
 
 
-## The name as a hidden name for Library ("tetris"), or "" if it can't be one: it must
-## be one word, 4 to 8 letters a to z once its tags, accents and joining marks are
-## taken off. ("Tetris (USA)" -> "tetris", "Pac-Man" -> "pacman", "Doom 64" -> "".)
+## The name as a hidden name for Library ("tetris"), or "" if it can't be one: 4 to 8
+## letters a to z once its tags, accents and joining marks are taken off, from one word
+## or two ("Tetris (USA)" -> "tetris", "Pac-Man" -> "pacman", "Dig Dug" -> "digdug",
+## "Doom 64" -> "", "Super Mario Land" -> ""). If the whole name can't be one, its main
+## title can ("Metroid: Zero Mission" -> "metroid").
 static func clean_name(raw: String) -> String:
-	var s := untagged(raw).replace("_", " ")
-	if s == "" or s.find(" ") >= 0 or s.find("\t") >= 0:
-		return ""
-	s = s.to_lower()
+	return "".join(name_words(raw))
+
+
+## The words of the name clean_name() gives (["dig", "dug"]), or [] if it can't be one.
+static func name_words(raw: String) -> PackedStringArray:
+	var whole := untagged(raw)
+	var words := _words_of(whole)
+	if words.is_empty():
+		var main := main_title(whole)
+		if main != whole:
+			words = _words_of(main)
+	return words
+
+
+## The part of a name before its subtitle: before the first colon, or a dash with a
+## space each side ("Metroid - Zero Mission" -> "Metroid"). The name itself if it has none.
+static func main_title(name: String) -> String:
+	var cut := name.length()
+	for mark in [":", " - ", " – ", " — "]:
+		var at := name.find(mark)
+		if at > 0 and at < cut:
+			cut = at
+	return name.substr(0, cut).strip_edges()
+
+
+## One or two words that make 4 to 8 letters together, each cleaned: [] if not.
+static func _words_of(name: String) -> PackedStringArray:
+	var parts := name.replace("_", " ").replace("\t", " ").split(" ", false)
+	if parts.is_empty() or parts.size() > 2:
+		return PackedStringArray()
+	var words := PackedStringArray()
+	var letters := 0
+	for part in parts:
+		var w := _clean_word(part)
+		if w == "":
+			return PackedStringArray()
+		words.append(w)
+		letters += w.length()
+	if letters < SHORTEST or letters > LONGEST or NOT_GAMES.has("".join(words)):
+		return PackedStringArray()
+	return words
+
+
+## One word in a to z, with accents and joining marks taken off ("Pac-Man" -> "pacman"),
+## or "" if anything else is in it (a digit, a colon ...).
+static func _clean_word(word: String) -> String:
 	var out := ""
-	for ch in s:
+	for ch in word.to_lower():
 		if JOINERS.has(ch):
 			continue
 		var letter: String = ACCENTS.get(ch, ch)
 		if letter < "a" or letter > "z":
 			return ""
 		out += letter
-	if out.length() < SHORTEST or out.length() > LONGEST or NOT_GAMES.has(out):
-		return ""
 	return out
+
+
+## The hidden name a game's name gives, or "" if it can't be one or is blocked: neither
+## the name nor either of its words may have a blocked fingerprint.
+static func library_name(raw: String, blocked: Dictionary) -> String:
+	var words := name_words(raw)
+	var n := "".join(words)
+	if n == "" or blocked.has(n.sha256_text()):
+		return ""
+	if words.size() > 1:
+		for w in words:
+			if blocked.has(w.sha256_text()):
+				return ""
+	return n
 
 
 static func _is_bios(name: String, path: String) -> bool:
@@ -174,8 +233,8 @@ static func _add(raw: String, full: Dictionary, names: Dictionary, blocked: Dict
 	if whole == "":
 		return
 	full[whole] = true
-	var n := clean_name(raw)
-	if n != "" and not blocked.has(n.sha256_text()):
+	var n := library_name(raw, blocked)
+	if n != "":
 		names[n] = true
 
 

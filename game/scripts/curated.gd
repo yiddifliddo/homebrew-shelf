@@ -1,5 +1,5 @@
 extends RefCounted
-## Homebrew Shelf v0.11.0 - the hand-checked list of games that live on their
+## Homebrew Shelf v0.11.1 - the hand-checked list of games that live on their
 ## authors' GitHub projects (Super Nintendo, Mega Drive, Master System, Ports,
 ## Arduboy and TIC-80). An Arduboy game whose author doesn't publish the file on their
 ## own project comes from Erwin Ried's Arduboy Collection, the community archive of

@@ -1,5 +1,37 @@
 # Homebrew Shelf - development log
 
+## v0.11.1
+
+**Reported by Yiddifliddi:** "It only found a few thousand games out of 25000. Why is
+that". It was the names number: Library had looked through all their games, but only
+one-word names of 4 to 8 letters counted, and most games' names are longer.
+
+**Agreed:** two of the three ways offered to find more names:
+- **Main title:** use the part before a colon or a dash ("Metroid: Zero Mission" is
+  METROID).
+- **Two short words:** join two words when they make 8 letters or fewer ("Dig Dug" is
+  DIGDUG), with no gap shown on the tiles.
+
+Longer names (up to 10 letters) weren't chosen.
+
+**How it was built (`boxedword_library.gd`):**
+- `name_words()` tries the whole name (tags off), then its `main_title()` (before the
+  first `:`, ` - `, ` – ` or ` — `). Each try takes one or two words, cleans each the
+  way one word was cleaned before, and keeps them if they make 4 to 8 letters.
+- `library_name()` leaves a name out if it, or either of its two words, has a blocked
+  fingerprint.
+- `CACHE_VERSION` is 2, so a list saved by 0.11.0 counts as not looked yet, and Library
+  looks through the games again by itself.
+- Texts: the Library screen and How to play give the two examples. How to play's line
+  was shortened after the layout check found the page 5 pixels too tall.
+
+**Tests:**
+- **Unit checks:** 367 pass (6 new, in `_v0111_checks`, plus 14 new name cases).
+- **Fixtures:** made-up empty files for Dig Dug, Metroid - Zero Mission (on a new gba
+  folder), Mega Man - Dr. Wily's Revenge (with a game list entry) and Golden Axe (too
+  long joined). The pretend folder now gives 14 names from 26 games.
+- **`boxedword_check.gd` and `layout_check.gd`:** pass.
+
 ## v0.11.0
 
 **Asked for by Yiddifliddi:** "is it possible to have library mode where we take game

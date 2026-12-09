@@ -1,5 +1,5 @@
 extends Node
-## Homebrew Shelf v0.11.0 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
+## Homebrew Shelf v0.11.1 - BoxedWord's screens, inside Homebrew Shelf (scripts/main.gd
 ## makes this and it adds its screens to the app). The rules and the saving are in
 ## scripts/boxedword.gd, the sounds in scripts/boxedword_sound.gd.
 ##   bw_menu     Daily word, Practice, Retro game, Retro practice, Library, Options,
@@ -1203,7 +1203,7 @@ func _build_library() -> void:
 	right.add_theme_constant_override("separation", 16)
 	row.add_child(right)
 	right.add_child(UiTheme.heading("Library", 64, UiTheme.CREAM))
-	right.add_child(main._wrap("Guess the names of your own games: one word of 4 to 8 letters, like TETRIS. Any letters count, and after %d guesses a clue shows which consoles it's on." % BW.LIBRARY_CLUE, 28, UiTheme.CREAM))
+	right.add_child(main._wrap("Guess the names of your own games: 4 to 8 letters, like TETRIS. Two short words are joined up (Dig Dug is DIGDUG), and a long name is cut to its main title (Metroid: Zero Mission is METROID). Any letters count, and after %d guesses a clue shows which consoles it's on." % BW.LIBRARY_CLUE, 28, UiTheme.CREAM))
 	right.add_child(main._wrap("The names come from the game lists and ROM folders on this Batocera (%s). They're looked through once and remembered: after adding games, choose Look through my games again in Options. Nothing is sent anywhere." % Settings.roms_root(), 24, UiTheme.TAN))
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 8)
@@ -1243,7 +1243,7 @@ func _refresh_library() -> void:
 		buttons = [["Play", open_library], ["Menu", show_menu]]
 	else:
 		if games > 0:
-			_lib_status.text = "No names found: none of your %s has a one-word name of 4 to 8 letters." % _count(games, "game")
+			_lib_status.text = "No names found: none of your %s has a name of 4 to 8 letters." % _count(games, "game")
 		else:
 			_lib_status.text = "No games found in %s." % Settings.roms_root()
 		_lib_count.text = "Library uses the games on this Batocera. Add some, then look again."
@@ -1365,7 +1365,7 @@ func _build_help() -> void:
 		"A letter can be in the word more than once. Used more times than the word has it, the extra ones are dark.",
 		"Daily word: one a day, the same for everyone, with a streak for days in a row. Practice: as many as you like.",
 		"Retro game: guess a classic 70s to 90s game's name, one word of 4 to 8 letters (the tiles show how many). Any letters count. One a day with its own streak, and retro practice.",
-		"Library: the same, with names from your own games on this Batocera. After 4 guesses a clue shows which consoles it's on.",
+		"Library: the same, with your own games' names (Dig Dug is DIGDUG, Metroid: Zero Mission is METROID), and a clue after 4 guesses.",
 		"Hard mode (in Options): every letter you've found has to be used in your next guesses.",
 		"The label maker: Left and Right turn the wheel one letter (hold to keep turning), Up and Down five. A stamps the letter at the pointer, B takes the last one off, Start enters it and Select goes to the menu (your game is kept).",
 		"A USB keyboard works too: type the letters, then Enter. Backspace deletes and Esc goes to the menu."]:
